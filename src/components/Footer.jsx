@@ -1,0 +1,196 @@
+import { Phone, Mail, MessageCircle, MapPin, Instagram, Linkedin, Shield } from "lucide-react"
+import { useLanguage } from "../LanguageContext"
+import { CONTACT, buildWhatsAppUrl } from "../data"
+import { Link } from "../router"
+
+export default function Footer() {
+  const { lang, t } = useLanguage()
+  const foot = t.footer
+  const year = new Date().getFullYear()
+
+  const serviceLinks = [
+    { label: "Small Business Website Design", to: "/services" },
+    { label: "Local Service Company Portals", to: "/services" },
+    { label: "High-Converting Landing Pages", to: "/services" },
+    { label: "E-Commerce & Online Stores", to: "/services" },
+    { label: "Website Redesign & Speed Up", to: "/services" }
+  ]
+
+  const portfolioLinks = [
+    { label: "Restaurant & Cafe Menus", to: "/portfolio" },
+    { label: "Real Estate & Housing Portals", to: "/portfolio" },
+    { label: "Healthcare & Clinic Websites", to: "/portfolio" },
+    { label: "Education & Coaching Portals", to: "/portfolio" },
+    { label: "B2B Manufacturing Catalogs", to: "/portfolio" }
+  ]
+
+  const legalLinks = [
+    { label: foot.privacy, to: "/privacy-policy" },
+    { label: foot.terms, to: "/terms-of-service" },
+    { label: foot.refund, to: "/refund-policy" }
+  ]
+
+  return (
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-900">
+      <div className="container-custom py-14 md:py-20">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          {/* Column 1 — About ASHWeb & Social Proof (lg:col-span-4) */}
+          <div className="lg:col-span-4">
+            <Link to="/" className="flex items-center gap-2.5 group w-fit">
+              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-display font-black text-sm shadow-sm">
+                A
+              </div>
+              <span className="text-xl font-display font-extrabold text-white tracking-tight">
+                ASH<span className="text-blue-500">Web</span>
+              </span>
+            </Link>
+            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-slate-400 max-w-sm">
+              {foot.brandDesc}
+            </p>
+
+            {/* Social Proof Icons: WhatsApp, Instagram, LinkedIn */}
+            <div className="mt-6 flex items-center gap-3">
+              <a
+                href={buildWhatsAppUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all shadow-2xs"
+                aria-label="WhatsApp"
+              >
+                <MessageCircle size={17} />
+              </a>
+              <a
+                href={CONTACT.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-pink-400 hover:bg-pink-600 hover:text-white flex items-center justify-center transition-all shadow-2xs"
+                aria-label="Instagram"
+              >
+                <Instagram size={17} />
+              </a>
+              <a
+                href={CONTACT.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-all shadow-2xs"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={17} />
+              </a>
+            </div>
+
+            <div className="mt-6 inline-flex items-center gap-2 bg-slate-900/80 border border-slate-800/80 px-3 py-1.5 rounded-lg text-[11px] text-slate-400">
+              <Shield size={13} className="text-emerald-400" />
+              <span>100% Verified Indian Web Development Partner</span>
+            </div>
+          </div>
+
+          {/* Column 2 — Services (lg:col-span-3) */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-display font-bold text-white uppercase tracking-wider mb-5">
+              {foot.servicesTitle}
+            </h4>
+            <ul className="space-y-2.5">
+              {serviceLinks.map((s, i) => (
+                <li key={i}>
+                  <Link
+                    to={s.to}
+                    className="text-xs sm:text-sm text-slate-400 hover:text-white hover:pl-1 transition-all"
+                  >
+                    {s.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3 — Portfolio Categories (lg:col-span-2) */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-display font-bold text-white uppercase tracking-wider mb-5">
+              {foot.portfolioTitle}
+            </h4>
+            <ul className="space-y-2.5">
+              {portfolioLinks.map((p, i) => (
+                <li key={i}>
+                  <Link
+                    to={p.to}
+                    className="text-xs sm:text-sm text-slate-400 hover:text-white hover:pl-1 transition-all"
+                  >
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4 — Contact & Direct Actions (lg:col-span-3) */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-display font-bold text-white uppercase tracking-wider mb-5">
+              {foot.contactTitle}
+            </h4>
+            <div className="space-y-3">
+              <a
+                href={`tel:${CONTACT.phone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 hover:text-white transition-colors"
+              >
+                <Phone size={14} className="text-blue-400 shrink-0" />
+                <span>{CONTACT.phone}</span>
+              </a>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 hover:text-white transition-colors"
+              >
+                <Mail size={14} className="text-blue-400 shrink-0" />
+                <span>{CONTACT.email}</span>
+              </a>
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-400">
+                <MapPin size={14} className="text-emerald-400 shrink-0" />
+                <span>Serving Clients Across India 🇮🇳</span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2">
+              <Link
+                to="/contact"
+                className="btn btn-primary btn-sm w-full justify-center rounded-xl"
+              >
+                Book Free Consultation
+              </Link>
+              <a
+                href={buildWhatsAppUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp btn-sm w-full justify-center rounded-xl"
+              >
+                <MessageCircle size={15} />
+                <span>WhatsApp Us</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Legal Links Bar */}
+        <div className="mt-12 pt-8 border-t border-slate-900 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-5">
+            {legalLinks.map((l, i) => (
+              <Link key={i} to={l.to} className="hover:text-slate-300 transition-colors">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+          <p className="text-[11px] text-slate-600">
+            {foot.privacyNote}
+          </p>
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="border-t border-slate-900/60 bg-black/40">
+        <div className="container-custom py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <p>© {year} ASHWeb Technologies India. {foot.copyright}</p>
+          <p className="text-slate-600">High-Converting Websites for Local Businesses & Startups</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

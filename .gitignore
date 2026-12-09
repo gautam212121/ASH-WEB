@@ -1,19 +1,27 @@
+
 # Dependencies
 node_modules/
 
-# Environment variables (NEVER commit secrets)
+# Environment variables (Never commit secrets)
 .env
 .env.*
 !.env.example
 
-# Build & Cache
+# Build folders
 .next/
 dist/
+dist-ssr/
 out/
 coverage/
 *.tsbuildinfo
 
-# Logs & OS files
+# Vite
+.vite/
+*.local
+
+# Logs
 *.log
+
+# OS files
 .DS_Store
 Thumbs.db
