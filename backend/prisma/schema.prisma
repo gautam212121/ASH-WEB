@@ -37,6 +37,10 @@ model Organization {
   modules      ModuleCatalog[]
   moduleRevisions ModuleCatalogRevision[]
   developerWorkItems DeveloperWorkItem[]
+  leadCategories LeadCategory[]
+  metaConnections MetaConnection[]
+  metaSyncLogs MetaSyncLog[]
+  memberCategoryAccesses MemberCategoryAccess[]
   settings     Json?
 
   @@map("organizations")
@@ -91,6 +95,7 @@ model OrganizationMember {
   joiningDate    DateTime? @map("joining_date")
   department     String?
   designation    String?
+  categoryScope  String   @default("all") @map("category_scope")
   isOwner        Boolean  @default(false) @map("is_owner")
   isActive       Boolean  @default(true) @map("is_active")
   joinedAt       DateTime @default(now()) @map("joined_at")
@@ -99,6 +104,9 @@ model OrganizationMember {
   user               User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   role               Role?                   @relation(fields: [roleId], references: [id], onDelete: SetNull)
   userPermissions    UserPermission[]
+  categoryAccesses   MemberCategoryAccess[]
+  defaultCategories  LeadCategory[]          @relation("CategoryDefaultAssignee")
+  metaConnections    MetaConnection[]        @relation("MetaAutoAssignee")
   leadAssignments    LeadAssignment[]
   projectAssignments UserProjectAssignment[]
   createdLeads       Lead[]                  @relation("LeadCreator")
@@ -194,28 +202,42 @@ model UserPermission {
 }
 
 model Lead {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  name           String
-  email          String?
-  phone          String?
-  company        String?
-  source         String?
-  status         String   @default("new")
-  value          Decimal? @db.Decimal(12, 2)
-  notes          String?  @db.Text
-  createdById    String   @map("created_by_id")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  categoryId       String?   @map("category_id")
+  subType          String?   @map("sub_type")
+  categoryData     Json?     @map("category_data")
+  metaConnectionId String?   @map("meta_connection_id")
+  metaLeadId       String?   @map("meta_lead_id")
+  metaFormId       String?   @map("meta_form_id")
+  name             String
+  email            String?
+  phone            String?
+  company          String?
+  source           String?
+  status           String    @default("new")
+  value            Decimal?  @db.Decimal(12, 2)
+  notes            String?   @db.Text
+  nextFollowUpAt   DateTime? @map("next_follow_up_at")
+  lastContactedAt  DateTime? @map("last_contacted_at")
+  createdById      String    @map("created_by_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy    OrganizationMember @relation("LeadCreator", fields: [createdById], references: [id])
-  assignments  LeadAssignment[]
-  calls        Call[]
-  payments     Payment[]          @relation("LeadPayments")
-  invoices     Invoice[]          @relation("LeadInvoices")
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category       LeadCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  metaConnection MetaConnection?    @relation(fields: [metaConnectionId], references: [id], onDelete: SetNull)
+  createdBy      OrganizationMember @relation("LeadCreator", fields: [createdById], references: [id])
+  assignments    LeadAssignment[]
+  calls          Call[]
+  payments       Payment[]          @relation("LeadPayments")
+  invoices       Invoice[]          @relation("LeadInvoices")
 
   @@index([organizationId])
+  @@index([organizationId, categoryId])
+  @@index([categoryId, subType])
+  @@index([metaConnectionId])
+  @@index([metaLeadId])
   @@index([status])
   @@index([createdById])
   @@map("leads")
@@ -623,4 +645,112 @@ model DeveloperWorkItem {
   @@index([organizationId, type, status])
   @@index([moduleId])
   @@map("developer_work_items")
+}
+
+model LeadCategory {
+  id                String   @id @default(uuid())
+  organizationId    String   @map("organization_id")
+  name              String
+  slug              String
+  description       String?  @db.Text
+  icon              String   @default("grid")
+  color             String   @default("#059669")
+  subTypes          Json?    @map("sub_types")
+  fieldsSchema      Json?    @map("fields_schema")
+  pipelineStages    Json?    @map("pipeline_stages")
+  defaultAssigneeId String?  @map("default_assignee_id")
+  isSystem          Boolean  @default(false) @map("is_system")
+  isActive          Boolean  @default(true) @map("is_active")
+  sortOrder         Int      @default(0) @map("sort_order")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  defaultAssignee OrganizationMember?    @relation("CategoryDefaultAssignee", fields: [defaultAssigneeId], references: [id], onDelete: SetNull)
+  leads           Lead[]
+  metaConnections MetaConnection[]
+  memberAccesses  MemberCategoryAccess[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, isActive])
+  @@map("lead_categories")
+}
+
+model MemberCategoryAccess {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  memberId       String   @map("member_id")
+  categoryId     String   @map("category_id")
+  canView        Boolean  @default(true) @map("can_view")
+  canEdit        Boolean  @default(true) @map("can_edit")
+  canAssign      Boolean  @default(false) @map("can_assign")
+  scope          String   @default("assigned")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  member       OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  category     LeadCategory       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, categoryId])
+  @@index([organizationId])
+  @@index([categoryId])
+  @@map("member_category_accesses")
+}
+
+model MetaConnection {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  slotNumber         Int       @default(1) @map("slot_number")
+  name               String
+  categoryId         String?   @map("category_id")
+  defaultSubType     String?   @map("default_sub_type")
+  metaAppId          String?   @map("meta_app_id")
+  metaAppSecret      String?   @map("meta_app_secret")
+  pageId             String?   @map("page_id")
+  pageName           String?   @map("page_name")
+  adAccountId        String?   @map("ad_account_id")
+  pixelId            String?   @map("pixel_id")
+  whatsappPhoneId    String?   @map("whatsapp_phone_id")
+  formIds            Json?     @map("form_ids")
+  accessToken        String?   @map("access_token") @db.Text
+  verifyToken        String?   @map("verify_token")
+  fieldMapping       Json?     @map("field_mapping")
+  autoAssignMemberId String?   @map("auto_assign_member_id")
+  status             String    @default("draft")
+  lastSyncedAt       DateTime? @map("last_synced_at")
+  totalLeadsSynced   Int       @default(0) @map("total_leads_synced")
+  lastError          String?   @map("last_error") @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category         LeadCategory?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  autoAssignMember OrganizationMember? @relation("MetaAutoAssignee", fields: [autoAssignMemberId], references: [id], onDelete: SetNull)
+  leads            Lead[]
+  syncLogs         MetaSyncLog[]
+
+  @@index([organizationId, slotNumber])
+  @@index([pageId])
+  @@index([categoryId])
+  @@map("meta_connections")
+}
+
+model MetaSyncLog {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  metaConnectionId String   @map("meta_connection_id")
+  status           String
+  leadsReceived    Int      @default(0) @map("leads_received")
+  leadsCreated     Int      @default(0) @map("leads_created")
+  message          String?  @db.Text
+  payloadPreview   Json?    @map("payload_preview")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  metaConnection MetaConnection @relation(fields: [metaConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([metaConnectionId, createdAt])
+  @@map("meta_sync_logs")
 }

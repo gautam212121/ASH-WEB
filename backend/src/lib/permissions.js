@@ -1,7 +1,10 @@
 // Granular Enterprise RBAC: Module -> Sub-Module -> Action
 // Supports both legacy module.action checks and subModule.action checks.
 const MODULES = [
+  'master',
   'leads',
+  'lead_categories',
+  'meta_connect',
   'calls',
   'projects',
   'tasks',
@@ -16,7 +19,10 @@ const MODULES = [
 ];
 
 const MODULE_LABELS = {
+  master: 'Master Overview',
   leads: 'Leads',
+  lead_categories: 'Lead Categories',
+  meta_connect: 'Meta Connect',
   calls: 'Calling',
   projects: 'Projects',
   tasks: 'Tasks',
@@ -31,7 +37,10 @@ const MODULE_LABELS = {
 };
 
 const MODULE_ACTIONS = {
+  master: ['view', 'export'],
   leads: ['view', 'create', 'edit', 'delete', 'import', 'export', 'assign'],
+  lead_categories: ['view', 'create', 'edit', 'delete'],
+  meta_connect: ['view', 'create', 'edit', 'delete', 'sync'],
   calls: ['view', 'create', 'edit', 'delete'],
   projects: ['view', 'create', 'edit', 'delete', 'assign'],
   tasks: ['view', 'create', 'edit', 'delete', 'assign'],
@@ -48,9 +57,25 @@ const MODULE_ACTIONS = {
 // 2-Layer Hierarchical Permission Tree (Module -> Sub-Modules -> Actions)
 const PERMISSION_TREE = [
   {
+    id: 'master_command',
+    label: 'Master Command Center',
+    description: 'All-category live updates, flowcharts, analysis charts, and full business overview',
+    subModules: [
+      {
+        id: 'master_overview',
+        label: 'Master Overview & Flowcharts',
+        description: 'View whole-company overview, category matrix, flowcharts, and analysis charts',
+        actions: ['view', 'export'],
+        specialAction: 'export',
+        specialLabel: 'Export',
+        uiTabs: ['master']
+      }
+    ]
+  },
+  {
     id: 'crm_leads',
-    label: 'Leads & Pipeline',
-    description: 'Customer enquiries, pipeline stages, assignment, and lead sources',
+    label: 'Leads & Categories',
+    description: 'Customer enquiries, dynamic categories (Web Services, E-Commerce, TutorConnect), and sources',
     subModules: [
       {
         id: 'leads_list',
@@ -58,6 +83,13 @@ const PERMISSION_TREE = [
         description: 'View lead list, add new leads, update status, or delete leads',
         actions: ['view', 'create', 'edit', 'delete'],
         uiTabs: ['all_leads']
+      },
+      {
+        id: 'leads_categories',
+        label: 'Lead Categories & Custom Forms',
+        description: 'Create and manage dynamic lead categories, subtypes, and custom form fields',
+        actions: ['view', 'create', 'edit', 'delete'],
+        uiTabs: ['lead_categories']
       },
       {
         id: 'leads_assign',
@@ -118,6 +150,15 @@ const PERMISSION_TREE = [
         description: 'Create, pause/resume, and manage outreach campaigns',
         actions: ['view', 'create', 'edit', 'delete'],
         uiTabs: ['campaigns']
+      },
+      {
+        id: 'meta_connections',
+        label: 'Meta Connect (3+ IDs & Webhooks)',
+        description: 'Configure multiple Meta IDs, Page/Form mapping, field mapping, and sync leads',
+        actions: ['view', 'create', 'edit', 'delete', 'sync'],
+        specialAction: 'sync',
+        specialLabel: 'Sync',
+        uiTabs: ['meta_connect']
       },
       {
         id: 'campaigns_messaging',
@@ -225,8 +266,8 @@ const PERMISSION_TREE = [
       {
         id: 'employee_records',
         label: 'Employee Records & Salary',
-        description: 'View employee profiles and create employee records with salary details',
-        actions: ['view', 'create'],
+        description: 'View, create, edit, and manage employee profiles, salary details, and account status',
+        actions: ['view', 'create', 'edit', 'delete'],
         uiTabs: ['employee_records']
       },
       {
@@ -309,6 +350,9 @@ PERMISSION_TREE.push(
 
 // Map between legacy module.action keys and new granular subModule.action keys
 const LEGACY_TO_SUBMODULES = {
+  'master.view': ['master_overview.view'],
+  'master.export': ['master_overview.export'],
+
   'leads.view': ['leads_list.view', 'leads_assign.view', 'leads_sources.view'],
   'leads.create': ['leads_list.create', 'leads_sources.create'],
   'leads.edit': ['leads_list.edit', 'leads_sources.edit'],
@@ -316,6 +360,17 @@ const LEGACY_TO_SUBMODULES = {
   'leads.import': ['leads_bulk.import'],
   'leads.export': ['leads_bulk.export'],
   'leads.assign': ['leads_assign.assign'],
+
+  'lead_categories.view': ['leads_categories.view'],
+  'lead_categories.create': ['leads_categories.create'],
+  'lead_categories.edit': ['leads_categories.edit'],
+  'lead_categories.delete': ['leads_categories.delete'],
+
+  'meta_connect.view': ['meta_connections.view'],
+  'meta_connect.create': ['meta_connections.create'],
+  'meta_connect.edit': ['meta_connections.edit'],
+  'meta_connect.delete': ['meta_connections.delete'],
+  'meta_connect.sync': ['meta_connections.sync'],
 
   'calls.view': ['calls_dialer.view', 'calls_logs.view'],
   'calls.create': ['calls_dialer.create'],
@@ -517,9 +572,11 @@ function deriveUiModulesFromPermissions(permList, permissionTree = PERMISSION_TR
   const permSet = new Set(permList);
   if (permSet.has('*')) {
     return [
-      'dashboard', 'all_leads', 'campaigns', 'landing_pages', 'website_content',
-      'analytics', 'team', 'followups_tasks', 'call_mgmt', 'whatsapp_email',
-      'automation', 'integrations', 'roles_permissions', 'activity_logs', 'settings', 'admin_access'
+      'master', 'dashboard', 'all_leads', 'lead_categories', 'meta_connect',
+      'campaigns', 'landing_pages', 'website_content', 'analytics', 'team',
+      'employee_records', 'departments', 'followups_tasks', 'call_mgmt',
+      'whatsapp_email', 'automation', 'integrations', 'roles_permissions',
+      'module_catalog', 'developer_dashboard', 'activity_logs', 'settings', 'admin_access'
     ];
   }
 

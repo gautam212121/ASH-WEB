@@ -13,6 +13,11 @@ import DepartmentMasterPanel from './DepartmentMasterPanel';
 import EmployeeRecordsPanel from './EmployeeRecordsPanel';
 import ModuleCatalogPanel from './ModuleCatalogPanel';
 import DeveloperDashboard from './DeveloperDashboard';
+import MasterOverviewPanel from './MasterOverviewPanel';
+import CategoryLeadsPanel from './CategoryLeadsPanel';
+import LeadCategoriesPanel from './LeadCategoriesPanel';
+import MetaConnectPanel from './MetaConnectPanel';
+import TeamManagementPanel from './TeamManagementPanel';
 
 const backendFetch = (path, options = {}) => fetch(`${API_BASE}${path}`, { ...options, credentials: 'include' });
 
@@ -25,6 +30,9 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   // Active Menu Tab
   const [activeTab, setActiveTab] = useState(initialTab);
   const [expandedMenuGroups, setExpandedMenuGroups] = useState({});
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [leadCategories, setLeadCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState('all');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showAdminPinPrompt, setShowAdminPinPrompt] = useState(false);
   const [adminConsoleExpiresAt, setAdminConsoleExpiresAt] = useState(null);
@@ -56,14 +64,8 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   const [teamMembers, setTeamMembers] = useState([]);
   const [integrations, setIntegrations] = useState([]);
   const [activityLogs, setActivityLogs] = useState([]);
-  const [isLoadingData, setIsLoadingData] = useState(true);
 
   // Form states
-  const [leadSearch, setLeadSearch] = useState('');
-  const [leadFilterStatus, setLeadFilterStatus] = useState('All');
-  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
-  const [newLeadForm, setNewLeadForm] = useState({ name: '', company: '', phone: '', email: '', value: '', source: 'Website Form', notes: '' });
-
   const [newCampaignName, setNewCampaignName] = useState('');
   const [newCampaignType, setNewCampaignType] = useState('Email');
   const [newCampaignBudget, setNewCampaignBudget] = useState('₹ 10,000');
@@ -98,18 +100,6 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
     { id: 'frm_2', title: 'Google Ads High-Intent Lead Form', url: 'https://leadpro.com/lp/crm-demo', submissions: 312, conversion: '22.8%', sourceTag: 'Google Ads' },
     { id: 'frm_3', title: 'Festive Discount Campaign Form', url: 'https://leadpro.com/lp/festive-offer', submissions: 184, conversion: '31.5%', sourceTag: 'Meta Campaign' }
   ]);
-
-  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
-  const [newMemberForm, setNewMemberForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    roleName: '',
-    departmentId: '',
-    designationId: '',
-    department: 'Operations',
-    designation: ''
-  });
 
   const [showAddApiModal, setShowAddApiModal] = useState(false);
   const [newApiForm, setNewApiForm] = useState({
@@ -167,21 +157,23 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
         }
       }
 
-      const [ldRes, cmpRes, tskRes, clRes, rlsRes, deptRes, desigRes, mbrRes, intRes, actRes, setRes] = await Promise.all([
-        (isOwner || can('leads', 'view')) ? fetchModule('Leads', '/api/leads') : Promise.resolve({ success: true, data: null }),
+      const [ldRes, catRes, cmpRes, tskRes, clRes, rlsRes, deptRes, desigRes, mbrRes, intRes, actRes, setRes] = await Promise.all([
+        (isOwner || can('leads', 'view')) ? fetchModule('Leads', '/api/leads?limit=200') : Promise.resolve({ success: true, data: null }),
+        fetchModule('Lead Categories', '/api/lead-categories'),
         (isOwner || can('campaigns', 'view')) ? fetchModule('Campaigns', '/api/campaigns') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('tasks', 'view')) ? fetchModule('Tasks', '/api/tasks') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('calls', 'view')) ? fetchModule('Calls', '/api/calls') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('roles', 'view')) ? fetchModule('Roles', '/api/roles') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('team', 'view') || can('roles', 'view')) ? fetchModule('Departments', '/api/departments') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('team', 'view') || can('roles', 'view')) ? fetchModule('Designations', '/api/designations') : Promise.resolve({ success: true, data: null }),
-        (isOwner || can('team', 'view')) ? fetchModule('Members', '/api/members') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('team', 'view') || can('leads', 'assign')) ? fetchModule('Members', '/api/members') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('integrations', 'view')) ? fetchModule('Integrations', '/api/integrations') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('activity_logs', 'view')) ? fetchModule('Activity Logs', '/api/activity-logs') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('settings', 'view')) ? fetchModule('Settings', '/api/settings') : Promise.resolve({ success: true, data: null })
       ]);
 
       if (ldRes.success && ldRes.data) setLeads(ldRes.data);
+      if (catRes.success && catRes.data) setLeadCategories(catRes.data);
       if (cmpRes.success && cmpRes.data) setCampaigns(cmpRes.data);
       if (tskRes.success && tskRes.data) setTasks(tskRes.data);
       if (clRes.success && clRes.data) setCallLogs(clRes.data);
@@ -213,7 +205,6 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       console.error('Fatal data loader failure:', err);
       setConnectionStatus('disconnected');
     } finally {
-      setIsLoadingData(false);
       setIsRetrying(false);
     }
   }
@@ -238,9 +229,12 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
     .filter(item => item.isCategory)
     .flatMap(item => item.children || []);
   const activeMenuItem = sidebarSubModules.find(item => item.id === activeTab || item.targetTab === activeTab);
-  const selectedTab = activeTab === 'dashboard'
-    ? 'dashboard'
-    : activeMenuItem?.targetTab || 'dashboard';
+  const DIRECT_TABS = new Set(['master', 'dashboard', 'all_leads', 'lead_categories', 'meta_connect', 'team', 'roles_permissions', 'analytics']);
+  const selectedTab = activeTab === 'master' && (isOwner || can('master', 'view') || can('master_overview', 'view'))
+    ? 'master'
+    : activeTab === 'dashboard'
+      ? 'dashboard'
+      : activeMenuItem?.targetTab || (DIRECT_TABS.has(activeTab) ? activeTab : 'dashboard');
   const activeDynamicModule = dynamicModules.find(module => `module_${module.id}` === selectedTab);
   const activePermissionSubModule = activeMenuItem &&
     (activeMenuItem.targetTab.startsWith('permission_') ||
@@ -277,71 +271,6 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   // ----------------------------------------------------
   // 3. BACKEND API MUTATION HANDLERS
   // ----------------------------------------------------
-
-  // A. Leads CRUD
-  async function handleSaveNewLead(e) {
-    e.preventDefault();
-    if (!newLeadForm.name || !newLeadForm.phone) return;
-
-    try {
-      const res = await backendFetch(`/api/leads`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newLeadForm)
-      });
-      const data = await res.json();
-      if (data.success && data.data) {
-        setLeads(prev => [data.data, ...prev]);
-        setShowAddLeadModal(false);
-        setNewLeadForm({ name: '', company: '', phone: '', email: '', value: '', source: 'Website Form', notes: '' });
-        triggerNotify(`Lead "${data.data.name}" saved to MySQL database!`);
-      } else {
-        triggerNotify(data.error || 'Failed to create lead');
-      }
-    } catch (err) {
-      triggerNotify('Network error connecting to backend API');
-    }
-  }
-
-  async function handleDeleteLead(id) {
-    try {
-      const res = await backendFetch(`/api/leads/${id}`, {
-        method: 'DELETE',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data.success) {
-        setLeads(prev => prev.filter(l => l.id !== id));
-        triggerNotify('Lead removed from MySQL database');
-      } else {
-        triggerNotify(data.error || 'Failed to delete lead');
-      }
-    } catch (err) {
-      triggerNotify('Failed to delete lead from backend');
-    }
-  }
-
-  async function handleUpdateLeadStatus(id, newStatus) {
-    try {
-      const res = await backendFetch(`/api/leads/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data.success) {
-        setLeads(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
-        triggerNotify(`Lead status updated to ${newStatus} in MySQL!`);
-      } else {
-        triggerNotify(data.error || 'Failed to update lead status');
-      }
-    } catch (err) {
-      triggerNotify('Failed to update lead status');
-    }
-  }
 
   // B. Campaigns
   async function handleCreateCampaign(e) {
@@ -460,51 +389,6 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       }
     } catch (err) {
       triggerNotify('Failed to toggle task');
-    }
-  }
-
-  // E. Team Members & Role Assignment
-  async function handleCreateTeamMember(e) {
-    e.preventDefault();
-    try {
-      const res = await backendFetch(`/api/members`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newMemberForm)
-      });
-      const data = await res.json();
-      if (data.success && data.data) {
-        setTeamMembers(prev => [...prev, data.data]);
-        setShowAddMemberModal(false);
-        setNewMemberForm({ name: '', email: '', password: '', roleName: '', departmentId: '', designationId: '', department: 'Operations', designation: '' });
-        triggerNotify(`Employee "${data.data.name}" created with role "${data.data.role}" in MySQL!`);
-        loadBackendData();
-      } else {
-        triggerNotify(data.error || 'Failed to create team member');
-      }
-    } catch {
-      triggerNotify('Network error creating team member');
-    }
-  }
-
-  async function handleAssignRoleToMember(memberId, roleName) {
-    try {
-      const res = await backendFetch(`/api/members/${memberId}/role`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ roleName })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setTeamMembers(prev => prev.map(m => m.id === memberId ? { ...m, role: roleName } : m));
-        triggerNotify(`Role "${roleName}" assigned to employee in MySQL!`);
-      } else {
-        triggerNotify(data.error || 'Failed to assign role');
-      }
-    } catch {
-      triggerNotify('Failed to assign role');
     }
   }
 
@@ -673,35 +557,54 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // Filtered Leads
-  const filteredLeads = leads.filter(l => {
-    const query = leadSearch.toLowerCase();
-    const matchesSearch = (l.name || '').toLowerCase().includes(query) ||
-      (l.company || '').toLowerCase().includes(query) ||
-      (l.phone || '').includes(leadSearch);
-    const matchesStatus = leadFilterStatus === 'All' || (l.status || '').toLowerCase() === leadFilterStatus.toLowerCase();
-    return matchesSearch && matchesStatus;
-  });
+  function navigateToTab(tabId) {
+    setActiveTab(tabId);
+    setMobileSidebarOpen(false);
+  }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex font-sans select-none antialiased">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex antialiased">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          onClick={() => setMobileSidebarOpen(false)}
+          className="fixed inset-0 bg-black/40 z-30 lg:hidden"
+        />
+      )}
+
       {/* ======================================================== */}
-      {/* 1. SIDEBAR (EXACT MATCH TO USER'S SCREENSHOT)            */}
+      {/* 1. RESPONSIVE SIDEBAR (DRAWER ON MOBILE, FIXED ON LG+)   */}
       {/* ======================================================== */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm">
-        <div className="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-              <Icon name="dashboard" className="w-4 h-4 text-emerald-600" />
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+              <Icon name="master" className="w-4 h-4 text-emerald-600" />
             </div>
-            <span className="font-bold text-slate-900 text-sm tracking-tight">LeadPro CRM</span>
+            <span className="font-bold text-slate-900 text-sm tracking-tight truncate">
+              {orgSettings?.companyName || 'LeadPro CRM'}
+            </span>
           </div>
 
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${
-            isOwner ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'
-          }`}>
-            {isOwner ? 'Admin Panel' : (user?.roleName || 'Team Portal')}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${
+              isOwner ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'
+            }`}>
+              {isOwner ? 'Owner' : (user?.roleName || 'Staff')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="lg:hidden p-1 rounded-lg text-slate-500 hover:bg-slate-100"
+              aria-label="Close sidebar"
+            >
+              <Icon name="close" className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <nav className="flex-1 p-3 overflow-y-auto space-y-1 scrollbar-thin">
@@ -728,7 +631,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       <button
                         key={child.id}
                         type="button"
-                        onClick={() => setActiveTab(child.targetTab)}
+                        onClick={() => navigateToTab(child.targetTab)}
                         className={`w-full flex items-center gap-3 px-3 py-2 ml-1 rounded-lg text-xs font-medium transition-all text-left ${
                           isChildActive
                             ? 'bg-slate-900 text-white font-semibold shadow-sm'
@@ -749,7 +652,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => navigateToTab(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left ${
                   isActive
                     ? 'bg-slate-900 text-white font-semibold shadow-sm'
@@ -761,6 +664,37 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
               </button>
             );
           })}
+
+          {/* Dynamic Category Quick Links */}
+          {leadCategories.length > 0 && (isOwner || can('leads', 'view')) && (
+            <div className="pt-3 mt-2 border-t border-slate-100 space-y-1">
+              <div className="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Lead Categories
+              </div>
+              {leadCategories.map(cat => {
+                const isCatActive = selectedTab === 'all_leads' && selectedCategoryId === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategoryId(cat.id);
+                      navigateToTab('all_leads');
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition text-left ${
+                      isCatActive ? 'bg-emerald-50 text-emerald-800 font-bold' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cat.color || '#059669' }} />
+                      <span className="truncate">{cat.name}</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">{cat.leadStats?.total || 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         <div className="p-3 pb-12 lg:pb-3 border-t border-slate-100 bg-slate-50/60">
@@ -823,15 +757,29 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       {/* 2. MAIN CONTENT AREA                                     */}
       {/* ======================================================== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <h1 className="text-base font-bold text-slate-900 capitalize">
-              {activeMenuItem?.name || visibleMenuItems.find(m => m.id === selectedTab)?.name || 'Dashboard'}
+        <header className="min-h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+              aria-label="Open menu"
+            >
+              <Icon name="menu" className="w-4 h-4" />
+            </button>
+            <h1 className="text-sm sm:text-base font-bold text-slate-900 capitalize truncate">
+              {selectedTab === 'master'
+                ? 'Master Overview'
+                : selectedTab === 'lead_categories'
+                  ? 'Lead Categories'
+                  : selectedTab === 'meta_connect'
+                    ? 'Meta Connect (3+ IDs)'
+                    : activeMenuItem?.name || visibleMenuItems.find(m => m.id === selectedTab)?.name || 'Dashboard'}
             </h1>
-            <span className="text-slate-300">/</span>
-            <span className="text-xs text-slate-500 font-medium">
+            <span className="hidden sm:inline text-slate-300">/</span>
+            <span className="hidden sm:inline text-xs text-slate-500 font-medium truncate">
               {isOwner
-                ? 'Full Organization Access'
+                ? 'Internal Company Admin'
                 : `${roleContext ? `${roleContext} · ` : ''}Role: ${user?.roleName || 'Assigned Scope'}`}
             </span>
           </div>
@@ -920,7 +868,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           </div>
         </header>
 
-        <main className="p-8 space-y-6 max-w-7xl">
+        <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
           {/* 1. Global Notification Banner */}
           {notification && (
             <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold flex items-center justify-between shadow-sm">
@@ -970,10 +918,41 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           )}
 
           {/* ==================================================== */}
+          {/* 0. MODULE: MASTER COMMAND OVERVIEW                   */}
+          {/* ==================================================== */}
+          {selectedTab === 'master' && (
+            <MasterOverviewPanel
+              onNavigateCategory={(catId) => {
+                setSelectedCategoryId(catId);
+                setActiveTab('all_leads');
+              }}
+              onNavigateTab={(tabId) => setActiveTab(tabId)}
+            />
+          )}
+
+          {/* ==================================================== */}
           {/* 1. MODULE: DASHBOARD                                 */}
           {/* ==================================================== */}
           {selectedTab === 'dashboard' && (
             <div className="space-y-6">
+              {(isOwner || can('master', 'view') || can('master_overview', 'view')) && (
+                <section className="rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Command Center</div>
+                    <h3 className="text-base font-extrabold">Master Overview — All Categories, Flowcharts & Charts</h3>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      See live Web Services, E-Commerce & TutorConnect lead flows, Meta ID sync status, and team metrics.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('master')}
+                    className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shrink-0"
+                  >
+                    Open Master Module →
+                  </button>
+                </section>
+              )}
               <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -1072,243 +1051,58 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           )}
 
           {/* ==================================================== */}
-          {/* 2. MODULE: ALL LEADS (CRM)                           */}
+          {/* 2. MODULE: ALL LEADS & CATEGORIES (CRM)              */}
           {/* ==================================================== */}
           {selectedTab === 'all_leads' && (
-            <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">All Organization Leads ({leads.length})</h2>
-                  <p className="text-xs text-slate-500">Capture leads, assign team members, and track sales stages.</p>
-                </div>
-                {(isOwner || can('leads_list', 'create')) && (
-                  <button
-                    onClick={() => setShowAddLeadModal(true)}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5"
-                  >
-                    <span>+ Add New Lead</span>
-                  </button>
-                )}
-              </div>
+            <CategoryLeadsPanel
+              leads={leads}
+              categories={leadCategories}
+              teamMembers={teamMembers}
+              selectedCategoryId={selectedCategoryId}
+              onSelectCategoryId={setSelectedCategoryId}
+              canCreate={isOwner || can('leads_list', 'create') || can('leads', 'create')}
+              canEdit={isOwner || can('leads_list', 'edit') || can('leads', 'edit')}
+              canDelete={isOwner || can('leads_list', 'delete') || can('leads', 'delete')}
+              canAssign={isOwner || can('leads_assign', 'assign') || can('leads', 'assign')}
+              onReloadLeads={loadBackendData}
+              onNotify={triggerNotify}
+              onOpenDialer={(phone) => {
+                setDialerNumber(phone || '');
+                setActiveTab('call_mgmt');
+              }}
+              onManageCategories={(isOwner || can('lead_categories', 'view') || can('leads_categories', 'view'))
+                ? () => setActiveTab('lead_categories')
+                : null}
+            />
+          )}
 
-              {/* Search & Filter Toolbar */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    value={leadSearch}
-                    onChange={(e) => setLeadSearch(e.target.value)}
-                    placeholder="Search by name, company, or phone number..."
-                    className="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900"
-                  />
-                  <span className="absolute left-2.5 top-2.5 text-slate-400 text-xs">🔍</span>
-                </div>
+          {selectedTab === 'lead_categories' && (
+            <LeadCategoriesPanel
+              categories={leadCategories}
+              teamMembers={teamMembers}
+              canCreate={isOwner || can('lead_categories', 'create') || can('leads_categories', 'create')}
+              canEdit={isOwner || can('lead_categories', 'edit') || can('leads_categories', 'edit')}
+              canDelete={isOwner || can('lead_categories', 'delete') || can('leads_categories', 'delete')}
+              onReloadCategories={loadBackendData}
+              onOpenCategoryLeads={(catId) => {
+                setSelectedCategoryId(catId);
+                setActiveTab('all_leads');
+              }}
+              onNotify={triggerNotify}
+            />
+          )}
 
-                <select
-                  value={leadFilterStatus}
-                  onChange={(e) => setLeadFilterStatus(e.target.value)}
-                  className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 font-medium"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="New">New</option>
-                  <option value="Contacted">Contacted</option>
-                  <option value="Qualified">Qualified</option>
-                  <option value="Negotiation">Negotiation</option>
-                  <option value="Won">Won</option>
-                </select>
-              </div>
-
-              {/* Leads Table / Error State / Empty State */}
-              {apiErrors.some(e => e.module === 'Leads') ? (
-                <div className="p-8 text-center bg-red-50/60 border border-red-200 rounded-xl space-y-2">
-                  <div className="text-red-700 font-bold text-sm">⚠️ Failed to Load Leads from Backend</div>
-                  <p className="text-xs text-red-600 max-w-md mx-auto">
-                    {apiErrors.find(e => e.module === 'Leads')?.message || 'The leads API endpoint could not be reached.'}
-                  </p>
-                  <button
-                    onClick={loadBackendData}
-                    className="mt-2 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs"
-                  >
-                    Retry Loading Leads
-                  </button>
-                </div>
-              ) : filteredLeads.length === 0 ? (
-                <div className="p-10 text-center bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                  <p className="text-xs font-semibold text-slate-700">No leads match your current search or filter.</p>
-                  <p className="text-[11px] text-slate-400">Add a new lead to start populating your sales pipeline.</p>
-                  <button
-                    onClick={() => setShowAddLeadModal(true)}
-                    className="mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
-                  >
-                    + Add New Lead
-                  </button>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 font-semibold">
-                        <th className="pb-3">Lead Name & ID</th>
-                        <th className="pb-3">Company</th>
-                        <th className="pb-3">Phone & Email</th>
-                        <th className="pb-3">Est. Value</th>
-                        <th className="pb-3">Source</th>
-                        <th className="pb-3">Status</th>
-                        <th className="pb-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filteredLeads.map(ld => (
-                        <tr key={ld.id} className="hover:bg-slate-50/60 transition">
-                        <td className="py-3">
-                          <div className="font-bold text-slate-900">{ld.name}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{ld.id}</div>
-                        </td>
-                        <td className="py-3 text-slate-700 font-medium">{ld.company}</td>
-                        <td className="py-3">
-                          <div className="text-slate-900">{ld.phone}</div>
-                          <div className="text-[10px] text-slate-500">{ld.email}</div>
-                        </td>
-                        <td className="py-3 font-bold text-slate-900">₹ {(ld.value).toLocaleString('en-IN')}</td>
-                        <td className="py-3 text-slate-600">{ld.source}</td>
-                        <td className="py-3">
-                          <select
-                            value={ld.status}
-                            disabled={!isOwner && !can('leads_list', 'edit')}
-                            onChange={(e) => handleUpdateLeadStatus(ld.id, e.target.value)}
-                            className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 border border-slate-300 text-slate-800 disabled:opacity-60"
-                          >
-                            <option value="New">New</option>
-                            <option value="Contacted">Contacted</option>
-                            <option value="Qualified">Qualified</option>
-                            <option value="Negotiation">Negotiation</option>
-                            <option value="Won">Won</option>
-                            <option value="Lost">Lost</option>
-                          </select>
-                        </td>
-                        <td className="py-3 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              onClick={() => { setDialerNumber(ld.phone); setActiveTab('call_mgmt'); }}
-                              className="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold"
-                            >
-                              Call
-                            </button>
-                            <button
-                              onClick={() => { setSelectedLeadForMsg(ld.id); setActiveTab('whatsapp_email'); }}
-                              className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
-                            >
-                              Msg
-                            </button>
-                            {(isOwner || can('leads_list', 'delete')) && (
-                              <button
-                                onClick={() => handleDeleteLead(ld.id)}
-                                className="px-2 py-1 rounded text-red-600 hover:bg-red-50"
-                              >
-                                Delete
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              )}
-
-              {/* Add Lead Modal */}
-              {showAddLeadModal && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-                  <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                      <h3 className="font-bold text-slate-900 text-sm">+ Add New Lead</h3>
-                      <button onClick={() => setShowAddLeadModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">×</button>
-                    </div>
-                    <form onSubmit={handleSaveNewLead} className="space-y-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={newLeadForm.name}
-                          onChange={(e) => setNewLeadForm({ ...newLeadForm, name: e.target.value })}
-                          placeholder="e.g. Rahul Mehta"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Company</label>
-                          <input
-                            type="text"
-                            value={newLeadForm.company}
-                            onChange={(e) => setNewLeadForm({ ...newLeadForm, company: e.target.value })}
-                            placeholder="e.g. Apex Tech"
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Estimated Value (₹)</label>
-                          <input
-                            type="number"
-                            value={newLeadForm.value}
-                            onChange={(e) => setNewLeadForm({ ...newLeadForm, value: e.target.value })}
-                            placeholder="e.g. 150000"
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                          />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Phone Number *</label>
-                          <input
-                            type="tel"
-                            required
-                            value={newLeadForm.phone}
-                            onChange={(e) => setNewLeadForm({ ...newLeadForm, phone: e.target.value })}
-                            placeholder="+91 98765 00000"
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Lead Source</label>
-                          <select
-                            value={newLeadForm.source}
-                            onChange={(e) => setNewLeadForm({ ...newLeadForm, source: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                          >
-                            <option>Website Form</option>
-                            <option>Google Ads</option>
-                            <option>Meta Campaign</option>
-                            <option>WhatsApp Outreach</option>
-                            <option>Referral</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Notes / Requirement</label>
-                        <textarea
-                          rows="2"
-                          value={newLeadForm.notes}
-                          onChange={(e) => setNewLeadForm({ ...newLeadForm, notes: e.target.value })}
-                          placeholder="Client requirements..."
-                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
-                        />
-                      </div>
-                      <div className="flex justify-end gap-2 pt-2">
-                        <button type="button" onClick={() => setShowAddLeadModal(false)} className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
-                          Cancel
-                        </button>
-                        <button type="submit" className="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700">
-                          Save Lead
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              )}
-            </div>
+          {selectedTab === 'meta_connect' && (
+            <MetaConnectPanel
+              categories={leadCategories}
+              teamMembers={teamMembers}
+              canCreate={isOwner || can('meta_connect', 'create') || can('meta_connections', 'create')}
+              canEdit={isOwner || can('meta_connect', 'edit') || can('meta_connections', 'edit')}
+              canDelete={isOwner || can('meta_connect', 'delete') || can('meta_connections', 'delete')}
+              canSync={isOwner || can('meta_connect', 'sync') || can('meta_connections', 'sync')}
+              onLeadsChanged={loadBackendData}
+              onNotify={triggerNotify}
+            />
           )}
 
           {/* ==================================================== */}
@@ -1440,223 +1234,36 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           {selectedTab === 'website_content' && (isOwner || can('admin_website', 'view')) && <WebsiteContentPanel />}
 
           {/* ==================================================== */}
-          {/* 5. MODULE: ANALYTICS & REPORTS                       */}
+          {/* 5. MODULE: ANALYTICS & REPORTS (LIVE DB BACKED)      */}
           {/* ==================================================== */}
           {selectedTab === 'analytics' && (
-            <div className="space-y-6">
-              <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-slate-900">Lead Conversion Funnel</h2>
-                  <button onClick={() => triggerNotify('Exporting executive report PDF...')} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">
-                    Export Report PDF
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
-                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-xs text-slate-500">Total Inquiries</div>
-                    <div className="text-2xl font-bold text-slate-900 mt-1">1,284</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">Top of Funnel</div>
-                  </div>
-                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-xs text-slate-500">Contacted / Called</div>
-                    <div className="text-2xl font-bold text-blue-600 mt-1">842</div>
-                    <div className="text-[10px] text-blue-600 mt-0.5">65.5% Connect Rate</div>
-                  </div>
-                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-xs text-slate-500">Qualified Pipeline</div>
-                    <div className="text-2xl font-bold text-purple-600 mt-1">318</div>
-                    <div className="text-[10px] text-purple-600 mt-0.5">High Intent Deals</div>
-                  </div>
-                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-xs text-slate-500">Deals Won</div>
-                    <div className="text-2xl font-bold text-emerald-600 mt-1">94</div>
-                    <div className="text-[10px] text-emerald-600 mt-0.5">29.5% Final Conversion</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <MasterOverviewPanel
+              onNavigateCategory={(catId) => {
+                setSelectedCategoryId(catId);
+                setActiveTab('all_leads');
+              }}
+              onNavigateTab={(tabId) => setActiveTab(tabId)}
+            />
           )}
 
           {/* ==================================================== */}
-          {/* 6. MODULE: TEAM MANAGEMENT                           */}
+          {/* 6. MODULE: TEAM & EMPLOYEE MANAGEMENT                */}
           {/* ==================================================== */}
           {selectedTab === 'team' && (
-            <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">Organization Employees & Users ({teamMembers.length})</h2>
-                  <p className="text-xs text-slate-500">Create Junior/Senior staff accounts and manage their assigned role access</p>
-                </div>
-                {(isOwner || can('admin_team', 'create')) && (
-                  <button
-                    onClick={() => {
-                      setNewMemberForm(prev => ({ ...prev, roleName: prev.roleName || customRoles[0]?.name || '' }));
-                      setShowAddMemberModal(true);
-                    }}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
-                  >
-                    + Add Team Member
-                  </button>
-                )}
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 font-semibold">
-                      <th className="pb-3">Employee Name</th>
-                      <th className="pb-3">Email Address</th>
-                      <th className="pb-3">Assigned Role</th>
-                      <th className="pb-3">Status</th>
-                      <th className="pb-3 text-right">Switch Role</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {teamMembers.map(member => (
-                      <tr key={member.id}>
-                        <td className="py-3 font-bold text-slate-900">{member.name}</td>
-                        <td className="py-3 text-slate-600">{member.email}</td>
-                        <td className="py-3">
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10px]">
-                            {member.role}
-                          </span>
-                        </td>
-                        <td className="py-3 text-emerald-700 font-semibold">Active</td>
-                        <td className="py-3 text-right">
-                          {member.isOwner ? (
-                            <span className="text-[11px] font-semibold text-slate-400">Owner</span>
-                          ) : (
-                            <select
-                              value={member.role}
-                              disabled={!isOwner && !can('admin_roles', 'assign')}
-                              onChange={(e) => handleAssignRoleToMember(member.id, e.target.value)}
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 font-semibold disabled:opacity-60"
-                            >
-                              {customRoles.map(r => (
-                                <option key={r.id} value={r.name}>{r.name}</option>
-                              ))}
-                            </select>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {showAddMemberModal && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-                  <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                      <h3 className="font-bold text-slate-900 text-sm">+ Add New Team Member (MySQL)</h3>
-                      <button onClick={() => setShowAddMemberModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">×</button>
-                    </div>
-                    <form onSubmit={handleCreateTeamMember} className="space-y-3 text-xs">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={newMemberForm.name}
-                          onChange={(e) => setNewMemberForm({ ...newMemberForm, name: e.target.value })}
-                          placeholder="e.g. Rohan Verma (Junior Dev)"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Email Address *</label>
-                        <input
-                          type="email"
-                          required
-                          value={newMemberForm.email}
-                          onChange={(e) => setNewMemberForm({ ...newMemberForm, email: e.target.value })}
-                          placeholder="rohan@leadpro.com"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Password (min 8 chars) *</label>
-                        <input
-                          type="password"
-                          required
-                          minLength={8}
-                          value={newMemberForm.password}
-                          onChange={(e) => setNewMemberForm({ ...newMemberForm, password: e.target.value })}
-                          placeholder="••••••••"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Department</label>
-                          <select
-                            value={newMemberForm.departmentId}
-                            onChange={(e) => setNewMemberForm({ ...newMemberForm, departmentId: e.target.value, designationId: '' })}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 font-semibold"
-                          >
-                            <option value="">Select Department</option>
-                            {departments.map(d => (
-                              <option key={d.id} value={d.id}>{d.name}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Designation</label>
-                          <select
-                            value={newMemberForm.designationId}
-                            disabled={!newMemberForm.departmentId}
-                            onChange={(e) => setNewMemberForm({ ...newMemberForm, designationId: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 font-semibold"
-                          >
-                            <option value="">Select Designation</option>
-                            {designations.filter(d => d.departmentId === newMemberForm.departmentId).map(d => (
-                              <option key={d.id} value={d.id}>
-                                {d.subDepartmentName ? `${d.subDepartmentName} / ${d.name}` : d.name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                      {newMemberForm.departmentId && newMemberForm.designationId ? (
-                        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold">
-                          Auto-Generated Role:{' '}
-                          <span className="font-bold">
-                            {departments.find(d => d.id === newMemberForm.departmentId)?.name}{' '}
-                            {designations.find(d => d.id === newMemberForm.designationId)?.name}
-                          </span>
-                        </div>
-                      ) : !newMemberForm.departmentId ? (
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Or Assign Existing Role</label>
-                          <select
-                            value={newMemberForm.roleName}
-                            onChange={(e) => setNewMemberForm({ ...newMemberForm, roleName: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 font-semibold"
-                          >
-                            {customRoles.map(r => (
-                              <option key={r.id} value={r.name}>{r.name}</option>
-                            ))}
-                          </select>
-                        </div>
-                      ) : (
-                        <p className="rounded-lg bg-amber-50 p-2.5 text-[11px] font-semibold text-amber-800">
-                          Select a designation from the selected department.
-                        </p>
-                      )}
-                      <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                        <button type="button" onClick={() => setShowAddMemberModal(false)} className="px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">
-                          Cancel
-                        </button>
-                        <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                          Create Employee
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              )}
-            </div>
+            <TeamManagementPanel
+              teamMembers={teamMembers}
+              customRoles={customRoles}
+              departments={departments}
+              designations={designations}
+              categories={leadCategories}
+              canCreate={isOwner || can('admin_team', 'create') || can('team', 'create')}
+              canEdit={isOwner || can('admin_team', 'edit') || can('team', 'edit')}
+              canDelete={isOwner || can('admin_team', 'delete') || can('team', 'delete')}
+              canAssignRoles={isOwner || can('admin_roles', 'assign') || can('roles', 'assign')}
+              onReloadAll={loadBackendData}
+              onOpenRoleMatrix={() => setActiveTab('roles_permissions')}
+              onNotify={triggerNotify}
+            />
           )}
 
           {selectedTab === 'departments' && (

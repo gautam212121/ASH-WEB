@@ -502,7 +502,7 @@ async function rolesRoutes(fastify, options) {
     }
   });
 
-  // GET /api/members - Scoped to organization & RBAC protected
+  // GET /api/employees - Scoped to organization & RBAC protected
   fastify.get('/api/employees', {
     preHandler: [fastify.authenticate, requireOwnerOrPermission('employee_records', 'view')]
   }, async (request, reply) => {
@@ -524,6 +524,9 @@ async function rolesRoutes(fastify, options) {
                 }
               }
             }
+          },
+          categoryAccesses: {
+            include: { category: { select: { id: true, name: true, slug: true, color: true } } }
           }
         },
         orderBy: { joinedAt: 'asc' }
@@ -539,12 +542,26 @@ async function rolesRoutes(fastify, options) {
           phone: member.user?.phone || '',
           role: member.isOwner ? 'Owner' : (member.role?.name || 'Unassigned'),
           roleId: member.roleId || null,
+          isOwner: member.isOwner,
+          departmentId: member.role?.department?.id || null,
           department: member.role?.department?.name || member.department || '',
+          subDepartmentId: member.role?.designation?.subDepartment?.id || null,
           subDepartment: member.role?.designation?.subDepartment?.name || '',
+          designationId: member.role?.designation?.id || null,
           designation: member.role?.designation?.name || member.designation || '',
           salary: member.salary === null ? null : Number(member.salary),
           joiningDate: member.joiningDate?.toISOString().slice(0, 10) || '',
-          isActive: member.isActive && (member.user?.isActive ?? true)
+          isActive: member.isActive && (member.user?.isActive ?? true),
+          categoryScope: member.categoryScope || 'all',
+          categoryAccesses: (member.categoryAccesses || []).map(ca => ({
+            categoryId: ca.categoryId,
+            categoryName: ca.category?.name || '',
+            categoryColor: ca.category?.color || '#059669',
+            canView: ca.canView,
+            canEdit: ca.canEdit,
+            canAssign: ca.canAssign,
+            scope: ca.scope
+          }))
         }))
       });
     } catch (err) {
@@ -561,14 +578,23 @@ async function rolesRoutes(fastify, options) {
       const members = await prisma.organizationMember.findMany({
         where: { organizationId: orgId },
         include: {
-          user: { select: { id: true, name: true, email: true, isActive: true } },
+          user: { select: { id: true, name: true, email: true, phone: true, isActive: true } },
           role: {
             select: {
               id: true,
               name: true,
-              department: { select: { name: true } },
-              designation: { select: { name: true } }
+              department: { select: { id: true, name: true } },
+              designation: {
+                select: {
+                  id: true,
+                  name: true,
+                  subDepartment: { select: { id: true, name: true } }
+                }
+              }
             }
+          },
+          categoryAccesses: {
+            include: { category: { select: { id: true, name: true, slug: true, color: true } } }
           },
           _count: { select: { userPermissions: true } }
         },
@@ -579,13 +605,29 @@ async function rolesRoutes(fastify, options) {
         id: m.id,
         name: m.user?.name || 'User',
         email: m.user?.email || '',
+        phone: m.user?.phone || '',
         role: m.isOwner ? 'Owner' : (m.role?.name || 'Unassigned'),
         roleId: m.roleId || null,
         employeeCode: m.employeeCode || '',
         isOwner: m.isOwner,
         isActive: m.isActive && (m.user?.isActive ?? true),
+        departmentId: m.role?.department?.id || null,
         department: m.role?.department?.name || m.department || 'Operations',
+        subDepartmentId: m.role?.designation?.subDepartment?.id || null,
+        subDepartment: m.role?.designation?.subDepartment?.name || '',
+        designationId: m.role?.designation?.id || null,
         designation: m.role?.designation?.name || m.designation || '',
+        joiningDate: m.joiningDate?.toISOString().slice(0, 10) || '',
+        categoryScope: m.categoryScope || 'all',
+        categoryAccesses: (m.categoryAccesses || []).map(ca => ({
+          categoryId: ca.categoryId,
+          categoryName: ca.category?.name || '',
+          categoryColor: ca.category?.color || '#059669',
+          canView: ca.canView,
+          canEdit: ca.canEdit,
+          canAssign: ca.canAssign,
+          scope: ca.scope
+        })),
         overrideCount: m._count?.userPermissions || 0
       }));
 
@@ -610,7 +652,8 @@ async function rolesRoutes(fastify, options) {
       const orgId = request.user.organizationId;
       const {
         name, email, password, roleName, department, designation,
-        departmentId, subDepartmentId, designationId, phone, salary, joiningDate
+        departmentId, subDepartmentId, designationId, phone, salary, joiningDate,
+        categoryScope, categoryAccesses
       } = request.body || {};
 
       const cleanName = typeof name === 'string' ? name.trim() : '';
@@ -706,6 +749,7 @@ async function rolesRoutes(fastify, options) {
           }
         });
 
+        const resolvedScope = categoryScope === 'selected' ? 'selected' : 'all';
         const member = await tx.organizationMember.create({
           data: {
             organizationId: orgId,
@@ -716,6 +760,7 @@ async function rolesRoutes(fastify, options) {
             joiningDate: parsedJoiningDate,
             department: selectedDept?.name || (department ? String(department).trim().slice(0, 80) : 'Operations'),
             designation: selectedDesig?.name || (designation ? String(designation).trim().slice(0, 80) : (assignedRole?.name || 'Team Member')),
+            categoryScope: resolvedScope,
             isOwner: false,
             isActive: true
           },
@@ -724,6 +769,31 @@ async function rolesRoutes(fastify, options) {
             role: { select: { id: true, name: true } }
           }
         });
+
+        if (resolvedScope === 'selected' && Array.isArray(categoryAccesses) && categoryAccesses.length > 0) {
+          const validCategories = await tx.leadCategory.findMany({
+            where: {
+              organizationId: orgId,
+              id: { in: categoryAccesses.map(a => String(a.categoryId || '')) }
+            },
+            select: { id: true }
+          });
+          const validCatIds = new Set(validCategories.map(c => c.id));
+          for (const access of categoryAccesses) {
+            if (!validCatIds.has(access.categoryId)) continue;
+            await tx.memberCategoryAccess.create({
+              data: {
+                organizationId: orgId,
+                memberId: member.id,
+                categoryId: access.categoryId,
+                canView: access.canView !== false,
+                canEdit: access.canEdit !== false,
+                canAssign: Boolean(access.canAssign),
+                scope: access.scope === 'all' ? 'all' : 'assigned'
+              }
+            });
+          }
+        }
 
         await tx.activityLog.create({
           data: {
@@ -961,6 +1031,313 @@ async function rolesRoutes(fastify, options) {
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to save employee permission overrides' });
+    }
+  });
+
+  // PATCH /api/members/:id - Edit employee profile, role/department, salary, password, and category scope
+  fastify.patch('/api/members/:id', {
+    preHandler: [
+      fastify.authenticate,
+      requireOwnerOrAnyPermission(['team', 'edit'], ['employee_records', 'edit'])
+    ]
+  }, async (request, reply) => {
+    try {
+      const orgId = request.user.organizationId;
+      const { id } = request.params;
+      const {
+        name, email, phone, password, roleName, department, designation,
+        departmentId, subDepartmentId, designationId, salary, joiningDate,
+        isActive, categoryScope, categoryAccesses
+      } = request.body || {};
+
+      const existing = await prisma.organizationMember.findFirst({
+        where: { id, organizationId: orgId },
+        include: { user: true }
+      });
+      if (!existing) {
+        return reply.status(404).send({ success: false, error: 'Employee not found in your company' });
+      }
+
+      if (email !== undefined) {
+        const cleanEmail = String(email).trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          return reply.status(400).send({ success: false, error: 'Valid email address is required' });
+        }
+        if (cleanEmail !== existing.user.email) {
+          const emailTaken = await prisma.user.findUnique({ where: { email: cleanEmail } });
+          if (emailTaken) {
+            return reply.status(409).send({ success: false, error: 'Another user already uses this email' });
+          }
+        }
+      }
+
+      if (password !== undefined && password !== '') {
+        if (typeof password !== 'string' || password.length < 8) {
+          return reply.status(400).send({ success: false, error: 'New password must be at least 8 characters' });
+        }
+      }
+
+      if (Boolean(departmentId) !== Boolean(designationId)) {
+        return reply.status(400).send({ success: false, error: 'Select both a department and its designation' });
+      }
+
+      let selectedDept = null;
+      let selectedDesig = null;
+      if (departmentId && designationId) {
+        selectedDept = await prisma.teamDepartment.findFirst({
+          where: { id: departmentId, organizationId: orgId }
+        });
+        if (subDepartmentId) {
+          const subDept = await prisma.teamSubDepartment.findFirst({
+            where: { id: subDepartmentId, organizationId: orgId, departmentId }
+          });
+          if (!subDept) {
+            return reply.status(400).send({ success: false, error: 'Invalid sub-department for selected department' });
+          }
+        }
+        selectedDesig = await prisma.teamDesignation.findFirst({
+          where: {
+            id: designationId,
+            organizationId: orgId,
+            departmentId,
+            ...(subDepartmentId ? { subDepartmentId } : {})
+          }
+        });
+        if (!selectedDept || !selectedDesig) {
+          return reply.status(404).send({ success: false, error: 'Selected department or designation not found' });
+        }
+      }
+
+      let assignedRole = null;
+      if (!existing.isOwner && !selectedDept && roleName) {
+        assignedRole = await prisma.role.findFirst({
+          where: { organizationId: orgId, name: String(roleName).trim() },
+          include: { department: { select: { name: true } }, designation: { select: { name: true } } }
+        });
+        if (!assignedRole) {
+          return reply.status(404).send({ success: false, error: `Role "${roleName}" not found` });
+        }
+      }
+
+      const hashedPassword = password ? await hashPassword(password) : null;
+      const parsedSalary = salary === '' || salary === undefined || salary === null
+        ? undefined
+        : Number(salary);
+      if (parsedSalary !== undefined && (!Number.isFinite(parsedSalary) || parsedSalary < 0)) {
+        return reply.status(400).send({ success: false, error: 'Salary must be a non-negative number' });
+      }
+      const parsedJoiningDate = joiningDate === ''
+        ? null
+        : (joiningDate ? new Date(`${joiningDate}T00:00:00.000Z`) : undefined);
+      if (parsedJoiningDate && Number.isNaN(parsedJoiningDate.getTime())) {
+        return reply.status(400).send({ success: false, error: 'Invalid joining date' });
+      }
+
+      const updated = await prisma.$transaction(async tx => {
+        if (!existing.isOwner && selectedDept && selectedDesig) {
+          const resolved = await resolveOrCreateComboRole(tx, {
+            orgId,
+            actorMemberId: request.user.memberId,
+            department: selectedDept,
+            designation: selectedDesig
+          });
+          assignedRole = resolved.role;
+        }
+
+        const userUpdate = {};
+        if (typeof name === 'string' && name.trim().length >= 2) userUpdate.name = name.trim();
+        if (email !== undefined) userUpdate.email = String(email).trim().toLowerCase();
+        if (phone !== undefined) userUpdate.phone = phone ? String(phone).trim().slice(0, 30) : null;
+        if (hashedPassword) userUpdate.password = hashedPassword;
+        if (!existing.isOwner && typeof isActive === 'boolean') userUpdate.isActive = isActive;
+
+        if (Object.keys(userUpdate).length > 0) {
+          await tx.user.update({ where: { id: existing.userId }, data: userUpdate });
+        }
+
+        const memberUpdate = {};
+        if (!existing.isOwner && assignedRole) memberUpdate.roleId = assignedRole.id;
+        if (selectedDept) memberUpdate.department = selectedDept.name;
+        else if (department !== undefined) memberUpdate.department = String(department).trim().slice(0, 80);
+        else if (assignedRole?.department?.name) memberUpdate.department = assignedRole.department.name;
+
+        if (selectedDesig) memberUpdate.designation = selectedDesig.name;
+        else if (designation !== undefined) memberUpdate.designation = String(designation).trim().slice(0, 80);
+        else if (assignedRole?.designation?.name) memberUpdate.designation = assignedRole.designation.name;
+
+        if (salary === '' || salary === null) memberUpdate.salary = null;
+        else if (parsedSalary !== undefined) memberUpdate.salary = parsedSalary;
+        if (parsedJoiningDate !== undefined) memberUpdate.joiningDate = parsedJoiningDate;
+        if (!existing.isOwner && typeof isActive === 'boolean') memberUpdate.isActive = isActive;
+        if (!existing.isOwner && (categoryScope === 'all' || categoryScope === 'selected')) {
+          memberUpdate.categoryScope = categoryScope;
+        }
+
+        const saved = await tx.organizationMember.update({
+          where: { id: existing.id },
+          data: memberUpdate,
+          include: {
+            user: { select: { name: true, email: true, phone: true, isActive: true } },
+            role: { select: { id: true, name: true } }
+          }
+        });
+
+        if (!existing.isOwner && (categoryScope === 'all' || Array.isArray(categoryAccesses))) {
+          await tx.memberCategoryAccess.deleteMany({ where: { memberId: existing.id } });
+          if ((categoryScope === 'selected' || existing.categoryScope === 'selected') && Array.isArray(categoryAccesses)) {
+            const validCategories = await tx.leadCategory.findMany({
+              where: {
+                organizationId: orgId,
+                id: { in: categoryAccesses.map(a => String(a.categoryId || '')) }
+              },
+              select: { id: true }
+            });
+            const validCatIds = new Set(validCategories.map(c => c.id));
+            for (const access of categoryAccesses) {
+              if (!validCatIds.has(access.categoryId)) continue;
+              await tx.memberCategoryAccess.create({
+                data: {
+                  organizationId: orgId,
+                  memberId: existing.id,
+                  categoryId: access.categoryId,
+                  canView: access.canView !== false,
+                  canEdit: access.canEdit !== false,
+                  canAssign: Boolean(access.canAssign),
+                  scope: access.scope === 'all' ? 'all' : 'assigned'
+                }
+              });
+            }
+          }
+        }
+
+        await tx.activityLog.create({
+          data: {
+            organizationId: orgId,
+            memberId: request.user.memberId,
+            action: 'member_updated',
+            entity: 'member',
+            entityId: existing.id,
+            details: { message: `Updated employee profile for ${saved.user.name}` }
+          }
+        });
+
+        return saved;
+      });
+
+      return reply.send({ success: true, data: updated });
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to update employee record' });
+    }
+  });
+
+  // PATCH /api/members/:id/status - Activate or deactivate an employee account
+  fastify.patch('/api/members/:id/status', {
+    preHandler: [
+      fastify.authenticate,
+      requireOwnerOrAnyPermission(['team', 'edit'], ['employee_records', 'edit'])
+    ]
+  }, async (request, reply) => {
+    try {
+      const orgId = request.user.organizationId;
+      const { id } = request.params;
+      const { isActive } = request.body || {};
+
+      if (typeof isActive !== 'boolean') {
+        return reply.status(400).send({ success: false, error: 'isActive boolean is required' });
+      }
+
+      const member = await prisma.organizationMember.findFirst({
+        where: { id, organizationId: orgId },
+        include: { user: { select: { name: true } } }
+      });
+      if (!member) {
+        return reply.status(404).send({ success: false, error: 'Employee not found' });
+      }
+      if (member.isOwner) {
+        return reply.status(400).send({ success: false, error: 'Owner account cannot be deactivated' });
+      }
+      if (member.id === request.user.memberId && !isActive) {
+        return reply.status(400).send({ success: false, error: 'You cannot deactivate your own active session' });
+      }
+
+      await prisma.$transaction(async tx => {
+        await tx.organizationMember.update({ where: { id: member.id }, data: { isActive } });
+        await tx.user.update({ where: { id: member.userId }, data: { isActive } });
+        await tx.activityLog.create({
+          data: {
+            organizationId: orgId,
+            memberId: request.user.memberId,
+            action: isActive ? 'member_activated' : 'member_deactivated',
+            entity: 'member',
+            entityId: member.id,
+            details: { message: `${isActive ? 'Activated' : 'Deactivated'} employee ${member.user?.name || member.id}` }
+          }
+        });
+      });
+
+      return reply.send({ success: true, isActive });
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to update employee status' });
+    }
+  });
+
+  // DELETE /api/members/:id - Remove a non-owner employee safely
+  fastify.delete('/api/members/:id', {
+    preHandler: [
+      fastify.authenticate,
+      requireOwnerOrAnyPermission(['team', 'delete'], ['employee_records', 'delete'])
+    ]
+  }, async (request, reply) => {
+    try {
+      const orgId = request.user.organizationId;
+      const { id } = request.params;
+
+      const member = await prisma.organizationMember.findFirst({
+        where: { id, organizationId: orgId },
+        include: { user: { select: { name: true } } }
+      });
+      if (!member) {
+        return reply.status(404).send({ success: false, error: 'Employee not found' });
+      }
+      if (member.isOwner) {
+        return reply.status(400).send({ success: false, error: 'Owner account cannot be deleted' });
+      }
+      if (member.id === request.user.memberId) {
+        return reply.status(400).send({ success: false, error: 'You cannot delete your own active account' });
+      }
+
+      const [createdLeadsCount, createdTasksCount, callsCount] = await Promise.all([
+        prisma.lead.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.task.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.call.count({ where: { organizationId: orgId, callerId: member.id } })
+      ]);
+
+      if (createdLeadsCount > 0 || createdTasksCount > 0 || callsCount > 0) {
+        await prisma.$transaction(async tx => {
+          await tx.organizationMember.update({ where: { id: member.id }, data: { isActive: false } });
+          await tx.user.update({ where: { id: member.userId }, data: { isActive: false } });
+        });
+        return reply.send({
+          success: true,
+          archived: true,
+          message: 'Employee has historical leads/calls/tasks, so login access was deactivated to preserve records.'
+        });
+      }
+
+      await prisma.$transaction(async tx => {
+        await tx.organizationMember.delete({ where: { id: member.id } });
+        const otherMemberships = await tx.organizationMember.count({ where: { userId: member.userId } });
+        if (otherMemberships === 0) {
+          await tx.user.delete({ where: { id: member.userId } });
+        }
+      });
+
+      return reply.send({ success: true, message: 'Employee removed successfully' });
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to delete employee' });
     }
   });
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
 import { Icon } from '../../components/Icons';
 import { API_BASE, checkBackendHealth } from '../../lib/api';
@@ -157,12 +156,9 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Register Footer Link */}
-        <div className="text-center text-xs text-slate-500 pt-1">
-          Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-emerald-700 hover:underline font-bold">
-            Register
-          </Link>
+        {/* Internal Portal Notice */}
+        <div className="text-center text-[11px] text-slate-500 pt-1">
+          Internal Company Workspace · Employee accounts are managed by the Admin inside Team &amp; Employees.
         </div>
 
         {/* Backend API Connection Status Indicator */}

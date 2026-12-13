@@ -11,6 +11,9 @@ const { registerAuthHooks } = require('./lib/auth');
 const authRoutes = require('./routes/auth.routes');
 const permissionRoutes = require('./routes/permissions.routes');
 const leadsRoutes = require('./routes/leads.routes');
+const leadCategoriesRoutes = require('./routes/leadCategories.routes');
+const metaConnectRoutes = require('./routes/metaConnect.routes');
+const masterRoutes = require('./routes/master.routes');
 const campaignsRoutes = require('./routes/campaigns.routes');
 const callsRoutes = require('./routes/calls.routes');
 const tasksRoutes = require('./routes/tasks.routes');
@@ -132,6 +135,9 @@ async function buildApp() {
   // Register Routes
   await app.register(authRoutes);
   await app.register(permissionRoutes);
+  await app.register(masterRoutes);
+  await app.register(leadCategoriesRoutes);
+  await app.register(metaConnectRoutes);
   await app.register(leadsRoutes);
   await app.register(campaignsRoutes);
   await app.register(callsRoutes);

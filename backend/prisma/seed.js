@@ -2,12 +2,16 @@ const bcrypt = require('bcryptjs');
 const starterModulesByDepartment = require('./department-modules.seed.json');
 const { PrismaClient } = require('@prisma/client');
 const { getAllValidSubModulePermissionKeys } = require('../src/lib/permissions');
+const { ensureDefaultCategoriesAndMeta } = require('../src/lib/defaultCategories');
 const prisma = new PrismaClient();
 
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
 const MODULE_ACTIONS = {
+  master: ['view', 'export'],
   leads: ['view', 'create', 'edit', 'delete', 'import', 'export', 'assign'],
+  lead_categories: ['view', 'create', 'edit', 'delete'],
+  meta_connect: ['view', 'create', 'edit', 'delete', 'sync'],
   calls: ['view', 'create', 'edit', 'delete'],
   projects: ['view', 'create', 'edit', 'delete', 'assign'],
   tasks: ['view', 'create', 'edit', 'delete', 'assign'],
@@ -718,7 +722,8 @@ async function main() {
     }
   });
 
-  console.log('✅ Seeding complete! All demo accounts, sub-module roles, departments & designations are ready.');
+  await ensureDefaultCategoriesAndMeta(prisma, org.id);
+  console.log('✅ Seeding complete! All demo accounts, lead categories, Meta slots, roles & designations are ready.');
 }
 
 main()

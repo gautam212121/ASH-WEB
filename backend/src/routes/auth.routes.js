@@ -169,8 +169,14 @@ const FALLBACK_ACCOUNTS = {
 
 async function authRoutes(app) {
   // 1. Register: Creates User + Organization + Sets User as Owner
+  // Disabled when SELF_USE_MODE=true (single-company internal CRM mode)
   app.post('/api/auth/register', async (request, reply) => {
     try {
+      if (process.env.SELF_USE_MODE === 'true') {
+        return reply.status(403).send({
+          error: 'Public company registration is disabled in internal self-use mode. Ask your administrator to create an employee account.'
+        });
+      }
       const clientIp = request.ip || 'unknown';
       if (!checkRateLimit(`register_${clientIp}`, 10, 60000)) {
         return reply.status(429).send({ error: 'Too many registration attempts. Please wait a minute.' });
@@ -364,6 +370,7 @@ async function authRoutes(app) {
               roleName: membership.role ? membership.role.name : (membership.isOwner ? 'Owner' : 'Member'),
               department: membership.role?.department?.name || membership.department || '',
               designation: membership.role?.designation?.name || membership.designation || '',
+              categoryScope: membership.categoryScope || 'all',
               organizationName: membership.organization ? membership.organization.name : 'LeadPro Org'
             }
           });
@@ -475,6 +482,7 @@ async function authRoutes(app) {
           roleName: member.role ? member.role.name : (member.isOwner ? 'Owner' : 'Member'),
           department: member.role?.department?.name || member.department || '',
           designation: member.role?.designation?.name || member.designation || '',
+          categoryScope: member.categoryScope || 'all',
           organizationName: member.organization ? member.organization.name : 'LeadPro Org'
         }
       });

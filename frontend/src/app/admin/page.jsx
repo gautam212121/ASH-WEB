@@ -4,5 +4,5 @@ import React from 'react';
 import { CleanLeadProLayout } from '../../components/CleanLeadProLayout';
 
 export default function AdminPage() {
-  return <CleanLeadProLayout />;
+  return <CleanLeadProLayout initialTab="master" />;
 }

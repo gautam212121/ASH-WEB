@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icons';
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const allowPublicRegister = process.env.NEXT_PUBLIC_ALLOW_SELF_REGISTER === 'true';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,6 +17,28 @@ export default function RegisterPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  if (!allowPublicRegister) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-4 text-slate-800">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200">
+            <Icon name="roles" className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">Internal Company Portal</h1>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Public organization registration is disabled because this system is configured for internal company use only. Please ask your company administrator to create your employee account.
+          </p>
+          <Link
+            href="/login"
+            className="inline-block w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition"
+          >
+            Go to Employee Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   function handleChange(e) {
     setFormData({ ...formData, [e.target.name]: e.target.value });

@@ -29,6 +29,10 @@ const prisma =
       db: {
         url: dbUrl
       }
+    },
+    transactionOptions: {
+      maxWait: 10000,
+      timeout: 25000
     }
   });
 

@@ -3,17 +3,20 @@
 // ============================================================
 
 export const LEADPRO_MENU_ITEMS = [
+  { id: 'master', name: 'Master Overview', icon: 'master' },
   { id: 'dashboard', name: 'Dashboard', icon: 'dashboard' },
   { id: 'all_leads', name: 'All Leads', icon: 'leads' },
+  { id: 'lead_categories', name: 'Lead Categories', icon: 'categories' },
 
   // Category separator
-  { id: 'cat_lead_sources', isCategory: true, name: 'Lead Sources' },
+  { id: 'cat_lead_sources', isCategory: true, name: 'Meta & Lead Sources' },
 
+  { id: 'meta_connect', name: 'Meta Connect (3+ IDs)', icon: 'meta' },
   { id: 'campaigns', name: 'Campaign Management', icon: 'campaigns' },
   { id: 'landing_pages', name: 'Landing Pages & Forms', icon: 'landing' },
   { id: 'website_content', name: 'Website Content & Images', icon: 'settings' },
   { id: 'analytics', name: 'Analytics & Reports', icon: 'analytics' },
-  { id: 'team', name: 'Team Management', icon: 'team' },
+  { id: 'team', name: 'Team & Employees', icon: 'team' },
   { id: 'employee_records', name: 'Employee Records', icon: 'team' },
   { id: 'departments', name: 'Department Master', icon: 'departments' },
   { id: 'followups_tasks', name: 'Follow-ups & Tasks', icon: 'tasks' },
@@ -30,7 +33,10 @@ export const LEADPRO_MENU_ITEMS = [
 
 // Helper to map backend RBAC module names to UI menu item IDs
 const BACKEND_TO_UI_MAP = {
+  master: ['master'],
   leads: ['all_leads', 'landing_pages'],
+  lead_categories: ['lead_categories'],
+  meta_connect: ['meta_connect'],
   campaigns: ['campaigns'],
   analytics: ['analytics'],
   team: ['team', 'departments'],
@@ -111,10 +117,15 @@ export function getPermittedMenuItems(
 
   const permissionSet = permissions instanceof Set ? permissions : new Set(permissions);
   const isOwner = user.isOwner || permissionSet.has('*');
-  const menuItems = [{ id: 'dashboard', name: 'Dashboard', icon: 'dashboard' }];
+  const hasMasterAccess = isOwner || permissionSet.has('master.view') || permissionSet.has('master_overview.view');
+  const menuItems = [
+    ...(hasMasterAccess ? [{ id: 'master', name: 'Master Overview', icon: 'master' }] : []),
+    { id: 'dashboard', name: 'Dashboard', icon: 'dashboard' }
+  ];
   const seenCatalogModuleIds = new Set();
 
   for (const group of permissionTree) {
+    if (group.id === 'master_command') continue;
     const subItems = [];
     const seenGroupTabs = new Set();
 

@@ -1,8 +1,50 @@
 const { prisma } = require('../lib/prisma');
 const { requirePermission, getMemberPermissions } = require('../lib/auth');
+const { ensureDefaultCategoriesAndMeta } = require('../lib/defaultCategories');
 
 const ALLOWED_STATUSES = ['new', 'contacted', 'qualified', 'negotiation', 'won', 'lost'];
 const publicLeadAttempts = new Map();
+
+function sanitizeCategoryData(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const result = {};
+  for (const [k, v] of Object.entries(value)) {
+    const key = String(k).trim().slice(0, 80);
+    if (!key) continue;
+    if (v === null || v === undefined) continue;
+    if (typeof v === 'string') result[key] = v.trim().slice(0, 500);
+    else if (typeof v === 'number' || typeof v === 'boolean') result[key] = v;
+  }
+  return result;
+}
+
+function formatLeadResponse(l) {
+  const primaryAssign = l.assignments?.[0];
+  return {
+    id: l.id,
+    name: l.name,
+    company: l.company || 'Direct Client',
+    phone: l.phone || '',
+    email: l.email || '',
+    value: Number(l.value || 0),
+    status: l.status.charAt(0).toUpperCase() + l.status.slice(1),
+    source: l.source || 'Website Form',
+    categoryId: l.categoryId || null,
+    categoryName: l.category?.name || 'Uncategorized',
+    categorySlug: l.category?.slug || '',
+    categoryColor: l.category?.color || '#64748b',
+    subType: l.subType || '',
+    categoryData: l.categoryData && typeof l.categoryData === 'object' ? l.categoryData : {},
+    metaConnectionId: l.metaConnectionId || null,
+    assignedTo: primaryAssign?.member?.user?.name || 'Unassigned',
+    assignedMemberId: primaryAssign?.memberId || null,
+    nextFollowUpAt: l.nextFollowUpAt ? l.nextFollowUpAt.toISOString() : null,
+    lastContactedAt: l.lastContactedAt ? l.lastContactedAt.toISOString() : null,
+    notes: l.notes || '',
+    createdAt: l.createdAt ? l.createdAt.toISOString() : null,
+    updatedAt: l.updatedAt ? l.updatedAt.toISOString() : null
+  };
+}
 
 function cleanText(val, maxLen = 200) {
   if (typeof val !== 'string') return '';
@@ -66,6 +108,9 @@ async function leadsRoutes(fastify, options) {
       const utmMedium = cleanText(body.utmMedium, 100);
       const utmCampaign = cleanText(body.utmCampaign, 120);
       const utmContent = cleanText(body.utmContent, 120);
+      const categorySlug = cleanText(body.categorySlug || body.category, 60).toLowerCase();
+      const subType = cleanText(body.subType, 60).toLowerCase();
+      const categoryData = sanitizeCategoryData(body.categoryData);
 
       if (!name || name.length < 2) {
         return reply.status(400).send({ success: false, error: 'Name is required (at least 2 characters).' });
@@ -112,10 +157,25 @@ async function leadsRoutes(fastify, options) {
         });
       }
 
+      let resolvedCategory = null;
+      if (categorySlug) {
+        await ensureDefaultCategoriesAndMeta(prisma, organizationId);
+        resolvedCategory = await prisma.leadCategory.findFirst({
+          where: {
+            organizationId,
+            OR: [{ slug: categorySlug }, { name: categorySlug }]
+          }
+        });
+      }
+
       const lead = await prisma.$transaction(async tx => {
+        const assigneeId = resolvedCategory?.defaultAssigneeId || owner.id;
         const created = await tx.lead.create({
           data: {
             organizationId,
+            categoryId: resolvedCategory?.id || null,
+            subType: subType || null,
+            categoryData: categoryData || undefined,
             name,
             phone: cleanPhone,
             email: cleanEmail,
@@ -136,7 +196,7 @@ async function leadsRoutes(fastify, options) {
         });
 
         await tx.leadAssignment.create({
-          data: { leadId: created.id, memberId: owner.id }
+          data: { leadId: created.id, memberId: assigneeId }
         });
 
         await tx.activityLog.create({
@@ -164,7 +224,7 @@ async function leadsRoutes(fastify, options) {
     }
   });
 
-  // GET /api/leads - With search, status filter, organization isolation, and pagination
+  // GET /api/leads - With category, subtype, search, status filter, organization isolation, and pagination
   fastify.get('/api/leads', {
     preHandler: [fastify.authenticate, requirePermission('leads', 'view')]
   }, async (request, reply) => {
@@ -173,6 +233,11 @@ async function leadsRoutes(fastify, options) {
       const {
         search = '',
         status = 'All',
+        categoryId = '',
+        categorySlug = '',
+        subType = '',
+        source = '',
+        assignedMemberId = '',
         page = '1',
         limit = '50',
         sortBy = 'createdAt',
@@ -180,7 +245,7 @@ async function leadsRoutes(fastify, options) {
       } = request.query || {};
 
       const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+      const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
       const skip = (pageNum - 1) * limitNum;
 
       // Base organization-scoped filter
@@ -188,19 +253,78 @@ async function leadsRoutes(fastify, options) {
         organizationId: orgId
       };
 
-      // Non-owners without leads_assign.view / leads.assign permission only see their assigned leads
+      // Non-owners: enforce categoryScope + lead assignment scope
       if (!request.user.isOwner) {
-        const memberPerms = await getMemberPermissions(request.user.memberId);
+        const [memberPerms, memberRecord] = await Promise.all([
+          getMemberPermissions(request.user.memberId),
+          prisma.organizationMember.findFirst({
+            where: { id: request.user.memberId, organizationId: orgId },
+            include: {
+              categoryAccesses: {
+                where: { canView: true },
+                select: { categoryId: true, scope: true }
+              }
+            }
+          })
+        ]);
+
         const hasOrgWideLeadScope =
           memberPerms.has('*') ||
           memberPerms.has('leads.assign') ||
           memberPerms.has('leads_assign.view') ||
           memberPerms.has('leads_assign.assign');
 
-        if (!hasOrgWideLeadScope) {
+        if (memberRecord?.categoryScope === 'selected') {
+          const allowedCategoryIds = memberRecord.categoryAccesses.map(a => a.categoryId);
+          whereClause.categoryId = { in: allowedCategoryIds.length ? allowedCategoryIds : ['__none__'] };
+          const allCategoriesAllScope = memberRecord.categoryAccesses.some(a => a.scope === 'all');
+          if (!hasOrgWideLeadScope && !allCategoriesAllScope) {
+            whereClause.assignments = { some: { memberId: request.user.memberId } };
+          }
+        } else if (!hasOrgWideLeadScope) {
           whereClause.assignments = {
             some: { memberId: request.user.memberId }
           };
+        }
+      }
+
+      if (categoryId && categoryId !== 'all') {
+        if (whereClause.categoryId?.in) {
+          if (!whereClause.categoryId.in.includes(categoryId)) {
+            whereClause.categoryId = '__none__';
+          } else {
+            whereClause.categoryId = categoryId;
+          }
+        } else {
+          whereClause.categoryId = categoryId;
+        }
+      } else if (categorySlug && categorySlug !== 'all') {
+        const cat = await prisma.leadCategory.findFirst({
+          where: { organizationId: orgId, slug: String(categorySlug).trim() },
+          select: { id: true }
+        });
+        if (cat) {
+          whereClause.categoryId = whereClause.categoryId?.in && !whereClause.categoryId.in.includes(cat.id)
+            ? '__none__'
+            : cat.id;
+        } else {
+          whereClause.categoryId = '__none__';
+        }
+      }
+
+      if (subType && subType !== 'all') {
+        whereClause.subType = String(subType).trim().toLowerCase();
+      }
+
+      if (source && source !== 'all') {
+        whereClause.source = { contains: String(source).trim() };
+      }
+
+      if (assignedMemberId && assignedMemberId !== 'all') {
+        if (assignedMemberId === 'unassigned') {
+          whereClause.assignments = { none: {} };
+        } else {
+          whereClause.assignments = { some: { memberId: String(assignedMemberId) } };
         }
       }
 
@@ -224,6 +348,7 @@ async function leadsRoutes(fastify, options) {
         prisma.lead.findMany({
           where: whereClause,
           include: {
+            category: { select: { id: true, name: true, slug: true, color: true } },
             assignments: {
               include: {
                 member: {
@@ -242,18 +367,7 @@ async function leadsRoutes(fastify, options) {
         prisma.lead.count({ where: whereClause })
       ]);
 
-      const formatted = leads.map(l => ({
-        id: l.id,
-        name: l.name,
-        company: l.company || 'Direct Client',
-        phone: l.phone || '',
-        email: l.email || '',
-        value: Number(l.value || 0),
-        status: l.status.charAt(0).toUpperCase() + l.status.slice(1),
-        source: l.source || 'Website Form',
-        assignedTo: l.assignments[0]?.member?.user?.name || 'Unassigned',
-        notes: l.notes || ''
-      }));
+      const formatted = leads.map(formatLeadResponse);
 
       return reply.send({
         success: true,
@@ -271,14 +385,78 @@ async function leadsRoutes(fastify, options) {
     }
   });
 
-  // POST /api/leads - With input validation, duplicate detection, and organization isolation
+  // GET /api/leads/:id/timeline - Lead detail + call logs + activity logs
+  fastify.get('/api/leads/:id/timeline', {
+    preHandler: [fastify.authenticate, requirePermission('leads', 'view')]
+  }, async (request, reply) => {
+    try {
+      const orgId = request.user.organizationId;
+      const { id } = request.params;
+      const lead = await prisma.lead.findFirst({
+        where: { id, organizationId: orgId },
+        include: {
+          category: { select: { id: true, name: true, slug: true, color: true, fieldsSchema: true, subTypes: true } },
+          assignments: {
+            include: { member: { include: { user: { select: { name: true, email: true } } } } }
+          },
+          calls: {
+            include: { caller: { include: { user: { select: { name: true } } } } },
+            orderBy: { createdAt: 'desc' },
+            take: 25
+          }
+        }
+      });
+
+      if (!lead) {
+        return reply.status(404).send({ success: false, error: 'Lead not found' });
+      }
+
+      const logs = await prisma.activityLog.findMany({
+        where: { organizationId: orgId, entity: 'lead', entityId: lead.id },
+        include: { member: { include: { user: { select: { name: true } } } } },
+        orderBy: { createdAt: 'desc' },
+        take: 30
+      });
+
+      return reply.send({
+        success: true,
+        data: {
+          lead: formatLeadResponse(lead),
+          calls: lead.calls.map(c => ({
+            id: c.id,
+            phoneNumber: c.phoneNumber,
+            outcome: c.outcome || '',
+            notes: c.notes || '',
+            duration: c.duration || 0,
+            callerName: c.caller?.user?.name || 'Staff',
+            createdAt: c.createdAt.toISOString()
+          })),
+          activities: logs.map(a => ({
+            id: a.id,
+            action: a.action,
+            actorName: a.member?.user?.name || 'System',
+            message: a.details?.message || a.action,
+            createdAt: a.createdAt.toISOString()
+          }))
+        }
+      });
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to load lead timeline' });
+    }
+  });
+
+  // POST /api/leads - With category, subtype, custom fields, duplicate detection, and organization isolation
   fastify.post('/api/leads', {
     preHandler: [fastify.authenticate, requirePermission('leads', 'create')]
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
       const memberId = request.user.memberId;
-      const { name, company, phone, email, value, source, notes, status } = request.body || {};
+      const {
+        name, company, phone, email, value, source, notes, status,
+        categoryId, categorySlug, subType, categoryData, assignedMemberId, nextFollowUpAt
+      } = request.body || {};
 
       // 1. Validation
       if (!name || typeof name !== 'string' || name.trim().length < 2) {
@@ -304,6 +482,38 @@ async function leadsRoutes(fastify, options) {
       const leadValue = parseFloat(value) || 0;
       if (leadValue < 0) {
         return reply.status(400).send({ success: false, error: 'Lead value cannot be negative' });
+      }
+
+      let resolvedCategory = null;
+      if (categoryId) {
+        resolvedCategory = await prisma.leadCategory.findFirst({
+          where: { id: String(categoryId), organizationId: orgId }
+        });
+        if (!resolvedCategory) {
+          return reply.status(400).send({ success: false, error: 'Selected lead category not found' });
+        }
+      } else if (categorySlug) {
+        resolvedCategory = await prisma.leadCategory.findFirst({
+          where: { organizationId: orgId, slug: String(categorySlug).trim() }
+        });
+      }
+
+      let targetAssigneeId = memberId;
+      if (assignedMemberId) {
+        const assignee = await prisma.organizationMember.findFirst({
+          where: { id: String(assignedMemberId), organizationId: orgId, isActive: true }
+        });
+        if (!assignee) {
+          return reply.status(400).send({ success: false, error: 'Selected assignee not found in your company' });
+        }
+        targetAssigneeId = assignee.id;
+      } else if (resolvedCategory?.defaultAssigneeId) {
+        targetAssigneeId = resolvedCategory.defaultAssigneeId;
+      }
+
+      const parsedFollowUp = nextFollowUpAt ? new Date(nextFollowUpAt) : null;
+      if (nextFollowUpAt && Number.isNaN(parsedFollowUp.getTime())) {
+        return reply.status(400).send({ success: false, error: 'Invalid next follow-up date' });
       }
 
       // 2. Duplicate Detection within organization
@@ -332,22 +542,32 @@ async function leadsRoutes(fastify, options) {
         const newLead = await tx.lead.create({
           data: {
             organizationId: orgId,
+            categoryId: resolvedCategory?.id || null,
+            subType: subType ? String(subType).trim().toLowerCase().slice(0, 60) : null,
+            categoryData: sanitizeCategoryData(categoryData) || undefined,
             name: name.trim(),
             company: company ? company.trim() : 'Individual Client',
             phone: cleanPhone,
-            email: cleanEmail || `${name.trim().toLowerCase().replace(/\s+/g, '')}@gmail.com`,
-            value: leadValue || 50000,
+            email: cleanEmail || null,
+            value: leadValue || 0,
             status: leadStatus,
-            source: source ? source.trim() : 'Website Form',
-            notes: notes ? notes.trim() : 'Lead created via LeadPro CRM',
+            source: source ? source.trim() : 'Manual Entry',
+            notes: notes ? notes.trim() : null,
+            nextFollowUpAt: parsedFollowUp,
             createdById: memberId
+          },
+          include: {
+            category: { select: { id: true, name: true, slug: true, color: true } },
+            assignments: {
+              include: { member: { include: { user: { select: { name: true, email: true } } } } }
+            }
           }
         });
 
         await tx.leadAssignment.create({
           data: {
             leadId: newLead.id,
-            memberId: memberId
+            memberId: targetAssigneeId
           }
         });
 
@@ -358,27 +578,26 @@ async function leadsRoutes(fastify, options) {
             action: 'lead_created',
             entity: 'lead',
             entityId: newLead.id,
-            details: { message: `Created lead ${newLead.name} (${newLead.phone})` }
+            details: {
+              message: `Created ${resolvedCategory?.name || ''} lead ${newLead.name} (${newLead.phone})`.trim()
+            }
           }
         });
 
-        return newLead;
+        return tx.lead.findUnique({
+          where: { id: newLead.id },
+          include: {
+            category: { select: { id: true, name: true, slug: true, color: true } },
+            assignments: {
+              include: { member: { include: { user: { select: { name: true, email: true } } } } }
+            }
+          }
+        });
       });
 
       return reply.status(201).send({
         success: true,
-        data: {
-          id: result.id,
-          name: result.name,
-          company: result.company,
-          phone: result.phone,
-          email: result.email,
-          value: Number(result.value),
-          status: result.status.charAt(0).toUpperCase() + result.status.slice(1),
-          source: result.source,
-          assignedTo: request.user.name,
-          notes: result.notes
-        }
+        data: formatLeadResponse(result)
       });
     } catch (err) {
       fastify.log.error(err);
@@ -393,7 +612,10 @@ async function leadsRoutes(fastify, options) {
     try {
       const orgId = request.user.organizationId;
       const { id } = request.params;
-      const { status, name, company, phone, email, value, notes } = request.body || {};
+      const {
+        status, name, company, phone, email, value, notes,
+        categoryId, subType, categoryData, assignedMemberId, nextFollowUpAt, lastContactedAt
+      } = request.body || {};
 
       // 1. Input Validation
       if (status && !ALLOWED_STATUSES.includes(status.toLowerCase())) {
@@ -416,33 +638,74 @@ async function leadsRoutes(fastify, options) {
         return reply.status(404).send({ success: false, error: 'Lead not found or access denied for your organization' });
       }
 
+      if (categoryId) {
+        const cat = await prisma.leadCategory.findFirst({
+          where: { id: String(categoryId), organizationId: orgId }
+        });
+        if (!cat) {
+          return reply.status(400).send({ success: false, error: 'Selected lead category not found' });
+        }
+      }
+
+      if (assignedMemberId) {
+        const member = await prisma.organizationMember.findFirst({
+          where: { id: String(assignedMemberId), organizationId: orgId, isActive: true }
+        });
+        if (!member) {
+          return reply.status(400).send({ success: false, error: 'Assigned employee not found' });
+        }
+      }
+
       const updateData = {};
       if (status) updateData.status = status.toLowerCase();
       if (name) updateData.name = name.trim();
-      if (company !== undefined) updateData.company = company.trim();
+      if (company !== undefined) updateData.company = company ? company.trim() : null;
       if (phone) updateData.phone = phone.trim();
-      if (email) updateData.email = email.trim();
+      if (email !== undefined) updateData.email = email ? email.trim().toLowerCase() : null;
       if (value !== undefined) updateData.value = parseFloat(value) || 0;
-      if (notes !== undefined) updateData.notes = notes.trim();
+      if (notes !== undefined) updateData.notes = notes ? notes.trim() : null;
+      if (categoryId !== undefined) updateData.categoryId = categoryId || null;
+      if (subType !== undefined) updateData.subType = subType ? String(subType).trim().toLowerCase().slice(0, 60) : null;
+      if (categoryData !== undefined) updateData.categoryData = sanitizeCategoryData(categoryData) || {};
+      if (nextFollowUpAt !== undefined) updateData.nextFollowUpAt = nextFollowUpAt ? new Date(nextFollowUpAt) : null;
+      if (lastContactedAt !== undefined) updateData.lastContactedAt = lastContactedAt ? new Date(lastContactedAt) : null;
 
-      const updated = await prisma.lead.update({
-        where: { id: existing.id },
-        data: updateData
-      });
-
-      // Audit log
-      await prisma.activityLog.create({
-        data: {
-          organizationId: orgId,
-          memberId: request.user.memberId,
-          action: 'lead_updated',
-          entity: 'lead',
-          entityId: updated.id,
-          details: { message: `Updated lead ${updated.name} (status: ${updated.status})` }
+      const updated = await prisma.$transaction(async tx => {
+        if (assignedMemberId !== undefined) {
+          await tx.leadAssignment.deleteMany({ where: { leadId: existing.id } });
+          if (assignedMemberId) {
+            await tx.leadAssignment.create({
+              data: { leadId: existing.id, memberId: String(assignedMemberId) }
+            });
+          }
         }
+
+        const saved = await tx.lead.update({
+          where: { id: existing.id },
+          data: updateData,
+          include: {
+            category: { select: { id: true, name: true, slug: true, color: true } },
+            assignments: {
+              include: { member: { include: { user: { select: { name: true, email: true } } } } }
+            }
+          }
+        });
+
+        await tx.activityLog.create({
+          data: {
+            organizationId: orgId,
+            memberId: request.user.memberId,
+            action: 'lead_updated',
+            entity: 'lead',
+            entityId: saved.id,
+            details: { message: `Updated lead ${saved.name} (status: ${saved.status})` }
+          }
+        });
+
+        return saved;
       });
 
-      return reply.send({ success: true, data: updated });
+      return reply.send({ success: true, data: formatLeadResponse(updated) });
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to update lead record' });

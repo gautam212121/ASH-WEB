@@ -11,8 +11,12 @@ const {
 const { getOrganizationPermissionTree } = require('../lib/modulePermissions');
 
 const CORE_MENU_NAMES = new Set([
+  'master',
+  'master overview & flowcharts',
   'dashboard',
   'all leads',
+  'lead categories',
+  'meta connect',
   'campaign management',
   'landing pages & forms',
   'website content & images',
