@@ -1,56 +1,105 @@
 // ============================================================
-// LEADPRO SAAS - CENTRALIZED API CLIENT & CONNECTION MANAGER
+// LEADPRO INTERNAL CRM - CENTRALIZED API CLIENT & CONNECTION MANAGER
 // ============================================================
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
 export const API_URL = API_BASE; // Backwards compatibility alias
 
+const TOKEN_STORAGE_KEY = 'leadpro_auth_token';
+
+export function getStoredAuthToken() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAuthToken(token) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearStoredAuthToken() {
+  setStoredAuthToken('');
+}
+
 /**
- * Robust fetch wrapper that guarantees consistent error reporting
- * across all frontend modules.
+ * Low-level fetch wrapper returning raw Response with Bearer token fallback,
+ * 30s timeout, and 1 automatic retry on transient GET failures.
  */
-export async function apiClient(endpoint, options = {}) {
-  const { headers = {}, body, timeout = 10000, ...rest } = options;
+export async function authFetch(endpoint, options = {}) {
+  const { headers = {}, body, timeout = 30000, ...rest } = options;
+  const method = String(rest.method || 'GET').toUpperCase();
 
-  const authHeaders = {
-    ...headers
-  };
-
-  // Set JSON content-type only when body is provided
-  if (body && !authHeaders['Content-Type']) {
+  const authHeaders = { ...headers };
+  const token = getStoredAuthToken();
+  if (token && !authHeaders['Authorization'] && !authHeaders['authorization']) {
+    authHeaders['Authorization'] = `Bearer ${token}`;
+  }
+  if (body && !(body instanceof FormData) && !authHeaders['Content-Type']) {
     authHeaders['Content-Type'] = 'application/json';
   }
 
-  // AbortController for timeout
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-
   const fullUrl = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
+  const maxAttempts = method === 'GET' ? 2 : 1;
 
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(fullUrl, {
+        ...rest,
+        method,
+        headers: authHeaders,
+        credentials: 'include',
+        body: body && typeof body === 'object' && !(body instanceof FormData) ? JSON.stringify(body) : body,
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (attempt < maxAttempts && [502, 503, 504].includes(response.status)) {
+        await new Promise(r => setTimeout(r, 1200));
+        continue;
+      }
+      return response;
+    } catch (networkError) {
+      clearTimeout(timer);
+      if (attempt < maxAttempts) {
+        await new Promise(r => setTimeout(r, 1200));
+        continue;
+      }
+      throw networkError;
+    }
+  }
+}
+
+/**
+ * High-level JSON API client that parses response and throws structured Errors.
+ */
+export async function apiClient(endpoint, options = {}) {
+  const timeout = options.timeout ?? 30000;
   let response;
   try {
-    response = await fetch(fullUrl, {
-      ...rest,
-      headers: authHeaders,
-      credentials: 'include',
-      body: body && typeof body === 'object' && !(body instanceof FormData) ? JSON.stringify(body) : body,
-      signal: controller.signal
-    });
+    response = await authFetch(endpoint, options);
   } catch (networkError) {
-    clearTimeout(timer);
-    const isTimeout = networkError.name === 'AbortError';
+    const isTimeout = networkError?.name === 'AbortError';
     const err = new Error(
       isTimeout
-        ? `Request timed out after ${timeout / 1000}s while contacting ${API_BASE}. Backend may be under heavy load.`
-        : `Cannot connect to LeadPro backend at ${API_BASE}. Please ensure the backend server is running (e.g. "npm start" on port 5001).`
+        ? `Request timed out after ${timeout / 1000}s while contacting ${API_BASE}. Backend may be waking up.`
+        : `Cannot connect to LeadPro backend at ${API_BASE}. Please try again in a few seconds.`
     );
     err.isNetworkError = true;
     err.isTimeout = isTimeout;
     err.endpoint = endpoint;
     err.apiUrl = API_BASE;
     throw err;
-  } finally {
-    clearTimeout(timer);
   }
 
   let data = {};
@@ -80,7 +129,7 @@ export async function apiClient(endpoint, options = {}) {
 export async function checkBackendHealth() {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
+    const timer = setTimeout(() => controller.abort(), 15000);
     const res = await fetch(`${API_BASE}/api/health`, {
       cache: 'no-store',
       signal: controller.signal
@@ -91,7 +140,7 @@ export async function checkBackendHealth() {
       return { ok: true, url: API_BASE, data };
     }
     return { ok: false, url: API_BASE, status: res.status, error: `Health check returned HTTP ${res.status}` };
-  } catch (err) {
-    return { ok: false, url: API_BASE, status: 0, error: `Backend offline at ${API_BASE}` };
+  } catch {
+    return { ok: false, url: API_BASE, status: 0, error: `Backend waking up or offline at ${API_BASE}` };
   }
 }

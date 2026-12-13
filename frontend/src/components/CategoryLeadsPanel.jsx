@@ -306,6 +306,15 @@ export default function CategoryLeadsPanel({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {onReloadLeads && (
+              <button
+                type="button"
+                onClick={onReloadLeads}
+                className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                ↻ Refresh
+              </button>
+            )}
             {onManageCategories && (
               <button
                 type="button"

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { API_BASE } from '@/lib/api';
+import { authFetch } from '@/lib/api';
 import { Icon } from './Icons';
 
 const ACTION_OPTIONS = ['view', 'create', 'edit', 'update', 'delete', 'approve', 'export'];
@@ -23,14 +23,7 @@ const emptyForm = () => ({
 });
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers
-    }
-  });
+  const response = await authFetch(path, options);
   const json = await response.json().catch(() => null);
   if (!response.ok || !json?.success) {
     throw new Error(json?.error || `Request failed (${response.status})`);

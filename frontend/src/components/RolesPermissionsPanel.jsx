@@ -1,21 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { API_BASE } from '@/lib/api';
+import { authFetch } from '@/lib/api';
 import { DEFAULT_PERMISSION_TREE } from '@/lib/permissionTree';
 import { useAuth } from '@/context/AuthContext';
 
-const backendFetch = (path, options = {}) =>
-  fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers
-    }
-  });
+const backendFetch = (path, options = {}) => authFetch(path, options);
 
 const MODULE_ICONS = {
+  master_command: '👑',
   crm_leads: '🎯',
   crm_calls: '📞',
   crm_campaigns: '📣',

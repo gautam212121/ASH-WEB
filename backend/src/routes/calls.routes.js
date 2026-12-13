@@ -53,14 +53,24 @@ async function callsRoutes(fastify, options) {
         return reply.status(400).send({ success: false, error: 'Valid phone number is required' });
       }
 
-      // If leadId passed, ensure it belongs to the same organization
+      let matchedLead = null;
       if (leadId) {
-        const lead = await prisma.lead.findFirst({
-          where: { id: leadId, organizationId: orgId }
+        matchedLead = await prisma.lead.findFirst({
+          where: { id: leadId, organizationId: orgId },
+          select: { id: true, name: true }
         });
-        if (!lead) {
+        if (!matchedLead) {
           return reply.status(404).send({ success: false, error: 'Target lead does not belong to your organization' });
         }
+      } else {
+        const cleanDigits = phoneNumber.replace(/[\s-]/g, '');
+        matchedLead = await prisma.lead.findFirst({
+          where: {
+            organizationId: orgId,
+            OR: [{ phone: phoneNumber.trim() }, { phone: cleanDigits }]
+          },
+          select: { id: true, name: true }
+        });
       }
 
       const newCall = await prisma.call.create({
@@ -70,7 +80,7 @@ async function callsRoutes(fastify, options) {
           outcome: outcome ? outcome.trim() : 'Interested - Send Proposal',
           duration: parseInt(duration, 10) || 120,
           notes: notes ? notes.trim() : '',
-          leadId: leadId || null,
+          leadId: matchedLead?.id || null,
           callerId: memberId,
           status: 'completed'
         }
@@ -96,7 +106,7 @@ async function callsRoutes(fastify, options) {
         data: {
           id: newCall.id,
           agent: request.user.name,
-          lead: 'Direct Dial Lead',
+          lead: matchedLead?.name || 'Direct Contact',
           phone: newCall.phoneNumber,
           duration: `${mins}m ${secs}s`,
           outcome: newCall.outcome,

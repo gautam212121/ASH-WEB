@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { API_BASE } from '../lib/api';
+import { authFetch } from '../lib/api';
 
 export default function AdminConsolePinPrompt({ onSuccess, onCancel, onLogout }) {
   const [pin, setPin] = useState('');
@@ -14,10 +14,8 @@ export default function AdminConsolePinPrompt({ onSuccess, onCancel, onLogout })
     setSubmitting(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/admin-console/unlock`, {
+      const response = await authFetch('/api/auth/admin-console/unlock', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: value })
       });
       const result = await response.json().catch(() => ({}));

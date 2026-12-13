@@ -14,17 +14,9 @@ import {
   Landmark,
   X
 } from 'lucide-react';
-import { API_BASE } from '@/lib/api';
+import { authFetch } from '@/lib/api';
 
-const backendFetch = (path, options = {}) =>
-  fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers
-    }
-  });
+const backendFetch = (path, options = {}) => authFetch(path, options);
 
 const COLOR_PALETTE = [
   { label: 'Red', value: '#ef4444' },

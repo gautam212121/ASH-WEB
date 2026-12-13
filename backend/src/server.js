@@ -21,6 +21,7 @@ const rolesRoutes = require('./routes/roles.routes');
 const departmentsRoutes = require('./routes/departments.routes');
 const activityRoutes = require('./routes/activity.routes');
 const integrationsRoutes = require('./routes/integrations.routes');
+const operationsRoutes = require('./routes/operations.routes');
 const settingsRoutes = require('./routes/settings.routes');
 const contentRoutes = require('./routes/content.routes');
 const moduleCatalogRoutes = require('./routes/moduleCatalog.routes');
@@ -146,6 +147,7 @@ async function buildApp() {
   await app.register(departmentsRoutes);
   await app.register(activityRoutes);
   await app.register(integrationsRoutes);
+  await app.register(operationsRoutes);
   await app.register(settingsRoutes);
   await app.register(contentRoutes);
   await app.register(moduleCatalogRoutes);

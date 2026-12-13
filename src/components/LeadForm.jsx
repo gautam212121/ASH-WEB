@@ -57,8 +57,9 @@ export default function LeadForm() {
     setSubmitting(true)
 
     // Send lead to backend API or fallback
+    const apiBase = (import.meta.env.VITE_API_URL || "https://ash-web-owqf.onrender.com").replace(/\/+$/, "");
     try {
-      await fetch("http://localhost:5000/api/leads/public", {
+      await fetch(`${apiBase}/api/leads/public`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -2,6 +2,31 @@ const { prisma } = require('../lib/prisma');
 const { requirePermission, requireOwnerOrPermission } = require('../lib/auth');
 const { ensureDefaultCategoriesAndMeta } = require('../lib/defaultCategories');
 
+function serializeCategory(cat, stats = { total: 0, new: 0, won: 0 }) {
+  return {
+    id: cat.id,
+    name: cat.name,
+    slug: cat.slug,
+    description: cat.description || '',
+    icon: cat.icon || 'grid',
+    color: cat.color || '#059669',
+    subTypes: Array.isArray(cat.subTypes) ? cat.subTypes : [],
+    fieldsSchema: Array.isArray(cat.fieldsSchema) ? cat.fieldsSchema : [],
+    pipelineStages: Array.isArray(cat.pipelineStages)
+      ? cat.pipelineStages
+      : ['new', 'contacted', 'qualified', 'negotiation', 'won', 'lost'],
+    defaultAssigneeId: cat.defaultAssigneeId || null,
+    defaultAssigneeName: cat.defaultAssignee?.user?.name || null,
+    isSystem: cat.isSystem,
+    isActive: cat.isActive,
+    sortOrder: cat.sortOrder,
+    metaConnectionCount: cat._count?.metaConnections || 0,
+    leadStats: stats,
+    createdAt: cat.createdAt,
+    updatedAt: cat.updatedAt
+  };
+}
+
 function slugify(value) {
   return String(value || '')
     .toLowerCase()
@@ -121,31 +146,10 @@ async function leadCategoriesRoutes(fastify) {
         if (row.status === 'won') entry.won += row._count._all;
       }
 
-      const formatted = categories.map(cat => {
-        const stats = statsMap.get(cat.id) || { total: 0, new: 0, won: 0 };
-        return {
-          id: cat.id,
-          name: cat.name,
-          slug: cat.slug,
-          description: cat.description || '',
-          icon: cat.icon || 'grid',
-          color: cat.color || '#059669',
-          subTypes: Array.isArray(cat.subTypes) ? cat.subTypes : [],
-          fieldsSchema: Array.isArray(cat.fieldsSchema) ? cat.fieldsSchema : [],
-          pipelineStages: Array.isArray(cat.pipelineStages)
-            ? cat.pipelineStages
-            : ['new', 'contacted', 'qualified', 'negotiation', 'won', 'lost'],
-          defaultAssigneeId: cat.defaultAssigneeId || null,
-          defaultAssigneeName: cat.defaultAssignee?.user?.name || null,
-          isSystem: cat.isSystem,
-          isActive: cat.isActive,
-          sortOrder: cat.sortOrder,
-          metaConnectionCount: cat._count?.metaConnections || 0,
-          leadStats: stats,
-          createdAt: cat.createdAt,
-          updatedAt: cat.updatedAt
-        };
-      });
+      const formatted = categories.map(cat => serializeCategory(
+        cat,
+        statsMap.get(cat.id) || { total: 0, new: 0, won: 0 }
+      ));
 
       return reply.send({ success: true, data: formatted });
     } catch (err) {
@@ -208,6 +212,10 @@ async function leadCategoriesRoutes(fastify) {
           isSystem: false,
           isActive: true,
           sortOrder: count + 1
+        },
+        include: {
+          defaultAssignee: { include: { user: { select: { name: true } } } },
+          _count: { select: { metaConnections: true } }
         }
       });
 
@@ -222,7 +230,7 @@ async function leadCategoriesRoutes(fastify) {
         }
       });
 
-      return reply.status(201).send({ success: true, data: created });
+      return reply.status(201).send({ success: true, data: serializeCategory(created) });
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to create lead category' });
@@ -285,7 +293,11 @@ async function leadCategoriesRoutes(fastify) {
 
       const updated = await prisma.leadCategory.update({
         where: { id: existing.id },
-        data: updateData
+        data: updateData,
+        include: {
+          defaultAssignee: { include: { user: { select: { name: true } } } },
+          _count: { select: { metaConnections: true } }
+        }
       });
 
       await prisma.activityLog.create({
@@ -299,7 +311,7 @@ async function leadCategoriesRoutes(fastify) {
         }
       });
 
-      return reply.send({ success: true, data: updated });
+      return reply.send({ success: true, data: serializeCategory(updated) });
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to update lead category' });

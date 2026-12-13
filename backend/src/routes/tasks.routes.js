@@ -23,8 +23,10 @@ async function tasksRoutes(fastify, options) {
         title: t.title,
         priority: t.priority.charAt(0).toUpperCase() + t.priority.slice(1),
         completed: t.status === 'completed',
-        due: t.dueDate ? new Date(t.dueDate).toLocaleDateString() : 'Today, 5:00 PM',
-        assignee: t.assignedTo?.user?.name || 'Unassigned'
+        due: t.dueDate ? new Date(t.dueDate).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'No due date',
+        dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+        assignee: t.assignedTo?.user?.name || 'Unassigned',
+        assignedToId: t.assignedToId || null
       }));
 
       return reply.send({ success: true, data: formatted });
@@ -41,7 +43,7 @@ async function tasksRoutes(fastify, options) {
     try {
       const orgId = request.user.organizationId;
       const memberId = request.user.memberId;
-      const { title, priority, assignedToId } = request.body || {};
+      const { title, priority, assignedToId, dueDate } = request.body || {};
 
       if (!title || typeof title !== 'string' || title.trim().length < 2) {
         return reply.status(400).send({ success: false, error: 'Task title is required (minimum 2 characters)' });
@@ -57,14 +59,23 @@ async function tasksRoutes(fastify, options) {
         }
       }
 
+      const parsedDue = dueDate ? new Date(dueDate) : null;
+      if (dueDate && Number.isNaN(parsedDue.getTime())) {
+        return reply.status(400).send({ success: false, error: 'Invalid due date' });
+      }
+
       const newTask = await prisma.task.create({
         data: {
           organizationId: orgId,
           title: title.trim(),
           priority: (priority || 'high').toLowerCase(),
           status: 'pending',
+          dueDate: parsedDue,
           assignedToId: assignedToId || memberId,
           createdById: memberId
+        },
+        include: {
+          assignedTo: { include: { user: { select: { name: true } } } }
         }
       });
 
@@ -75,8 +86,10 @@ async function tasksRoutes(fastify, options) {
           title: newTask.title,
           priority: newTask.priority.charAt(0).toUpperCase() + newTask.priority.slice(1),
           completed: false,
-          due: 'Today, 5:00 PM',
-          assignee: request.user.name
+          due: newTask.dueDate ? new Date(newTask.dueDate).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'No due date',
+          dueDate: newTask.dueDate ? newTask.dueDate.toISOString() : null,
+          assignee: newTask.assignedTo?.user?.name || request.user.name,
+          assignedToId: newTask.assignedToId || null
         }
       });
     } catch (err) {

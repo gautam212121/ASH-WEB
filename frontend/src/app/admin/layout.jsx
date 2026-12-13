@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import LoginPage from '../login/page';
 import AdminConsolePinPrompt from '../../components/AdminConsolePinPrompt';
-import { API_BASE } from '../../lib/api';
+import { authFetch } from '../../lib/api';
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -22,10 +22,7 @@ export default function AdminLayout({ children }) {
   useEffect(() => {
     let active = true;
     if (!consoleMemberId || !hasAdminConsoleAccess) return () => { active = false; };
-    fetch(`${API_BASE}/api/auth/admin-console/status`, {
-      credentials: 'include',
-      cache: 'no-store'
-    })
+    authFetch('/api/auth/admin-console/status', { cache: 'no-store' })
       .then(async response => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {

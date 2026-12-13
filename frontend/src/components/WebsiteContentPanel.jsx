@@ -1,13 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { API_BASE } from '../lib/api';
+import { API_BASE, authFetch } from '../lib/api';
 
-const api = (path, options = {}) => fetch(`${API_BASE}${path}`, {
-  ...options,
-  credentials: 'include',
-  headers: options.body instanceof FormData ? options.headers : { 'Content-Type': 'application/json', ...options.headers }
-});
+const api = (path, options = {}) => authFetch(path, options);
 
 export default function WebsiteContentPanel() {
   const [content, setContent] = useState({ hero: {}, portfolio: { items: [] } });

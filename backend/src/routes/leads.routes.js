@@ -157,16 +157,22 @@ async function leadsRoutes(fastify, options) {
         });
       }
 
-      let resolvedCategory = null;
-      if (categorySlug) {
-        await ensureDefaultCategoriesAndMeta(prisma, organizationId);
-        resolvedCategory = await prisma.leadCategory.findFirst({
-          where: {
-            organizationId,
-            OR: [{ slug: categorySlug }, { name: categorySlug }]
-          }
-        });
-      }
+      const reqLower = requirement.toLowerCase();
+      const inferredSlug = categorySlug || (
+        reqLower.includes('ecom') || reqLower.includes('shop') || reqLower.includes('store')
+          ? 'ecommerce'
+          : reqLower.includes('tutor') || reqLower.includes('student') || reqLower.includes('teacher') || reqLower.includes('class')
+            ? 'tutorconnect'
+            : 'web_services'
+      );
+
+      await ensureDefaultCategoriesAndMeta(prisma, organizationId);
+      const resolvedCategory = await prisma.leadCategory.findFirst({
+        where: {
+          organizationId,
+          OR: [{ slug: inferredSlug }, { name: inferredSlug }]
+        }
+      });
 
       const lead = await prisma.$transaction(async tx => {
         const assigneeId = resolvedCategory?.defaultAssigneeId || owner.id;

@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { Icon } from './Icons';
 import { getPermittedMenuItems } from '../lib/leadproModules';
-import { API_BASE } from '../lib/api';
+import { API_BASE, authFetch } from '../lib/api';
 import AdminConsolePinPrompt from './AdminConsolePinPrompt';
 import WebsiteContentPanel from './WebsiteContentPanel';
 import RolesPermissionsPanel from './RolesPermissionsPanel';
@@ -19,7 +19,7 @@ import LeadCategoriesPanel from './LeadCategoriesPanel';
 import MetaConnectPanel from './MetaConnectPanel';
 import TeamManagementPanel from './TeamManagementPanel';
 
-const backendFetch = (path, options = {}) => fetch(`${API_BASE}${path}`, { ...options, credentials: 'include' });
+const backendFetch = (path, options = {}) => authFetch(path, options);
 
 export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   const router = useRouter();
@@ -68,38 +68,34 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   // Form states
   const [newCampaignName, setNewCampaignName] = useState('');
   const [newCampaignType, setNewCampaignType] = useState('Email');
-  const [newCampaignBudget, setNewCampaignBudget] = useState('₹ 10,000');
+  const [newCampaignBudget, setNewCampaignBudget] = useState('');
 
-  const [dialerNumber, setDialerNumber] = useState('+91 98765 43210');
+  const [dialerLeadId, setDialerLeadId] = useState('');
+  const [dialerNumber, setDialerNumber] = useState('');
   const [isCalling, setIsCalling] = useState(false);
   const [callTimer, setCallTimer] = useState(0);
   const [callOutcome, setCallOutcome] = useState('Interested - Send Proposal');
   const [callNotes, setCallNotes] = useState('');
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [newTaskDue, setNewTaskDue] = useState('Today, 5:00 PM');
+  const [newTaskDue, setNewTaskDue] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState('High');
+  const [newTaskAssignee, setNewTaskAssignee] = useState('');
 
   const [msgChannel, setMsgChannel] = useState('WhatsApp');
   const [selectedLeadForMsg, setSelectedLeadForMsg] = useState('');
-  const [msgBody, setMsgBody] = useState('Hello, thank you for your interest in LeadPro CRM! Here is the requested proposal link.');
-  const [msgHistory, setMsgHistory] = useState([
-    { id: 'm_1', channel: 'WhatsApp', to: 'Rajesh Sharma (+91 98765 43210)', text: 'Hello Rajesh, your demo is scheduled for tomorrow at 3 PM.', status: 'Delivered', time: '10:30 AM' },
-    { id: 'm_2', channel: 'Email', to: 'suresh@nexuslog.com', text: 'Subject: Proposal v2 - LeadPro Enterprise License Agreement', status: 'Opened', time: '11:15 AM' }
-  ]);
+  const [msgBody, setMsgBody] = useState('');
+  const [msgHistory, setMsgHistory] = useState([]);
 
-  const [automations, setAutomations] = useState([
-    { id: 'auto_1', name: 'Auto-Assign Inbound Leads to Available Rep', trigger: 'When new lead submits Website Form', action: 'Assign to Lead Executive & Create Follow-up Task', active: true },
-    { id: 'auto_2', name: 'Instant WhatsApp Welcome Notification', trigger: 'When Lead status changes to "New"', action: 'Send WhatsApp template "Welcome_Intro" immediately', active: true },
-    { id: 'auto_3', name: 'Callback Reminder Task Creator', trigger: 'When Call outcome logged as "Callback Requested"', action: 'Create High-Priority Follow-up Task for assigned caller', active: true },
-    { id: 'auto_4', name: 'Deal Won Payment Alert', trigger: 'When Lead stage moves to "Won"', action: 'Generate Invoice Draft in Accounts & Notify Owner', active: false }
-  ]);
+  const [automations, setAutomations] = useState([]);
+  const [showNewAutoForm, setShowNewAutoForm] = useState(false);
+  const [newAutoForm, setNewAutoForm] = useState({ name: '', trigger: '', action: '' });
 
-  const [landingForms, setLandingForms] = useState([
-    { id: 'frm_1', title: 'Main Website Contact Form', url: 'https://leadpro.com/contact', submissions: 842, conversion: '14.2%', sourceTag: 'Website Form' },
-    { id: 'frm_2', title: 'Google Ads High-Intent Lead Form', url: 'https://leadpro.com/lp/crm-demo', submissions: 312, conversion: '22.8%', sourceTag: 'Google Ads' },
-    { id: 'frm_3', title: 'Festive Discount Campaign Form', url: 'https://leadpro.com/lp/festive-offer', submissions: 184, conversion: '31.5%', sourceTag: 'Meta Campaign' }
-  ]);
+  const [landingForms, setLandingForms] = useState([]);
+  const [showNewFormCreator, setShowNewFormCreator] = useState(false);
+  const [newLandingForm, setNewLandingForm] = useState({ title: '', categorySlug: '', sourceTag: '', path: '/contact' });
+
+  const [testingApiId, setTestingApiId] = useState('');
 
   const [showAddApiModal, setShowAddApiModal] = useState(false);
   const [newApiForm, setNewApiForm] = useState({
@@ -111,10 +107,10 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   });
 
   const [orgSettings, setOrgSettings] = useState({
-    companyName: 'LeadPro Technologies Pvt Ltd',
-    gstin: '27AADCB2234P1Z4',
-    email: 'contact@leadpro.com',
-    phone: '+91 98765 00000',
+    companyName: '',
+    gstin: '',
+    email: '',
+    phone: '',
     currency: 'INR (₹)',
     autoLeadAssign: true,
     callRecording: true
@@ -132,44 +128,68 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   // ----------------------------------------------------
   async function loadBackendData() {
     try {
-      setIsLoadingData(true);
       setIsRetrying(true);
       const errors = [];
+      let attemptedCount = 0;
 
       async function fetchModule(name, path) {
-        try {
-          const res = await backendFetch(`${path}`, {});
-          const json = await res.json().catch(() => null);
-          if (!res.ok) {
-            const message = json?.error || `HTTP ${res.status} error from ${path}`;
-            errors.push({ module: name, path, status: res.status, message });
+        attemptedCount += 1;
+        for (let attempt = 1; attempt <= 2; attempt += 1) {
+          try {
+            const res = await backendFetch(`${path}`, {});
+            const json = await res.json().catch(() => null);
+            if (!res.ok) {
+              if (attempt === 1 && [502, 503, 504].includes(res.status)) {
+                await new Promise(r => setTimeout(r, 1000));
+                continue;
+              }
+              const message = json?.error || `HTTP ${res.status} error from ${path}`;
+              errors.push({ module: name, path, status: res.status, message });
+              return { success: false, data: null };
+            }
+            return { success: true, data: json?.data !== undefined ? json.data : json };
+          } catch {
+            if (attempt === 1) {
+              await new Promise(r => setTimeout(r, 1000));
+              continue;
+            }
+            errors.push({
+              module: name,
+              path,
+              status: 0,
+              message: `Cannot connect to ${API_BASE}${path}. Backend server is offline or unreachable.`
+            });
             return { success: false, data: null };
           }
-          return { success: true, data: json?.data !== undefined ? json.data : json };
-        } catch (err) {
-          errors.push({
-            module: name,
-            path,
-            status: 0,
-            message: `Cannot connect to ${API_BASE}${path}. Backend server is offline or unreachable.`
-          });
-          return { success: false, data: null };
         }
+        return { success: false, data: null };
       }
 
-      const [ldRes, catRes, cmpRes, tskRes, clRes, rlsRes, deptRes, desigRes, mbrRes, intRes, actRes, setRes] = await Promise.all([
-        (isOwner || can('leads', 'view')) ? fetchModule('Leads', '/api/leads?limit=200') : Promise.resolve({ success: true, data: null }),
+      // Batch 1: Core Lead & Team Data
+      const [catRes, ldRes, mbrRes, rlsRes] = await Promise.all([
         fetchModule('Lead Categories', '/api/lead-categories'),
+        (isOwner || can('leads', 'view')) ? fetchModule('Leads', '/api/leads?limit=200') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('team', 'view') || can('leads', 'assign')) ? fetchModule('Members', '/api/members') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('roles', 'view')) ? fetchModule('Roles', '/api/roles') : Promise.resolve({ success: true, data: null })
+      ]);
+
+      // Batch 2: Operations & Hierarchy
+      const [cmpRes, tskRes, clRes, deptRes, desigRes] = await Promise.all([
         (isOwner || can('campaigns', 'view')) ? fetchModule('Campaigns', '/api/campaigns') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('tasks', 'view')) ? fetchModule('Tasks', '/api/tasks') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('calls', 'view')) ? fetchModule('Calls', '/api/calls') : Promise.resolve({ success: true, data: null }),
-        (isOwner || can('roles', 'view')) ? fetchModule('Roles', '/api/roles') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('team', 'view') || can('roles', 'view')) ? fetchModule('Departments', '/api/departments') : Promise.resolve({ success: true, data: null }),
-        (isOwner || can('team', 'view') || can('roles', 'view')) ? fetchModule('Designations', '/api/designations') : Promise.resolve({ success: true, data: null }),
-        (isOwner || can('team', 'view') || can('leads', 'assign')) ? fetchModule('Members', '/api/members') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('team', 'view') || can('roles', 'view')) ? fetchModule('Designations', '/api/designations') : Promise.resolve({ success: true, data: null })
+      ]);
+
+      // Batch 3: Settings, Integrations, Operations & Logs
+      const [intRes, actRes, setRes, autoRes, frmRes, msgRes] = await Promise.all([
         (isOwner || can('integrations', 'view')) ? fetchModule('Integrations', '/api/integrations') : Promise.resolve({ success: true, data: null }),
         (isOwner || can('activity_logs', 'view')) ? fetchModule('Activity Logs', '/api/activity-logs') : Promise.resolve({ success: true, data: null }),
-        (isOwner || can('settings', 'view')) ? fetchModule('Settings', '/api/settings') : Promise.resolve({ success: true, data: null })
+        (isOwner || can('settings', 'view')) ? fetchModule('Settings', '/api/settings') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('campaigns', 'view')) ? fetchModule('Automations', '/api/automations') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('leads', 'view')) ? fetchModule('Landing Forms', '/api/landing-forms') : Promise.resolve({ success: true, data: null }),
+        (isOwner || can('campaigns', 'view')) ? fetchModule('Messages', '/api/messages') : Promise.resolve({ success: true, data: null })
       ]);
 
       if (ldRes.success && ldRes.data) setLeads(ldRes.data);
@@ -192,11 +212,14 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       if (intRes.success && intRes.data) setIntegrations(intRes.data);
       if (actRes.success && actRes.data) setActivityLogs(actRes.data);
       if (setRes.success && setRes.data) setOrgSettings(setRes.data);
+      if (autoRes.success && autoRes.data) setAutomations(autoRes.data);
+      if (frmRes.success && frmRes.data) setLandingForms(frmRes.data);
+      if (msgRes.success && msgRes.data) setMsgHistory(msgRes.data);
 
       if (errors.length > 0) {
         setApiErrors(errors);
-        const isTotalOffline = errors.some(e => e.status === 0) || errors.length >= 4;
-        setConnectionStatus(isTotalOffline ? 'disconnected' : 'warning');
+        const allFailed = attemptedCount > 0 && errors.length >= attemptedCount;
+        setConnectionStatus(allFailed ? 'disconnected' : 'warning');
       } else {
         setApiErrors([]);
         setConnectionStatus('healthy');
@@ -293,7 +316,10 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       if (data.success && data.data) {
         setCampaigns(prev => [data.data, ...prev]);
         setNewCampaignName('');
-        triggerNotify(`Campaign "${data.data.name}" saved to MySQL database!`);
+        setNewCampaignBudget('');
+        triggerNotify(`Campaign "${data.data.name}" saved to database!`);
+      } else {
+        triggerNotify(data.error || 'Failed to launch campaign');
       }
     } catch (err) {
       triggerNotify('Failed to launch campaign');
@@ -317,6 +343,10 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
 
   // C. Calling
   function handleStartCall() {
+    if (!dialerNumber.trim()) {
+      triggerNotify('Please enter or select a target phone number first');
+      return;
+    }
     setCallTimer(0);
     setIsCalling(true);
     triggerNotify(`Calling ${dialerNumber}...`);
@@ -334,7 +364,8 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          phoneNumber: dialerNumber,
+          leadId: dialerLeadId || undefined,
+          phoneNumber: dialerNumber.trim(),
           outcome: callOutcome,
           duration: elapsed,
           notes: callNotes
@@ -343,8 +374,10 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       const data = await res.json();
       if (data.success && data.data) {
         setCallLogs(prev => [data.data, ...prev]);
-        triggerNotify(`Call logged in MySQL: ${callOutcome} (${data.data.duration})`);
+        triggerNotify(`Call logged: ${callOutcome} (${data.data.duration})`);
         setCallNotes('');
+      } else {
+        triggerNotify(data.error || 'Failed to log call');
       }
     } catch (err) {
       triggerNotify('Failed to save call to database');
@@ -364,14 +397,20 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
         },
         body: JSON.stringify({
           title: newTaskTitle.trim(),
-          priority: newTaskPriority
+          priority: newTaskPriority,
+          dueDate: newTaskDue || null,
+          assignedToId: newTaskAssignee || null
         })
       });
       const data = await res.json();
       if (data.success && data.data) {
         setTasks(prev => [data.data, ...prev]);
         setNewTaskTitle('');
-        triggerNotify(`Task "${data.data.title}" saved to MySQL!`);
+        setNewTaskDue('');
+        setNewTaskAssignee('');
+        triggerNotify(`Task "${data.data.title}" saved!`);
+      } else {
+        triggerNotify(data.error || 'Failed to save task');
       }
     } catch (err) {
       triggerNotify('Failed to save task to backend');
@@ -452,27 +491,180 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
     }
   }
 
-  // H. WhatsApp / Email Message Send
-  function handleSendMessage(e) {
+  // H. WhatsApp / Email Message Send (DB Persisted)
+  async function handleSendMessage(e) {
     e.preventDefault();
     if (!msgBody.trim()) return;
-    const targetLead = leads.find(l => l.id === selectedLeadForMsg);
-    const newMsg = {
-      id: `m_${msgHistory.length + 1}`,
-      channel: msgChannel,
-      to: `${targetLead?.name || 'Customer'} (${msgChannel === 'WhatsApp' ? targetLead?.phone : targetLead?.email})`,
-      text: msgBody,
-      status: 'Sent',
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-    setMsgHistory([newMsg, ...msgHistory]);
-    triggerNotify(`${msgChannel} message sent to ${targetLead?.name || 'Customer'}!`);
-    setMsgBody('');
+    const targetLeadId = selectedLeadForMsg || leads[0]?.id || '';
+    if (!targetLeadId) {
+      triggerNotify('Select or create a lead first before logging outreach.');
+      return;
+    }
+
+    try {
+      const res = await backendFetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: msgChannel,
+          leadId: targetLeadId,
+          body: msgBody.trim()
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setMsgHistory(prev => [data.data, ...prev]);
+        triggerNotify(`${msgChannel} outreach logged for ${data.data.to}`);
+        setMsgBody('');
+      } else {
+        triggerNotify(data.error || 'Failed to save message');
+      }
+    } catch {
+      triggerNotify('Failed to send message to backend');
+    }
   }
 
-  function handleToggleAutomation(id) {
-    setAutomations(automations.map(a => a.id === id ? { ...a, active: !a.active } : a));
-    triggerNotify('Automation workflow updated');
+  async function handleToggleAutomation(id) {
+    try {
+      const res = await backendFetch(`/api/automations/${id}/toggle`, { method: 'PATCH' });
+      const data = await res.json();
+      if (data.success) {
+        setAutomations(prev => prev.map(a => a.id === id ? { ...a, active: data.active } : a));
+        triggerNotify('Automation workflow updated');
+      } else {
+        triggerNotify(data.error || 'Failed to update automation');
+      }
+    } catch {
+      triggerNotify('Failed to update automation');
+    }
+  }
+
+  async function handleCreateAutomation(e) {
+    e.preventDefault();
+    if (!newAutoForm.name.trim() || !newAutoForm.trigger.trim() || !newAutoForm.action.trim()) return;
+    try {
+      const res = await backendFetch('/api/automations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newAutoForm)
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setAutomations(prev => [...prev, data.data]);
+        setNewAutoForm({ name: '', trigger: '', action: '' });
+        setShowNewAutoForm(false);
+        triggerNotify(`Automation rule "${data.data.name}" saved`);
+      } else {
+        triggerNotify(data.error || 'Failed to create automation');
+      }
+    } catch {
+      triggerNotify('Failed to create automation');
+    }
+  }
+
+  async function handleDeleteAutomation(id) {
+    try {
+      const res = await backendFetch(`/api/automations/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setAutomations(prev => prev.filter(a => a.id !== id));
+        triggerNotify('Automation rule deleted');
+      } else {
+        triggerNotify(data.error || 'Failed to delete automation');
+      }
+    } catch {
+      triggerNotify('Failed to delete automation');
+    }
+  }
+
+  async function handleCreateLandingForm(e) {
+    e.preventDefault();
+    if (!newLandingForm.title.trim()) return;
+    try {
+      const res = await backendFetch('/api/landing-forms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newLandingForm)
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setLandingForms(prev => [...prev, data.data]);
+        setNewLandingForm({ title: '', categorySlug: '', sourceTag: '', path: '/contact' });
+        setShowNewFormCreator(false);
+        triggerNotify(`Form "${data.data.title}" saved`);
+      } else {
+        triggerNotify(data.error || 'Failed to create form');
+      }
+    } catch {
+      triggerNotify('Failed to create form');
+    }
+  }
+
+  async function handleDeleteLandingForm(id) {
+    try {
+      const res = await backendFetch(`/api/landing-forms/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setLandingForms(prev => prev.filter(f => f.id !== id));
+        triggerNotify('Landing form deleted');
+      } else {
+        triggerNotify(data.error || 'Failed to delete form');
+      }
+    } catch {
+      triggerNotify('Failed to delete form');
+    }
+  }
+
+  async function handleTestIntegration(item) {
+    setTestingApiId(item.id);
+    try {
+      const res = await backendFetch(`/api/integrations/${item.id}/test`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setIntegrations(prev => prev.map(i => i.id === item.id ? { ...i, status: data.data.status || i.status } : i));
+        triggerNotify(`${item.name}: ${data.data.message || `HTTP ${data.data.statusCode || 200} (${data.data.latencyMs || 0}ms)`}`);
+      } else {
+        triggerNotify(data.error || `Ping test failed for ${item.name}`);
+      }
+    } catch {
+      triggerNotify(`Failed to test ${item.name}`);
+    } finally {
+      setTestingApiId('');
+    }
+  }
+
+  async function handleCopyText(text, successMsg) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+      }
+      triggerNotify(successMsg);
+    } catch {
+      triggerNotify(successMsg);
+    }
+  }
+
+  function handleExportActivityCsv() {
+    if (!activityLogs.length) {
+      triggerNotify('No activity logs to export');
+      return;
+    }
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['Employee', 'Action', 'Details', 'Module', 'Timestamp'],
+      ...activityLogs.map(l => [l.employee, l.action, l.details, l.module, l.time])
+    ];
+    const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `crm-activity-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    triggerNotify(`Exported ${activityLogs.length} audit log records`);
   }
 
   function triggerNotify(msg) {
@@ -1084,6 +1276,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
               canEdit={isOwner || can('lead_categories', 'edit') || can('leads_categories', 'edit')}
               canDelete={isOwner || can('lead_categories', 'delete') || can('leads_categories', 'delete')}
               onReloadCategories={loadBackendData}
+              onCategoriesChange={setLeadCategories}
               onOpenCategoryLeads={(catId) => {
                 setSelectedCategoryId(catId);
                 setActiveTab('all_leads');
@@ -1113,7 +1306,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
               {/* Create Campaign Card */}
               <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
                 <h2 className="text-base font-bold text-slate-900">+ Launch Marketing Campaign</h2>
-                <form onSubmit={handleCreateCampaign} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <form onSubmit={handleCreateCampaign} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                   <div className="sm:col-span-2">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Campaign Name</label>
                     <input
@@ -1121,7 +1314,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       required
                       value={newCampaignName}
                       onChange={(e) => setNewCampaignName(e.target.value)}
-                      placeholder="e.g. Diwali WhatsApp Promo, Q1 Email Blast"
+                      placeholder="e.g. Meta Web Services Q2, E-Commerce Launch"
                       className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
                     />
                   </div>
@@ -1134,9 +1327,21 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                     >
                       <option>Email</option>
                       <option>WhatsApp</option>
+                      <option>Meta Ads</option>
                       <option>Google Ads</option>
                       <option>SMS</option>
                     </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Budget (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newCampaignBudget}
+                      onChange={(e) => setNewCampaignBudget(e.target.value)}
+                      placeholder="e.g. 10000"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
+                    />
                   </div>
                   <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm">
                     Launch Campaign
@@ -1153,36 +1358,44 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       <tr className="border-b border-slate-200 text-slate-500 font-semibold">
                         <th className="pb-3">Campaign Name</th>
                         <th className="pb-3">Type</th>
-                        <th className="pb-3">Audience Reach</th>
-                        <th className="pb-3">Open Rate</th>
+                        <th className="pb-3">Budget</th>
                         <th className="pb-3">Leads Captured</th>
+                        <th className="pb-3">Won Deals</th>
+                        <th className="pb-3">Conversion</th>
                         <th className="pb-3">Status</th>
                         <th className="pb-3 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {campaigns.map(c => (
-                        <tr key={c.id}>
-                          <td className="py-3 font-bold text-slate-900">{c.name}</td>
-                          <td className="py-3"><span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-[10px]">{c.type}</span></td>
-                          <td className="py-3 text-slate-700">{c.reach.toLocaleString()}</td>
-                          <td className="py-3 font-semibold text-emerald-700">{c.openRate}</td>
-                          <td className="py-3 font-bold text-slate-900">{c.leadsGenerated} Leads</td>
-                          <td className="py-3">
-                            <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                              {c.status}
-                            </span>
-                          </td>
-                          <td className="py-3 text-right">
-                            <button
-                              onClick={() => handleToggleCampaignStatus(c.id)}
-                              className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
-                            >
-                              {c.status === 'Active' ? 'Pause' : 'Resume'}
-                            </button>
-                          </td>
+                      {campaigns.length > 0 ? (
+                        campaigns.map(c => (
+                          <tr key={c.id}>
+                            <td className="py-3 font-bold text-slate-900">{c.name}</td>
+                            <td className="py-3"><span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-[10px]">{c.type}</span></td>
+                            <td className="py-3 text-slate-700 font-semibold">{c.budgetFormatted || '₹ 0'}</td>
+                            <td className="py-3 font-bold text-slate-900">{c.leadsGenerated ?? 0} Leads</td>
+                            <td className="py-3 font-semibold text-emerald-700">{c.wonLeads ?? 0}</td>
+                            <td className="py-3 font-semibold text-slate-700">{c.conversionRate || '0.0%'}</td>
+                            <td className="py-3">
+                              <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                                {c.status}
+                              </span>
+                            </td>
+                            <td className="py-3 text-right">
+                              <button
+                                onClick={() => handleToggleCampaignStatus(c.id)}
+                                className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                              >
+                                {c.status === 'Active' ? 'Pause' : 'Resume'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={8} className="py-6 text-center text-slate-400">No campaigns created yet. Launch your first campaign above.</td>
                         </tr>
-                      ))}
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1195,38 +1408,118 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           {/* ==================================================== */}
           {selectedTab === 'landing_pages' && (
             <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Lead Capture Forms & Landing Pages</h2>
-                  <p className="text-xs text-slate-500">Inbound forms that automatically feed leads into your CRM</p>
+                  <p className="text-xs text-slate-500">Real DB-tracked forms feeding directly into {API_BASE}/api/leads/public</p>
                 </div>
-                <button onClick={() => triggerNotify('Embed code copied to clipboard!')} className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-                  + Embed On Website
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => handleCopyText(
+                      `<form action="${API_BASE}/api/leads/public" method="POST">\n  <input name="name" placeholder="Full Name" required />\n  <input name="phone" placeholder="Phone" required />\n  <input name="email" placeholder="Email" />\n  <input type="hidden" name="source" value="Landing Page Form" />\n  <button type="submit">Submit</button>\n</form>`,
+                      'Live public lead form HTML copied to clipboard!'
+                    )}
+                    className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  >
+                    Copy Embed Code
+                  </button>
+                  <button
+                    onClick={() => setShowNewFormCreator(v => !v)}
+                    className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
+                  >
+                    {showNewFormCreator ? 'Cancel' : '+ Add Capture Form'}
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                {landingForms.map(frm => (
-                  <div key={frm.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div>
-                      <div className="font-bold text-slate-900 text-sm">{frm.title}</div>
-                      <div className="text-[10px] text-slate-400 font-mono mt-0.5">{frm.url}</div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200">
-                      <div>
-                        <div className="text-slate-500 text-[10px]">Submissions</div>
-                        <div className="font-extrabold text-slate-900">{frm.submissions}</div>
-                      </div>
-                      <div>
-                        <div className="text-slate-500 text-[10px]">Conversion Rate</div>
-                        <div className="font-extrabold text-emerald-700">{frm.conversion}</div>
-                      </div>
-                    </div>
-                    <button onClick={() => triggerNotify(`Embed snippet generated for ${frm.title}`)} className="w-full py-1.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700">
-                      Copy HTML Snippet
-                    </button>
+              {showNewFormCreator && (
+                <form onSubmit={handleCreateLandingForm} className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Form Title *</label>
+                    <input
+                      type="text"
+                      required
+                      value={newLandingForm.title}
+                      onChange={e => setNewLandingForm(f => ({ ...f, title: e.target.value }))}
+                      placeholder="e.g. TutorConnect Class 10 Inquiry"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    />
                   </div>
-                ))}
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Category</label>
+                    <select
+                      value={newLandingForm.categorySlug}
+                      onChange={e => setNewLandingForm(f => ({ ...f, categorySlug: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    >
+                      <option value="">All / Auto</option>
+                      {leadCategories.map(cat => (
+                        <option key={cat.id} value={cat.slug}>{cat.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Source Tag</label>
+                    <input
+                      type="text"
+                      value={newLandingForm.sourceTag}
+                      onChange={e => setNewLandingForm(f => ({ ...f, sourceTag: e.target.value }))}
+                      placeholder="e.g. TutorConnect Form"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    />
+                  </div>
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                    Save Form
+                  </button>
+                </form>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                {landingForms.length > 0 ? (
+                  landingForms.map(frm => {
+                    const liveUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}${frm.path || '/contact'}`;
+                    const snippet = `<script>\nfetch("${API_BASE}/api/leads/public", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ name, phone, email, categorySlug: "${frm.categorySlug || ''}", source: "${frm.sourceTag || frm.title}" })\n});\n</script>`;
+                    return (
+                      <div key={frm.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="font-bold text-slate-900 text-sm">{frm.title}</div>
+                            <button
+                              onClick={() => handleDeleteLandingForm(frm.id)}
+                              className="text-[11px] text-red-600 hover:underline font-semibold shrink-0"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <div className="text-[10px] text-slate-500 font-mono mt-0.5 break-all">{liveUrl}</div>
+                          <div className="text-[10px] text-emerald-700 font-semibold mt-1">
+                            Tag: {frm.sourceTag}{frm.categorySlug ? ` • ${frm.categorySlug}` : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200">
+                          <div>
+                            <div className="text-slate-500 text-[10px]">Submissions</div>
+                            <div className="font-extrabold text-slate-900">{frm.submissions ?? 0}</div>
+                          </div>
+                          <div>
+                            <div className="text-slate-500 text-[10px]">Won Conversion</div>
+                            <div className="font-extrabold text-emerald-700">{frm.conversion || '0.0%'}</div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleCopyText(snippet, `Live API snippet copied for "${frm.title}"`)}
+                          className="w-full py-1.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700"
+                        >
+                          Copy Live API Snippet
+                        </button>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="col-span-full py-8 text-center text-xs text-slate-400">
+                    No capture forms configured yet. Click &quot;+ Add Capture Form&quot; to create one.
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1284,7 +1577,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
             <div className="space-y-6">
               <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
                 <h2 className="text-base font-bold text-slate-900">+ Create Follow-up Task</h2>
-                <form onSubmit={handleAddTask} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <form onSubmit={handleAddTask} className="grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
                   <div className="sm:col-span-2">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Task / Follow-up Description</label>
                     <input
@@ -1295,6 +1588,28 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       placeholder="e.g. Call client for contract review"
                       className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Due Date</label>
+                    <input
+                      type="datetime-local"
+                      value={newTaskDue}
+                      onChange={(e) => setNewTaskDue(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Assign To</label>
+                    <select
+                      value={newTaskAssignee}
+                      onChange={(e) => setNewTaskAssignee(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
+                    >
+                      <option value="">Myself</option>
+                      {teamMembers.map(m => (
+                        <option key={m.id} value={m.id}>{m.name}</option>
+                      ))}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Priority</label>
@@ -1308,7 +1623,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       <option>Low</option>
                     </select>
                   </div>
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs">
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
                     Save Task
                   </button>
                 </form>
@@ -1317,7 +1632,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
               <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
                 <h3 className="text-sm font-bold text-slate-900">Task Queue & Scheduled Follow-ups</h3>
                 <div className="space-y-2">
-                  {tasks.map(t => (
+                  {tasks.length > 0 ? tasks.map(t => (
                     <div key={t.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <input
@@ -1335,7 +1650,9 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                         {t.priority}
                       </span>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="py-6 text-center text-xs text-slate-400">No tasks scheduled yet. Create a follow-up task above.</div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1348,15 +1665,36 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
             <div className="space-y-6">
               <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
                 <h2 className="text-base font-bold text-slate-900">Live Calling Console & Dialer</h2>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="space-y-1 text-center sm:text-left">
-                    <div className="text-xs text-slate-500 font-semibold uppercase">Target Phone Number</div>
-                    <input
-                      type="text"
-                      value={dialerNumber}
-                      onChange={(e) => setDialerNumber(e.target.value)}
-                      className="text-lg font-bold text-slate-900 bg-white px-3 py-1 rounded border border-slate-300 font-mono"
-                    />
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                    <div>
+                      <div className="text-xs text-slate-500 font-semibold uppercase mb-1">Quick Pick Lead</div>
+                      <select
+                        value={dialerLeadId}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setDialerLeadId(id);
+                          const matched = leads.find(l => l.id === id);
+                          if (matched?.phone) setDialerNumber(matched.phone);
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800"
+                      >
+                        <option value="">-- Enter Manual Number --</option>
+                        {leads.filter(l => l.phone).map(l => (
+                          <option key={l.id} value={l.id}>{l.name} ({l.phone})</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-500 font-semibold uppercase mb-1">Target Phone Number</div>
+                      <input
+                        type="text"
+                        value={dialerNumber}
+                        onChange={(e) => setDialerNumber(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full text-base font-bold text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-slate-300 font-mono"
+                      />
+                    </div>
                   </div>
 
                   {isCalling ? (
@@ -1426,7 +1764,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {callLogs.map(cl => (
+                      {callLogs.length > 0 ? callLogs.map(cl => (
                         <tr key={cl.id}>
                           <td className="py-3 font-bold text-slate-900">{cl.agent}</td>
                           <td className="py-3">
@@ -1437,7 +1775,11 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                           <td className="py-3"><span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">{cl.outcome}</span></td>
                           <td className="py-3 text-right text-slate-500">{cl.time}</td>
                         </tr>
-                      ))}
+                      )) : (
+                        <tr>
+                          <td colSpan={5} className="py-6 text-center text-slate-400">No calls logged yet. Start and end a call above to log it.</td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1479,9 +1821,13 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       onChange={(e) => setSelectedLeadForMsg(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold"
                     >
-                      {leads.map(l => (
-                        <option key={l.id} value={l.id}>{l.name} - {l.company} ({l.phone})</option>
-                      ))}
+                      {leads.length === 0 ? (
+                        <option value="">No leads available yet — create a lead first</option>
+                      ) : (
+                        leads.map(l => (
+                          <option key={l.id} value={l.id}>{l.name}{l.company ? ` - ${l.company}` : ''} ({l.phone || l.email || 'No contact'})</option>
+                        ))
+                      )}
                     </select>
                   </div>
                   <div>
@@ -1515,7 +1861,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {msgHistory.map(m => (
+                      {msgHistory.length > 0 ? msgHistory.map(m => (
                         <tr key={m.id}>
                           <td className="py-3 font-bold">{m.channel}</td>
                           <td className="py-3 font-semibold text-slate-900">{m.to}</td>
@@ -1523,7 +1869,11 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                           <td className="py-3"><span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">{m.status}</span></td>
                           <td className="py-3 text-right text-slate-500">{m.time}</td>
                         </tr>
-                      ))}
+                      )) : (
+                        <tr>
+                          <td colSpan={5} className="py-6 text-center text-slate-400">No outreach messages logged yet.</td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1536,19 +1886,63 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           {/* ==================================================== */}
           {selectedTab === 'automation' && (
             <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Automation Workflows & Triggers</h2>
-                  <p className="text-xs text-slate-500">Automate lead routing, instant WhatsApp auto-replies, and deal notifications.</p>
+                  <p className="text-xs text-slate-500">Automate lead routing, duplicate protection, and team alerts.</p>
                 </div>
-                <button onClick={() => triggerNotify('Custom workflow builder ready!')} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-                  + Add Automation Rule
+                <button
+                  onClick={() => setShowNewAutoForm(v => !v)}
+                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0"
+                >
+                  {showNewAutoForm ? 'Cancel' : '+ Add Automation Rule'}
                 </button>
               </div>
 
+              {showNewAutoForm && (
+                <form onSubmit={handleCreateAutomation} className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Rule Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={newAutoForm.name}
+                      onChange={e => setNewAutoForm(f => ({ ...f, name: e.target.value }))}
+                      placeholder="e.g. Notify Manager on Won Lead"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Trigger *</label>
+                    <input
+                      type="text"
+                      required
+                      value={newAutoForm.trigger}
+                      onChange={e => setNewAutoForm(f => ({ ...f, trigger: e.target.value }))}
+                      placeholder="When lead status = Won"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Action *</label>
+                    <input
+                      type="text"
+                      required
+                      value={newAutoForm.action}
+                      onChange={e => setNewAutoForm(f => ({ ...f, action: e.target.value }))}
+                      placeholder="Create follow-up task"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
+                    />
+                  </div>
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                    Save Rule
+                  </button>
+                </form>
+              )}
+
               <div className="space-y-3 pt-2">
-                {automations.map(auto => (
-                  <div key={auto.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                {automations.length > 0 ? automations.map(auto => (
+                  <div key={auto.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
                         <span>{auto.name}</span>
@@ -1561,14 +1955,24 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => handleToggleAutomation(auto.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${auto.active ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
-                    >
-                      {auto.active ? 'Turn Off' : 'Turn On'}
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => handleToggleAutomation(auto.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${auto.active ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
+                      >
+                        {auto.active ? 'Turn Off' : 'Turn On'}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteAutomation(auto.id)}
+                        className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 text-xs font-semibold"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
-                ))}
+                )) : (
+                  <div className="py-6 text-center text-xs text-slate-400">No automation rules configured yet.</div>
+                )}
               </div>
             </div>
           )}
@@ -1586,10 +1990,10 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => triggerNotify('Inbound Webhook URL copied: https://api.leadpro.io/v1/leads/webhook?org=leadpro-hq')}
+                    onClick={() => handleCopyText(`${API_BASE}/api/leads/public`, `Inbound Lead API URL copied: ${API_BASE}/api/leads/public`)}
                     className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition"
                   >
-                    <span>📋 Copy Webhook</span>
+                    <span>Copy Webhook</span>
                   </button>
                   <button
                     onClick={() => setShowAddApiModal(true)}
@@ -1605,15 +2009,15 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-xs font-bold text-emerald-950 uppercase tracking-wide">Live CRM Inbound Lead Webhook URL</span>
+                    <span className="text-xs font-bold text-emerald-950 uppercase tracking-wide">Live CRM Inbound Lead Endpoint</span>
                   </div>
-                  <div className="font-mono text-xs text-slate-800 bg-white px-3 py-1.5 rounded-lg border border-emerald-300 inline-block font-semibold">
-                    https://api.leadpro.io/v1/leads/webhook?org=leadpro-hq
+                  <div className="font-mono text-xs text-slate-800 bg-white px-3 py-1.5 rounded-lg border border-emerald-300 inline-block font-semibold break-all">
+                    {API_BASE}/api/leads/public
                   </div>
-                  <p className="text-[11px] text-slate-600">Post JSON with name, phone, email, and source from Facebook Ads, WordPress, or Zapier to auto-generate CRM leads in real time.</p>
+                  <p className="text-[11px] text-slate-600">Post JSON with name, phone, email, categorySlug, and source to capture leads in real time.</p>
                 </div>
                 <button
-                  onClick={() => triggerNotify('Webhook URL copied to clipboard! Paste into Facebook Ads / WordPress.')}
+                  onClick={() => handleCopyText(`${API_BASE}/api/leads/public`, 'Live Lead Endpoint URL copied to clipboard!')}
                   className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-sm transition"
                 >
                   Copy Webhook URL
@@ -1646,15 +2050,16 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                       <button
-                        onClick={() => triggerNotify(`Testing API handshake with ${item.name}: Connection 200 OK (Latency 42ms)`)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+                        disabled={testingApiId === item.id}
+                        onClick={() => handleTestIntegration(item)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
                       >
-                        <span>⚡ Test Ping</span>
+                        <span>{testingApiId === item.id ? 'Testing...' : 'Test Ping'}</span>
                       </button>
 
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() => triggerNotify(`API Key for ${item.name} copied to clipboard!`)}
+                          onClick={() => handleCopyText(item.key || item.endpoint || '', `Credential/Endpoint for ${item.name} copied!`)}
                           className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 text-xs font-medium"
                         >
                           Copy Key
@@ -1864,7 +2269,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                   <h2 className="text-base font-bold text-slate-900">System Activity & Audit Logs</h2>
                   <p className="text-xs text-slate-500">Live immutable audit log of employee actions and status updates.</p>
                 </div>
-                <button onClick={() => triggerNotify('Audit log exported to CSV!')} className="px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-bold">
+                <button onClick={handleExportActivityCsv} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
                   Export CSV
                 </button>
               </div>

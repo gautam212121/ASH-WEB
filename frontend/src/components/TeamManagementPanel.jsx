@@ -236,6 +236,15 @@ export default function TeamManagementPanel({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {onReloadAll && (
+              <button
+                type="button"
+                onClick={onReloadAll}
+                className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+              >
+                ↻ Refresh
+              </button>
+            )}
             {onOpenRoleMatrix && (
               <button
                 type="button"

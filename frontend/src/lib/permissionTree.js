@@ -2,9 +2,25 @@
 // always renders even while backend syncs or restarts.
 export const DEFAULT_PERMISSION_TREE = [
   {
+    id: 'master_command',
+    label: 'Master Command Center',
+    description: 'All-category live updates, flowcharts, analysis charts, and full business overview',
+    subModules: [
+      {
+        id: 'master_overview',
+        label: 'Master Overview & Flowcharts',
+        description: 'View whole-company overview, category matrix, flowcharts, and analysis charts',
+        actions: ['view', 'export'],
+        specialAction: 'export',
+        specialLabel: 'Export',
+        uiTabs: ['master']
+      }
+    ]
+  },
+  {
     id: 'crm_leads',
-    label: 'Leads & Pipeline',
-    description: 'Customer enquiries, pipeline stages, assignment, and lead sources',
+    label: 'Leads & Categories',
+    description: 'Customer enquiries, dynamic categories (Web Services, E-Commerce, TutorConnect), and sources',
     subModules: [
       {
         id: 'leads_list',
@@ -12,6 +28,13 @@ export const DEFAULT_PERMISSION_TREE = [
         description: 'View lead list, add new leads, update status, or delete leads',
         actions: ['view', 'create', 'edit', 'delete'],
         uiTabs: ['all_leads']
+      },
+      {
+        id: 'leads_categories',
+        label: 'Lead Categories & Custom Forms',
+        description: 'Create and manage dynamic lead categories, subtypes, and custom form fields',
+        actions: ['view', 'create', 'edit', 'delete'],
+        uiTabs: ['lead_categories']
       },
       {
         id: 'leads_assign',
@@ -72,6 +95,15 @@ export const DEFAULT_PERMISSION_TREE = [
         description: 'Create, pause/resume, and manage outreach campaigns',
         actions: ['view', 'create', 'edit', 'delete'],
         uiTabs: ['campaigns']
+      },
+      {
+        id: 'meta_connections',
+        label: 'Meta Connect (3+ IDs & Webhooks)',
+        description: 'Configure multiple Meta IDs, Page/Form mapping, field mapping, and sync leads',
+        actions: ['view', 'create', 'edit', 'delete', 'sync'],
+        specialAction: 'sync',
+        specialLabel: 'Sync',
+        uiTabs: ['meta_connect']
       },
       {
         id: 'campaigns_messaging',
@@ -175,6 +207,13 @@ export const DEFAULT_PERMISSION_TREE = [
         specialAction: 'invite',
         specialLabel: 'Invite',
         uiTabs: ['team', 'departments']
+      },
+      {
+        id: 'employee_records',
+        label: 'Employee Records & Salary',
+        description: 'View, create, edit, and manage employee profiles, salary details, and account status',
+        actions: ['view', 'create', 'edit', 'delete'],
+        uiTabs: ['employee_records']
       },
       {
         id: 'admin_roles',

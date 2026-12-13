@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { API_BASE } from '@/lib/api';
+import { authFetch } from '@/lib/api';
 
 async function loadOverview() {
-  const response = await fetch(`${API_BASE}/api/developer/overview`, { credentials: 'include' });
+  const response = await authFetch('/api/developer/overview');
   const json = await response.json().catch(() => null);
   if (!response.ok || !json?.success) {
     throw new Error(json?.error || `Unable to load developer inventory (${response.status})`);
@@ -85,10 +85,8 @@ export default function DeveloperDashboard({ canCreateWorkItems = false, canEdit
     setSavingWorkItem(true);
     setWorkItemError('');
     try {
-      const response = await fetch(`${API_BASE}/api/developer/work-items`, {
+      const response = await authFetch('/api/developer/work-items', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(workItemForm)
       });
       const json = await response.json().catch(() => null);
@@ -108,10 +106,8 @@ export default function DeveloperDashboard({ canCreateWorkItems = false, canEdit
   async function updateWorkItem(item, changes) {
     setWorkItemError('');
     try {
-      const response = await fetch(`${API_BASE}/api/developer/work-items/${item.id}`, {
+      const response = await authFetch(`/api/developer/work-items/${item.id}`, {
         method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(changes)
       });
       const json = await response.json().catch(() => null);

@@ -55,7 +55,7 @@ async function integrationsRoutes(fastify, options) {
           name: name.trim(),
           category: category ? category.trim() : 'Custom REST Webhook',
           key: maskedKey,
-          endpoint: endpoint ? endpoint.trim() : 'https://api.leadpro.io/v1/webhook',
+          endpoint: endpoint ? endpoint.trim() : '',
           status: 'connected',
           mode: mode || 'live',
           icon: iconType
@@ -113,6 +113,48 @@ async function integrationsRoutes(fastify, options) {
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to delete integration' });
+    }
+  });
+
+  // POST /api/integrations/:id/test - Real endpoint ping or config verification
+  fastify.post('/api/integrations/:id/test', {
+    preHandler: [fastify.authenticate, requirePermission('integrations', 'view')]
+  }, async (request, reply) => {
+    try {
+      const orgId = request.user.organizationId;
+      const { id } = request.params;
+      const item = await prisma.integration.findFirst({ where: { id, organizationId: orgId } });
+      if (!item) {
+        return reply.status(404).send({ success: false, error: 'Integration not found' });
+      }
+      if (!item.endpoint || !/^https?:\/\//i.test(item.endpoint)) {
+        return reply.send({
+          success: true,
+          reachable: false,
+          message: `${item.name} is saved in database (no external HTTP endpoint configured to ping).`
+        });
+      }
+      const started = Date.now();
+      try {
+        const res = await fetch(item.endpoint, { method: 'HEAD' });
+        const latencyMs = Date.now() - started;
+        return reply.send({
+          success: true,
+          reachable: res.status < 500,
+          statusCode: res.status,
+          latencyMs,
+          message: `Pinged ${item.endpoint} → HTTP ${res.status} (${latencyMs}ms)`
+        });
+      } catch (pingErr) {
+        return reply.send({
+          success: true,
+          reachable: false,
+          message: `Endpoint unreachable: ${pingErr.message}`
+        });
+      }
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to test integration' });
     }
   });
 }

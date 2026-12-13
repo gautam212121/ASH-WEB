@@ -1,28 +1,49 @@
 const { prisma } = require('../lib/prisma');
 const { requirePermission } = require('../lib/auth');
 
-async function campaignsRoutes(fastify, options) {
-  // GET /api/campaigns - Scoped to organization
+async function campaignsRoutes(fastify) {
+  // GET /api/campaigns - Real DB campaigns + real lead attribution
   fastify.get('/api/campaigns', {
     preHandler: [fastify.authenticate, requirePermission('campaigns', 'view')]
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
-      const campaigns = await prisma.campaign.findMany({
-        where: { organizationId: orgId },
-        orderBy: { createdAt: 'desc' }
-      });
+      const [campaigns, leads] = await Promise.all([
+        prisma.campaign.findMany({
+          where: { organizationId: orgId },
+          orderBy: { createdAt: 'desc' }
+        }),
+        prisma.lead.findMany({
+          where: { organizationId: orgId },
+          select: { id: true, source: true, notes: true, status: true }
+        })
+      ]);
 
-      const formatted = campaigns.map(c => ({
-        id: c.id,
-        name: c.name,
-        type: c.type,
-        status: c.status === 'active' ? 'Active' : 'Paused',
-        reach: 12400,
-        openRate: '32.4%',
-        leadsGenerated: 85,
-        budget: `₹ ${Number(c.budget || 10000).toLocaleString('en-IN')}`
-      }));
+      const formatted = campaigns.map(c => {
+        const nameLower = c.name.toLowerCase();
+        const typeLower = String(c.type || '').toLowerCase();
+        const matched = leads.filter(l => {
+          const src = String(l.source || '').toLowerCase();
+          const nts = String(l.notes || '').toLowerCase();
+          return src.includes(nameLower) || nts.includes(nameLower) || (typeLower && src.includes(typeLower));
+        });
+        const total = matched.length;
+        const won = matched.filter(l => l.status === 'won').length;
+        const conversionRate = total > 0 ? `${((won / total) * 100).toFixed(1)}%` : '0.0%';
+
+        return {
+          id: c.id,
+          name: c.name,
+          type: c.type,
+          status: c.status === 'active' ? 'Active' : 'Paused',
+          leadsGenerated: total,
+          wonLeads: won,
+          conversionRate,
+          budget: Number(c.budget || 0),
+          budgetFormatted: `₹ ${Number(c.budget || 0).toLocaleString('en-IN')}`,
+          createdAt: c.createdAt.toISOString()
+        };
+      });
 
       return reply.send({ success: true, data: formatted });
     } catch (err) {
@@ -44,13 +65,13 @@ async function campaignsRoutes(fastify, options) {
         return reply.status(400).send({ success: false, error: 'Campaign name is required (minimum 2 characters)' });
       }
 
-      const cleanBudget = parseFloat(String(budget).replace(/[^0-9.]/g, '')) || 10000;
+      const cleanBudget = parseFloat(String(budget ?? '').replace(/[^0-9.]/g, '')) || 0;
 
       const newCmp = await prisma.campaign.create({
         data: {
           organizationId: orgId,
           name: name.trim(),
-          type: type || 'Email',
+          type: type || 'Meta Ads',
           status: 'active',
           budget: cleanBudget,
           createdById: memberId
@@ -64,10 +85,12 @@ async function campaignsRoutes(fastify, options) {
           name: newCmp.name,
           type: newCmp.type,
           status: 'Active',
-          reach: 1200,
-          openRate: '0%',
           leadsGenerated: 0,
-          budget: `₹ ${cleanBudget.toLocaleString('en-IN')}`
+          wonLeads: 0,
+          conversionRate: '0.0%',
+          budget: cleanBudget,
+          budgetFormatted: `₹ ${cleanBudget.toLocaleString('en-IN')}`,
+          createdAt: newCmp.createdAt.toISOString()
         }
       });
     } catch (err) {

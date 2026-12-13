@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiClient } from '../lib/api';
+import { apiClient, setStoredAuthToken, clearStoredAuthToken } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -48,7 +48,8 @@ export function AuthProvider({ children }) {
         }
       } catch (err) {
         console.error('Failed to restore session:', err);
-        setUser(null);
+        clearStoredAuthToken();
+    setUser(null);
       } finally {
         setLoading(false);
       }
@@ -80,6 +81,7 @@ export function AuthProvider({ children }) {
     });
 
     if (res.user) {
+      if (res.token) setStoredAuthToken(res.token);
       setUser(res.user);
 
       // Fetch permissions immediately
@@ -111,6 +113,7 @@ export function AuthProvider({ children }) {
     });
 
     if (res.user) {
+      if (res.token) setStoredAuthToken(res.token);
       setUser(res.user);
       setPermissions(new Set(['*']));
       router.push('/admin');
@@ -126,6 +129,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore network errors during logout so local session state still clears
     }
+    clearStoredAuthToken();
     setUser(null);
     setPermissions(new Set());
     setAccessibleModules([]);

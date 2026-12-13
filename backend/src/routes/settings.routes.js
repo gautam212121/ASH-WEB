@@ -18,9 +18,9 @@ async function settingsRoutes(fastify, options) {
 
       const settings = {
         companyName: org.name,
-        gstin: org.settings?.gstin || '27AADCB2234P1Z4',
-        email: org.email || 'contact@leadpro.com',
-        phone: org.phone || '+91 98765 00000',
+        gstin: org.settings?.gstin || '',
+        email: org.email || '',
+        phone: org.phone || '',
         currency: org.settings?.currency || 'INR (₹)',
         autoLeadAssign: org.settings?.autoLeadAssign ?? true,
         callRecording: org.settings?.callRecording ?? true
@@ -56,7 +56,7 @@ async function settingsRoutes(fastify, options) {
           ...(email ? { email: email.trim() } : {}),
           ...(phone ? { phone: phone.trim() } : {}),
           settings: {
-            gstin: gstin ? gstin.trim() : '27AADCB2234P1Z4',
+            gstin: gstin ? gstin.trim() : '',
             currency: currency || 'INR (₹)',
             autoLeadAssign: autoLeadAssign ?? true,
             callRecording: callRecording ?? true

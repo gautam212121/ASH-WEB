@@ -41,6 +41,9 @@ model Organization {
   metaConnections MetaConnection[]
   metaSyncLogs MetaSyncLog[]
   memberCategoryAccesses MemberCategoryAccess[]
+  automationRules AutomationRule[]
+  landingForms LandingForm[]
+  messageLogs MessageLog[]
   settings     Json?
 
   @@map("organizations")
@@ -123,6 +126,7 @@ model OrganizationMember {
   moduleRevisions   ModuleCatalogRevision[] @relation("ModuleRevisionActor")
   createdDeveloperWorkItems DeveloperWorkItem[] @relation("DeveloperItemCreator")
   updatedDeveloperWorkItems DeveloperWorkItem[] @relation("DeveloperItemUpdater")
+  sentMessages              MessageLog[]        @relation("MessageSender")
 
   @@unique([organizationId, userId])
   @@unique([organizationId, employeeCode])
@@ -232,6 +236,7 @@ model Lead {
   calls          Call[]
   payments       Payment[]          @relation("LeadPayments")
   invoices       Invoice[]          @relation("LeadInvoices")
+  messages       MessageLog[]       @relation("LeadMessages")
 
   @@index([organizationId])
   @@index([organizationId, categoryId])
@@ -753,4 +758,60 @@ model MetaSyncLog {
   @@index([organizationId, createdAt])
   @@index([metaConnectionId, createdAt])
   @@map("meta_sync_logs")
+}
+
+model AutomationRule {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  name           String
+  triggerEvent   String   @map("trigger_event")
+  actionText     String   @map("action_text") @db.Text
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("automation_rules")
+}
+
+model LandingForm {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  title          String
+  slug           String
+  categorySlug   String?  @map("category_slug")
+  subType        String?  @map("sub_type")
+  sourceTag      String   @map("source_tag")
+  path           String   @default("/contact")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@map("landing_forms")
+}
+
+model MessageLog {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  leadId         String?  @map("lead_id")
+  senderId       String   @map("sender_id")
+  channel        String
+  recipient      String
+  body           String   @db.Text
+  status         String   @default("sent")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead?              @relation("LeadMessages", fields: [leadId], references: [id], onDelete: SetNull)
+  sender       OrganizationMember @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([leadId])
+  @@map("message_logs")
 }

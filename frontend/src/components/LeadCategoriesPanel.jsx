@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { apiClient } from '../lib/api';
 
 const PRESET_COLORS = ['#2563eb', '#7c3aed', '#059669', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#111827'];
@@ -12,13 +12,53 @@ export default function LeadCategoriesPanel({
   canEdit = true,
   canDelete = true,
   onReloadCategories,
+  onCategoriesChange,
   onOpenCategoryLeads,
   onNotify
 }) {
+  const [localCategories, setLocalCategories] = useState(categories);
+  const [loading, setLoading] = useState(categories.length === 0);
+  const [loadError, setLoadError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const fetchLatestCategories = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const res = await apiClient('/api/lead-categories?includeInactive=true&allForAdmin=true');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setLocalCategories(list);
+      onCategoriesChange?.(list.filter(c => c.isActive));
+    } catch (err) {
+      setLoadError(err.message || 'Failed to load lead categories');
+    } finally {
+      setLoading(false);
+    }
+  }, [onCategoriesChange]);
+
+  useEffect(() => {
+    let active = true;
+    apiClient('/api/lead-categories?includeInactive=true&allForAdmin=true')
+      .then(res => {
+        if (!active) return;
+        const list = Array.isArray(res.data) ? res.data : [];
+        setLocalCategories(list);
+        setLoadError('');
+        onCategoriesChange?.(list.filter(c => c.isActive));
+      })
+      .catch(err => {
+        if (active) setLoadError(err.message || 'Failed to load lead categories');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [onCategoriesChange]);
+
+  const displayedCategories = localCategories.length > 0 ? localCategories : categories;
 
   const [form, setForm] = useState({
     name: '',
@@ -135,20 +175,27 @@ export default function LeadCategoriesPanel({
         fieldsSchema: form.fieldsSchema
       };
       if (editingId) {
-        await apiClient(`/api/lead-categories/${editingId}`, {
+        const res = await apiClient(`/api/lead-categories/${editingId}`, {
           method: 'PATCH',
           body: JSON.stringify(payload)
         });
+        if (res.data) {
+          setLocalCategories(prev => prev.map(c => (c.id === editingId ? res.data : c)));
+        }
         onNotify?.(`Updated category "${form.name}"`);
       } else {
-        await apiClient('/api/lead-categories', {
+        const res = await apiClient('/api/lead-categories', {
           method: 'POST',
           body: JSON.stringify(payload)
         });
+        if (res.data) {
+          setLocalCategories(prev => [...prev, res.data]);
+        }
         onNotify?.(`Added new lead category "${form.name}"`);
       }
       setShowModal(false);
-      await onReloadCategories?.();
+      await fetchLatestCategories();
+      onReloadCategories?.();
     } catch (err) {
       setError(err.message || 'Failed to save category');
     } finally {
@@ -163,7 +210,8 @@ export default function LeadCategoriesPanel({
         body: JSON.stringify({ isActive: !cat.isActive })
       });
       onNotify?.(`${cat.name} ${cat.isActive ? 'disabled' : 'enabled'}`);
-      await onReloadCategories?.();
+      await fetchLatestCategories();
+      onReloadCategories?.();
     } catch (err) {
       onNotify?.(err.message || 'Failed to update status');
     }
@@ -174,7 +222,8 @@ export default function LeadCategoriesPanel({
     try {
       const res = await apiClient(`/api/lead-categories/${cat.id}`, { method: 'DELETE' });
       onNotify?.(res.message || `Deleted "${cat.name}"`);
-      await onReloadCategories?.();
+      await fetchLatestCategories();
+      onReloadCategories?.();
     } catch (err) {
       onNotify?.(err.message || 'Failed to delete category');
     }
@@ -184,24 +233,49 @@ export default function LeadCategoriesPanel({
     <div className="space-y-5">
       <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Lead Categories & Custom Form Builder ({categories.length})</h2>
+          <h2 className="text-base font-bold text-slate-900">Lead Categories & Custom Form Builder ({displayedCategories.length})</h2>
           <p className="text-xs text-slate-500">
             Manage Web Services, E-Commerce, TutorConnect (Students 1–12 & Teachers), and add unlimited new categories anytime.
           </p>
         </div>
-        {canCreate && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={openCreateModal}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0"
+            onClick={fetchLatestCategories}
+            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0"
           >
-            + Add More Category
+            {loading ? 'Loading...' : '↻ Refresh'}
           </button>
-        )}
+          {canCreate && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0"
+            >
+              + Add More Category
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {categories.map(cat => (
+      {loadError && (
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3">
+          <span className="font-semibold">{loadError}</span>
+          <button type="button" onClick={fetchLatestCategories} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading && displayedCategories.length === 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-52 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {displayedCategories.map(cat => (
           <div key={cat.id} className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -314,7 +388,8 @@ export default function LeadCategoriesPanel({
             </div>
           </div>
         ))}
-      </div>
+        </div>
+      )}
 
       {/* Create / Edit Category Modal */}
       {showModal && (
