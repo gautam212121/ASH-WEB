@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { DEFAULT_LEAD_CATEGORIES, buildDefaultFieldMapping } = require('../src/lib/defaultCategories');
+const fs = require('node:fs');
+const path = require('node:path');
+const { buildDefaultFieldMapping } = require('../src/lib/defaultCategories');
 const {
   PERMISSION_TREE,
   hasPermission,
@@ -8,40 +10,60 @@ const {
   getAllValidSubModulePermissionKeys
 } = require('../src/lib/permissions');
 
-test('default categories include Web Services, E-Commerce, and TutorConnect (Students 1-12 & Teachers)', () => {
-  const slugs = DEFAULT_LEAD_CATEGORIES.map(c => c.slug);
-  assert.deepStrictEqual(slugs, ['web_services', 'ecommerce', 'tutorconnect']);
-
-  const tutor = DEFAULT_LEAD_CATEGORIES.find(c => c.slug === 'tutorconnect');
-  assert.ok(tutor);
-  assert.deepStrictEqual(
-    tutor.subTypes.map(s => s.key),
-    ['student', 'teacher']
-  );
-
-  const classField = tutor.fieldsSchema.find(f => f.key === 'studentClass');
-  assert.ok(classField);
-  assert.strictEqual(classField.options.length, 12);
-  assert.strictEqual(classField.options[0], 'Class 1');
-  assert.strictEqual(classField.options[11], 'Class 12');
-  assert.strictEqual(classField.appliesToSubType, 'student');
-
-  const teacherField = tutor.fieldsSchema.find(f => f.key === 'classesTaught');
-  assert.ok(teacherField);
-  assert.strictEqual(teacherField.appliesToSubType, 'teacher');
+test('defaultCategories does not hardcode or auto-seed any pre-created categories', () => {
+  const mod = require('../src/lib/defaultCategories');
+  assert.strictEqual(mod.DEFAULT_LEAD_CATEGORIES, undefined);
+  assert.strictEqual(mod.ensureDefaultCategoriesAndMeta, undefined);
 });
 
-test('buildDefaultFieldMapping maps Meta lead fields for all 3 starter categories', () => {
-  const tutorMap = buildDefaultFieldMapping('tutorconnect');
-  assert.strictEqual(tutorMap.class, 'categoryData.studentClass');
-  assert.strictEqual(tutorMap.role_type, 'subType');
-  assert.strictEqual(tutorMap.qualification, 'categoryData.qualification');
+test('buildDefaultFieldMapping generates dynamic mappings from any user-created category schema', () => {
+  const baseOnly = buildDefaultFieldMapping();
+  assert.deepStrictEqual(baseOnly, {
+    full_name: 'name',
+    name: 'name',
+    phone_number: 'phone',
+    phone: 'phone',
+    email: 'email',
+    company_name: 'company'
+  });
 
-  const webMap = buildDefaultFieldMapping('web_services');
-  assert.strictEqual(webMap.service_type, 'categoryData.serviceType');
+  const customCategory = {
+    slug: 'custom_it_hiring',
+    subTypes: [{ key: 'backend', label: 'Backend' }],
+    fieldsSchema: [
+      { key: 'techStack', label: 'Tech Stack', type: 'text' },
+      { key: 'experienceLevel', label: 'Experience Level', type: 'select', options: ['Junior', 'Senior'] }
+    ]
+  };
 
-  const ecomMap = buildDefaultFieldMapping('ecommerce');
-  assert.strictEqual(ecomMap.platform, 'categoryData.storePlatform');
+  const mapped = buildDefaultFieldMapping(customCategory);
+  assert.strictEqual(mapped.sub_type, 'subType');
+  assert.strictEqual(mapped.techstack, 'categoryData.techStack');
+  assert.strictEqual(mapped.experiencelevel, 'categoryData.experienceLevel');
+});
+
+test('routes do not auto-seed categories, Meta slots, automation rules, or landing forms on read', () => {
+  const routeFiles = [
+    '../src/routes/leadCategories.routes.js',
+    '../src/routes/metaConnect.routes.js',
+    '../src/routes/leads.routes.js',
+    '../src/routes/master.routes.js',
+    '../src/routes/operations.routes.js'
+  ];
+
+  for (const rel of routeFiles) {
+    const src = fs.readFileSync(path.join(__dirname, rel), 'utf8');
+    assert.strictEqual(
+      src.includes('ensureDefaultCategoriesAndMeta'),
+      false,
+      `${rel} must not auto-seed default categories`
+    );
+    assert.strictEqual(
+      src.includes('createMany('),
+      false,
+      `${rel} must not auto-seed dummy records via createMany`
+    );
+  }
 });
 
 test('permissions tree includes master, lead_categories, and meta_connect sub-modules', () => {

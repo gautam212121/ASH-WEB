@@ -1133,7 +1133,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                     <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Command Center</div>
                     <h3 className="text-base font-extrabold">Master Overview — All Categories, Flowcharts & Charts</h3>
                     <p className="text-xs text-slate-300 mt-0.5">
-                      See live Web Services, E-Commerce & TutorConnect lead flows, Meta ID sync status, and team metrics.
+                      See live category lead flows, Meta ID sync status, and team execution metrics.
                     </p>
                   </div>
                   <button
@@ -1314,7 +1314,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       required
                       value={newCampaignName}
                       onChange={(e) => setNewCampaignName(e.target.value)}
-                      placeholder="e.g. Meta Web Services Q2, E-Commerce Launch"
+                      placeholder="Enter campaign name"
                       className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"
                     />
                   </div>
@@ -1441,7 +1441,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       required
                       value={newLandingForm.title}
                       onChange={e => setNewLandingForm(f => ({ ...f, title: e.target.value }))}
-                      placeholder="e.g. TutorConnect Class 10 Inquiry"
+                      placeholder="Enter capture form title"
                       className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
                     />
                   </div>
@@ -1464,7 +1464,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                       type="text"
                       value={newLandingForm.sourceTag}
                       onChange={e => setNewLandingForm(f => ({ ...f, sourceTag: e.target.value }))}
-                      placeholder="e.g. TutorConnect Form"
+                      placeholder="Enter source tag"
                       className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
                     />
                   </div>
@@ -1567,7 +1567,13 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
           )}
 
           {selectedTab === 'employee_records' && (
-            <EmployeeRecordsPanel canCreate={isOwner || can('employee_records', 'create')} />
+            <EmployeeRecordsPanel
+              canCreate={isOwner || can('employee_records', 'create') || can('team', 'create')}
+              canEdit={isOwner || can('employee_records', 'edit') || can('team', 'edit')}
+              canDelete={isOwner || can('employee_records', 'delete') || can('team', 'delete')}
+              onNotify={triggerNotify}
+              onReloadAll={loadBackendData}
+            />
           )}
 
           {/* ==================================================== */}

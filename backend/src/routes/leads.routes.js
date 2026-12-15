@@ -1,6 +1,5 @@
 const { prisma } = require('../lib/prisma');
 const { requirePermission, getMemberPermissions } = require('../lib/auth');
-const { ensureDefaultCategoriesAndMeta } = require('../lib/defaultCategories');
 
 const ALLOWED_STATUSES = ['new', 'contacted', 'qualified', 'negotiation', 'won', 'lost'];
 const publicLeadAttempts = new Map();
@@ -108,6 +107,7 @@ async function leadsRoutes(fastify, options) {
       const utmMedium = cleanText(body.utmMedium, 100);
       const utmCampaign = cleanText(body.utmCampaign, 120);
       const utmContent = cleanText(body.utmContent, 120);
+      const categoryId = cleanText(body.categoryId, 80);
       const categorySlug = cleanText(body.categorySlug || body.category, 60).toLowerCase();
       const subType = cleanText(body.subType, 60).toLowerCase();
       const categoryData = sanitizeCategoryData(body.categoryData);
@@ -157,22 +157,31 @@ async function leadsRoutes(fastify, options) {
         });
       }
 
-      const reqLower = requirement.toLowerCase();
-      const inferredSlug = categorySlug || (
-        reqLower.includes('ecom') || reqLower.includes('shop') || reqLower.includes('store')
-          ? 'ecommerce'
-          : reqLower.includes('tutor') || reqLower.includes('student') || reqLower.includes('teacher') || reqLower.includes('class')
-            ? 'tutorconnect'
-            : 'web_services'
-      );
-
-      await ensureDefaultCategoriesAndMeta(prisma, organizationId);
-      const resolvedCategory = await prisma.leadCategory.findFirst({
-        where: {
-          organizationId,
-          OR: [{ slug: inferredSlug }, { name: inferredSlug }]
-        }
-      });
+      let resolvedCategory = null;
+      if (categoryId) {
+        resolvedCategory = await prisma.leadCategory.findFirst({
+          where: { id: categoryId, organizationId, isActive: true }
+        });
+      } else if (categorySlug) {
+        resolvedCategory = await prisma.leadCategory.findFirst({
+          where: {
+            organizationId,
+            isActive: true,
+            OR: [{ slug: categorySlug }, { name: categorySlug }]
+          }
+        });
+      } else if (requirement) {
+        const reqLower = requirement.toLowerCase();
+        const activeCategories = await prisma.leadCategory.findMany({
+          where: { organizationId, isActive: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }]
+        });
+        resolvedCategory = activeCategories.find(cat => {
+          const catName = String(cat.name || '').toLowerCase();
+          const catSlugWords = String(cat.slug || '').replace(/_/g, ' ').toLowerCase();
+          return (catName && reqLower.includes(catName)) || (catSlugWords && reqLower.includes(catSlugWords));
+        }) || null;
+      }
 
       const lead = await prisma.$transaction(async tx => {
         const assigneeId = resolvedCategory?.defaultAssigneeId || owner.id;

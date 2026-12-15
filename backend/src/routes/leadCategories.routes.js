@@ -1,6 +1,5 @@
 const { prisma } = require('../lib/prisma');
 const { requirePermission, requireOwnerOrPermission } = require('../lib/auth');
-const { ensureDefaultCategoriesAndMeta } = require('../lib/defaultCategories');
 
 function serializeCategory(cat, stats = { total: 0, new: 0, won: 0 }) {
   return {
@@ -82,15 +81,51 @@ function normalizeFieldsSchema(input) {
 }
 
 async function leadCategoriesRoutes(fastify) {
-  // GET /api/lead-categories - Auto-seeds defaults on first access and returns categories with lead counts
+  // GET /api/public/lead-categories - Public active categories for website forms
+  fastify.get('/api/public/lead-categories', async (request, reply) => {
+    try {
+      const publicOrg = process.env.PUBLIC_LEAD_ORGANIZATION_ID
+        ? { id: process.env.PUBLIC_LEAD_ORGANIZATION_ID.trim() }
+        : (await prisma.organization.findFirst({
+            where: { slug: 'leadpro-hq' },
+            select: { id: true }
+          }) || await prisma.organization.findFirst({
+            orderBy: { createdAt: 'asc' },
+            select: { id: true }
+          }));
+
+      if (!publicOrg?.id) {
+        return reply.send({ success: true, data: [] });
+      }
+
+      const categories = await prisma.leadCategory.findMany({
+        where: { organizationId: publicOrg.id, isActive: true },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          color: true,
+          subTypes: true,
+          fieldsSchema: true
+        },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }]
+      });
+
+      return reply.send({ success: true, data: categories });
+    } catch (err) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: 'Failed to load public categories' });
+    }
+  });
+
+  // GET /api/lead-categories - Returns user-created categories with live lead counts
   fastify.get('/api/lead-categories', {
     preHandler: [fastify.authenticate]
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
       const includeInactive = request.query?.includeInactive === 'true';
-
-      await ensureDefaultCategoriesAndMeta(prisma, orgId);
 
       const where = { organizationId: orgId };
       if (!includeInactive) {
@@ -171,13 +206,13 @@ async function leadCategoriesRoutes(fastify) {
         return reply.status(400).send({ success: false, error: 'Category name must be at least 2 characters' });
       }
 
-      const baseSlug = slugify(body.slug || name);
-      if (!baseSlug) {
-        return reply.status(400).send({ success: false, error: 'Invalid category slug' });
-      }
+      const baseSlug = slugify(body.slug || name) || `cat_${Date.now().toString(36)}`;
 
       const existing = await prisma.leadCategory.findFirst({
-        where: { organizationId: orgId, slug: baseSlug }
+        where: {
+          organizationId: orgId,
+          OR: [{ slug: baseSlug }, { name }]
+        }
       });
       if (existing) {
         return reply.status(409).send({ success: false, error: `Category "${name}" already exists` });
@@ -318,7 +353,7 @@ async function leadCategoriesRoutes(fastify) {
     }
   });
 
-  // DELETE /api/lead-categories/:id - Delete custom category (system categories should be deactivated)
+  // DELETE /api/lead-categories/:id - Delete category (or archive if leads are linked)
   fastify.delete('/api/lead-categories/:id', {
     preHandler: [fastify.authenticate, requireOwnerOrPermission('lead_categories', 'delete')]
   }, async (request, reply) => {
@@ -331,12 +366,6 @@ async function leadCategoriesRoutes(fastify) {
       });
       if (!existing) {
         return reply.status(404).send({ success: false, error: 'Lead category not found' });
-      }
-      if (existing.isSystem) {
-        return reply.status(400).send({
-          success: false,
-          error: 'Core categories cannot be deleted. You can disable or customize them instead.'
-        });
       }
 
       const linkedLeads = await prisma.lead.count({

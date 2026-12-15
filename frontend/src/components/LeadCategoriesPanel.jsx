@@ -17,6 +17,7 @@ export default function LeadCategoriesPanel({
   onNotify
 }) {
   const [localCategories, setLocalCategories] = useState(categories);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState(categories.length === 0);
   const [loadError, setLoadError] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -31,6 +32,7 @@ export default function LeadCategoriesPanel({
       const res = await apiClient('/api/lead-categories?includeInactive=true&allForAdmin=true');
       const list = Array.isArray(res.data) ? res.data : [];
       setLocalCategories(list);
+      setHasLoaded(true);
       onCategoriesChange?.(list.filter(c => c.isActive));
     } catch (err) {
       setLoadError(err.message || 'Failed to load lead categories');
@@ -46,6 +48,7 @@ export default function LeadCategoriesPanel({
         if (!active) return;
         const list = Array.isArray(res.data) ? res.data : [];
         setLocalCategories(list);
+        setHasLoaded(true);
         setLoadError('');
         onCategoriesChange?.(list.filter(c => c.isActive));
       })
@@ -58,7 +61,7 @@ export default function LeadCategoriesPanel({
     return () => { active = false; };
   }, [onCategoriesChange]);
 
-  const displayedCategories = localCategories.length > 0 ? localCategories : categories;
+  const displayedCategories = hasLoaded ? localCategories : categories;
 
   const [form, setForm] = useState({
     name: '',
@@ -235,7 +238,7 @@ export default function LeadCategoriesPanel({
         <div>
           <h2 className="text-base font-bold text-slate-900">Lead Categories & Custom Form Builder ({displayedCategories.length})</h2>
           <p className="text-xs text-slate-500">
-            Manage Web Services, E-Commerce, TutorConnect (Students 1–12 & Teachers), and add unlimited new categories anytime.
+            Create and manage your own lead categories, sub-types, and dynamic custom form fields.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -273,6 +276,22 @@ export default function LeadCategoriesPanel({
             <div key={i} className="h-52 rounded-2xl bg-white border border-slate-200 animate-pulse" />
           ))}
         </div>
+      ) : displayedCategories.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-10 text-center space-y-3">
+          <div className="text-sm font-bold text-slate-900">No lead categories created yet</div>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Nothing is pre-created or hardcoded. Click the button below to create your own category with sub-types and custom form fields.
+          </p>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
+            >
+              + Create First Category
+            </button>
+          )}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {displayedCategories.map(cat => (
@@ -287,11 +306,8 @@ export default function LeadCategoriesPanel({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-extrabold text-slate-900 truncate">{cat.name}</h3>
-                      {cat.isSystem && (
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold uppercase">Core</span>
-                      )}
                     </div>
-                    <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{cat.description || 'Custom lead vertical'}</p>
+                    <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{cat.description || 'Custom lead category'}</p>
                   </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -375,7 +391,7 @@ export default function LeadCategoriesPanel({
                     </button>
                   </>
                 )}
-                {canDelete && !cat.isSystem && (
+                {canDelete && (
                   <button
                     type="button"
                     onClick={() => handleDelete(cat)}
@@ -420,7 +436,7 @@ export default function LeadCategoriesPanel({
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="e.g. Digital Marketing, App Development"
+                    placeholder="Enter category name"
                     className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 font-semibold"
                   />
                 </div>
@@ -473,7 +489,13 @@ export default function LeadCategoriesPanel({
                     type="text"
                     value={newSubLabel}
                     onChange={(e) => setNewSubLabel(e.target.value)}
-                    placeholder="e.g. Student (Class 1 to 12) or Teacher"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSubType();
+                      }
+                    }}
+                    placeholder="Enter sub-type name (optional)"
                     className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-300"
                   />
                   <button
@@ -502,7 +524,13 @@ export default function LeadCategoriesPanel({
                     type="text"
                     value={newField.label}
                     onChange={(e) => setNewField({ ...newField, label: e.target.value })}
-                    placeholder="Field Label (e.g. Class / Budget)"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomField();
+                      }
+                    }}
+                    placeholder="Field label"
                     className="px-3 py-2 rounded-lg bg-white border border-slate-300"
                   />
                   <select
@@ -521,7 +549,7 @@ export default function LeadCategoriesPanel({
                       type="text"
                       value={newField.optionsText}
                       onChange={(e) => setNewField({ ...newField, optionsText: e.target.value })}
-                      placeholder="Options comma-separated (e.g. CBSE, ICSE, State)"
+                      placeholder="Options comma-separated (e.g. Option 1, Option 2)"
                       className="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-slate-300"
                     />
                   )}

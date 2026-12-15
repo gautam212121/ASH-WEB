@@ -153,7 +153,7 @@ export default function MasterOverviewPanel({
               All-Category Business Overview, Flowcharts & Live Analytics
             </h2>
             <p className="text-xs text-slate-300 max-w-2xl">
-              Live snapshot across Web Services, E-Commerce, TutorConnect (Students 1–12 & Teachers), custom categories, Meta IDs, and internal team execution.
+              Live snapshot across your created categories, Meta IDs, lead pipelines, and internal team execution.
             </p>
           </div>
 
@@ -313,10 +313,23 @@ export default function MasterOverviewPanel({
           </button>
         </div>
 
+        {categoryStats.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center space-y-2.5">
+            <div className="text-sm font-bold text-slate-900">No categories created yet</div>
+            <p className="text-xs text-slate-500">Create your first lead category to see live counts, conversion rates, and stage breakdowns here.</p>
+            <button
+              type="button"
+              onClick={() => onNavigateTab?.('lead_categories')}
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+            >
+              + Create First Category
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {categoryStats.map(cat => {
             const subEntries = Object.entries(cat.subTypeCounts || {});
-            const classEntries = Object.entries(cat.tutorClassCounts || {});
+            const fieldEntries = Object.entries(cat.fieldValueCounts || cat.tutorClassCounts || {});
             return (
               <div
                 key={cat.id}
@@ -373,8 +386,8 @@ export default function MasterOverviewPanel({
                   )}
                 </div>
 
-                {/* SubType & TutorConnect Class 1-12 Breakdown */}
-                {(subEntries.length > 0 || classEntries.length > 0) && (
+                {/* SubType & Dynamic Field Breakdown */}
+                {(subEntries.length > 0 || fieldEntries.length > 0) && (
                   <div className="pt-2 border-t border-slate-100 space-y-2">
                     {subEntries.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
@@ -391,14 +404,14 @@ export default function MasterOverviewPanel({
                         })}
                       </div>
                     )}
-                    {classEntries.length > 0 && (
+                    {fieldEntries.length > 0 && (
                       <div className="flex flex-wrap gap-1">
-                        {classEntries.map(([cls, count]) => (
+                        {fieldEntries.map(([val, count]) => (
                           <span
-                            key={cls}
+                            key={val}
                             className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold"
                           >
-                            {cls}: {count}
+                            {val}: {count}
                           </span>
                         ))}
                       </div>
@@ -409,6 +422,7 @@ export default function MasterOverviewPanel({
             );
           })}
         </div>
+        )}
       </section>
 
       {/* 5. Interactive Lead Flow Diagram / Flowchart */}
@@ -464,7 +478,11 @@ export default function MasterOverviewPanel({
             {/* Column 2: Category Router */}
             <div className="col-span-3 space-y-2">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 text-center">2. Category Buckets</div>
-              {(flowchart.categories || []).map(cat => (
+              {(flowchart.categories || []).length === 0 ? (
+                <div className="p-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-[11px] text-slate-400 text-center">
+                  No categories created yet
+                </div>
+              ) : (flowchart.categories || []).map(cat => (
                 <div
                   key={cat.id}
                   className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-1"
@@ -669,7 +687,7 @@ export default function MasterOverviewPanel({
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Meta IDs Performance (3+ Slots)</h3>
+              <h3 className="text-sm font-bold text-slate-900">Meta IDs Performance ({(charts.metaPerformance || []).length})</h3>
               <p className="text-xs text-slate-500">Leads captured & won per connected Meta ID</p>
             </div>
             <button
@@ -682,7 +700,11 @@ export default function MasterOverviewPanel({
           </div>
 
           <div className="space-y-2.5">
-            {(charts.metaPerformance || []).map(mp => (
+            {(charts.metaPerformance || []).length === 0 ? (
+              <div className="p-6 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+                No Meta IDs configured yet.
+              </div>
+            ) : (charts.metaPerformance || []).map(mp => (
               <div key={mp.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">

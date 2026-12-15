@@ -653,7 +653,7 @@ async function rolesRoutes(fastify, options) {
       const {
         name, email, password, roleName, department, designation,
         departmentId, subDepartmentId, designationId, phone, salary, joiningDate,
-        categoryScope, categoryAccesses
+        employeeCode: rawEmployeeCode, categoryScope, categoryAccesses
       } = request.body || {};
 
       const cleanName = typeof name === 'string' ? name.trim() : '';
@@ -727,7 +727,18 @@ async function rolesRoutes(fastify, options) {
       }
 
       const hashedPassword = await hashPassword(password);
-      const employeeCode = `EMP-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const cleanCustomCode = typeof rawEmployeeCode === 'string'
+        ? rawEmployeeCode.trim().toUpperCase().slice(0, 32)
+        : '';
+      if (cleanCustomCode) {
+        const existingCode = await prisma.organizationMember.findFirst({
+          where: { organizationId: orgId, employeeCode: cleanCustomCode }
+        });
+        if (existingCode) {
+          return reply.status(409).send({ success: false, error: `Employee ID "${cleanCustomCode}" already exists` });
+        }
+      }
+      const employeeCode = cleanCustomCode || `EMP-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
       const created = await prisma.$transaction(async (tx) => {
         if (selectedDept && selectedDesig) {
@@ -1047,7 +1058,7 @@ async function rolesRoutes(fastify, options) {
       const {
         name, email, phone, password, roleName, department, designation,
         departmentId, subDepartmentId, designationId, salary, joiningDate,
-        isActive, categoryScope, categoryAccesses
+        employeeCode, isActive, categoryScope, categoryAccesses
       } = request.body || {};
 
       const existing = await prisma.organizationMember.findFirst({
@@ -1119,6 +1130,20 @@ async function rolesRoutes(fastify, options) {
         }
       }
 
+      let normalizedEmployeeCode;
+      if (employeeCode !== undefined) {
+        const cleanCode = typeof employeeCode === 'string' ? employeeCode.trim().toUpperCase().slice(0, 32) : '';
+        if (cleanCode && cleanCode !== (existing.employeeCode || '')) {
+          const codeTaken = await prisma.organizationMember.findFirst({
+            where: { organizationId: orgId, employeeCode: cleanCode, id: { not: existing.id } }
+          });
+          if (codeTaken) {
+            return reply.status(409).send({ success: false, error: `Employee ID "${cleanCode}" is already assigned to another employee` });
+          }
+        }
+        normalizedEmployeeCode = cleanCode || null;
+      }
+
       const hashedPassword = password ? await hashPassword(password) : null;
       const parsedSalary = salary === '' || salary === undefined || salary === null
         ? undefined
@@ -1167,6 +1192,7 @@ async function rolesRoutes(fastify, options) {
 
         if (salary === '' || salary === null) memberUpdate.salary = null;
         else if (parsedSalary !== undefined) memberUpdate.salary = parsedSalary;
+        if (normalizedEmployeeCode !== undefined) memberUpdate.employeeCode = normalizedEmployeeCode;
         if (parsedJoiningDate !== undefined) memberUpdate.joiningDate = parsedJoiningDate;
         if (!existing.isOwner && typeof isActive === 'boolean') memberUpdate.isActive = isActive;
         if (!existing.isOwner && (categoryScope === 'all' || categoryScope === 'selected')) {
@@ -1308,13 +1334,45 @@ async function rolesRoutes(fastify, options) {
         return reply.status(400).send({ success: false, error: 'You cannot delete your own active account' });
       }
 
-      const [createdLeadsCount, createdTasksCount, callsCount] = await Promise.all([
+      const [
+        createdLeadsCount,
+        createdTasksCount,
+        callsCount,
+        projectsCount,
+        campaignsCount,
+        paymentsCount,
+        invoicesCount,
+        auditLogsCount,
+        devItemsCount
+      ] = await Promise.all([
         prisma.lead.count({ where: { organizationId: orgId, createdById: member.id } }),
         prisma.task.count({ where: { organizationId: orgId, createdById: member.id } }),
-        prisma.call.count({ where: { organizationId: orgId, callerId: member.id } })
+        prisma.call.count({ where: { organizationId: orgId, callerId: member.id } }),
+        prisma.project.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.campaign.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.payment.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.invoice.count({ where: { organizationId: orgId, createdById: member.id } }),
+        prisma.auditLog.count({ where: { organizationId: orgId, memberId: member.id } }),
+        prisma.developerWorkItem.count({
+          where: {
+            organizationId: orgId,
+            OR: [{ createdById: member.id }, { updatedById: member.id }]
+          }
+        })
       ]);
 
-      if (createdLeadsCount > 0 || createdTasksCount > 0 || callsCount > 0) {
+      const hasHistoricalRecords =
+        createdLeadsCount > 0 ||
+        createdTasksCount > 0 ||
+        callsCount > 0 ||
+        projectsCount > 0 ||
+        campaignsCount > 0 ||
+        paymentsCount > 0 ||
+        invoicesCount > 0 ||
+        auditLogsCount > 0 ||
+        devItemsCount > 0;
+
+      if (hasHistoricalRecords) {
         await prisma.$transaction(async tx => {
           await tx.organizationMember.update({ where: { id: member.id }, data: { isActive: false } });
           await tx.user.update({ where: { id: member.userId }, data: { isActive: false } });
@@ -1322,7 +1380,7 @@ async function rolesRoutes(fastify, options) {
         return reply.send({
           success: true,
           archived: true,
-          message: 'Employee has historical leads/calls/tasks, so login access was deactivated to preserve records.'
+          message: 'Employee has historical CRM records, so login access was deactivated to preserve records.'
         });
       }
 

@@ -250,7 +250,7 @@ export default function MetaConnectPanel({
     { value: 'phone', label: 'Phone / Mobile' },
     { value: 'email', label: 'Email' },
     { value: 'company', label: 'Company / School' },
-    { value: 'subType', label: 'Sub-Type (e.g. student / teacher)' },
+    { value: 'subType', label: 'Sub-Type' },
     ...(selectedCategoryObj?.fieldsSchema || []).map(f => ({
       value: `categoryData.${f.key}`,
       label: `Custom: ${f.label}`
@@ -262,9 +262,9 @@ export default function MetaConnectPanel({
       {/* Header + Add More Meta ID */}
       <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Meta Connect Hub — 3+ Detailed Meta IDs ({connections.length})</h2>
+          <h2 className="text-base font-bold text-slate-900">Meta Connect Hub ({connections.length})</h2>
           <p className="text-xs text-slate-500">
-            Configure separate Meta Page IDs, Ad Accounts, App IDs, Form IDs & field mappings for Web Services, E-Commerce, TutorConnect, and new categories.
+            Configure Meta Page IDs, Ad Accounts, App IDs, Form IDs & field mappings for your lead categories.
           </p>
         </div>
         {canCreate && (
@@ -317,6 +317,22 @@ export default function MetaConnectPanel({
           {[1, 2, 3].map(i => (
             <div key={i} className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
           ))}
+        </div>
+      ) : connections.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-10 text-center space-y-3">
+          <div className="text-sm font-bold text-slate-900">No Meta IDs configured yet</div>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Add a Meta ID connection whenever you want to route Facebook or Instagram Lead Ads into one of your categories.
+          </p>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={openAddNew}
+              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs"
+            >
+              + Add First Meta ID
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -441,7 +457,7 @@ export default function MetaConnectPanel({
                     </button>
                   </>
                 )}
-                {canDelete && conn.slotNumber > 3 && (
+                {canDelete && (
                   <button
                     type="button"
                     onClick={() => handleDelete(conn)}
@@ -567,7 +583,7 @@ export default function MetaConnectPanel({
                       type="text"
                       value={form.pageName}
                       onChange={(e) => setForm({ ...form, pageName: e.target.value })}
-                      placeholder="e.g. TutorConnect Official"
+                      placeholder="Enter Facebook Page name"
                       className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300"
                     />
                   </div>
@@ -706,7 +722,7 @@ export default function MetaConnectPanel({
                     type="text"
                     value={newMapKey}
                     onChange={(e) => setNewMapKey(e.target.value)}
-                    placeholder="Meta field key (e.g. class, board, budget)"
+                    placeholder="Meta field key (e.g. full_name, phone_number)"
                     className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-mono"
                   />
                   <select

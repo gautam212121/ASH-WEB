@@ -18,35 +18,10 @@ async function operationsRoutes(fastify) {
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
-      let rules = await prisma.automationRule.findMany({
+      const rules = await prisma.automationRule.findMany({
         where: { organizationId: orgId },
         orderBy: { createdAt: 'asc' }
       });
-
-      if (rules.length === 0) {
-        await prisma.automationRule.createMany({
-          data: [
-            {
-              organizationId: orgId,
-              name: 'Auto-Route Meta Ads Leads by Category',
-              triggerEvent: 'When lead arrives via Meta ID #1 / #2 / #3',
-              actionText: 'Assign to mapped category & default employee automatically',
-              isActive: true
-            },
-            {
-              organizationId: orgId,
-              name: 'Duplicate Phone & Email Protection',
-              triggerEvent: 'When public form or Meta webhook submits a lead',
-              actionText: 'Skip duplicate entry and preserve existing lead history',
-              isActive: true
-            }
-          ]
-        });
-        rules = await prisma.automationRule.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: 'asc' }
-        });
-      }
 
       return reply.send({
         success: true,
@@ -152,46 +127,10 @@ async function operationsRoutes(fastify) {
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
-      let forms = await prisma.landingForm.findMany({
+      const forms = await prisma.landingForm.findMany({
         where: { organizationId: orgId },
         orderBy: { createdAt: 'asc' }
       });
-
-      if (forms.length === 0) {
-        await prisma.landingForm.createMany({
-          data: [
-            {
-              organizationId: orgId,
-              title: 'Main Website Contact Form',
-              slug: 'main-website-contact',
-              categorySlug: 'web_services',
-              sourceTag: 'Landing Page Form',
-              path: '/contact'
-            },
-            {
-              organizationId: orgId,
-              title: 'E-Commerce Store Inquiry Form',
-              slug: 'ecommerce-store-inquiry',
-              categorySlug: 'ecommerce',
-              sourceTag: 'E-Commerce Form',
-              path: '/services'
-            },
-            {
-              organizationId: orgId,
-              title: 'TutorConnect Student & Teacher Form',
-              slug: 'tutorconnect-intake',
-              categorySlug: 'tutorconnect',
-              sourceTag: 'TutorConnect Form',
-              path: '/contact'
-            }
-          ],
-          skipDuplicates: true
-        });
-        forms = await prisma.landingForm.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: 'asc' }
-        });
-      }
 
       const leads = await prisma.lead.findMany({
         where: { organizationId: orgId },

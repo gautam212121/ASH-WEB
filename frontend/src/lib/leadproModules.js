@@ -11,7 +11,7 @@ export const LEADPRO_MENU_ITEMS = [
   // Category separator
   { id: 'cat_lead_sources', isCategory: true, name: 'Meta & Lead Sources' },
 
-  { id: 'meta_connect', name: 'Meta Connect (3+ IDs)', icon: 'meta' },
+  { id: 'meta_connect', name: 'Meta Connect', icon: 'meta' },
   { id: 'campaigns', name: 'Campaign Management', icon: 'campaigns' },
   { id: 'landing_pages', name: 'Landing Pages & Forms', icon: 'landing' },
   { id: 'website_content', name: 'Website Content & Images', icon: 'settings' },

@@ -75,7 +75,7 @@ const PERMISSION_TREE = [
   {
     id: 'crm_leads',
     label: 'Leads & Categories',
-    description: 'Customer enquiries, dynamic categories (Web Services, E-Commerce, TutorConnect), and sources',
+    description: 'Customer enquiries, dynamic lead categories, and capture sources',
     subModules: [
       {
         id: 'leads_list',
@@ -153,7 +153,7 @@ const PERMISSION_TREE = [
       },
       {
         id: 'meta_connections',
-        label: 'Meta Connect (3+ IDs & Webhooks)',
+        label: 'Meta Connect & Webhooks',
         description: 'Configure multiple Meta IDs, Page/Form mapping, field mapping, and sync leads',
         actions: ['view', 'create', 'edit', 'delete', 'sync'],
         specialAction: 'sync',

@@ -302,7 +302,7 @@ export default function CategoryLeadsPanel({
               {activeCategoryObj ? `${activeCategoryObj.name} Leads` : 'All Leads Across Categories'} ({filteredLeads.length})
             </h2>
             <p className="text-xs text-slate-500">
-              {activeCategoryObj?.description || 'Filter by Web Services, E-Commerce, TutorConnect (Students 1–12 & Teachers), or custom categories.'}
+              {activeCategoryObj?.description || 'Filter and manage leads across your dynamic categories.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -380,7 +380,7 @@ export default function CategoryLeadsPanel({
           })}
         </div>
 
-        {/* Sub-Type Pills (e.g. TutorConnect Students Class 1-12 vs Teachers) */}
+        {/* Sub-Type Pills */}
         {activeCategoryObj && Array.isArray(activeCategoryObj.subTypes) && activeCategoryObj.subTypes.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sub-Type:</span>
@@ -414,7 +414,7 @@ export default function CategoryLeadsPanel({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, phone, class, subject, email..."
+            placeholder="Search by name, phone, email, company, or custom fields..."
             className="sm:col-span-2 px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
           />
           <select
@@ -657,7 +657,7 @@ export default function CategoryLeadsPanel({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">+ Add New Categorized Lead</h3>
-                <p className="text-xs text-slate-500">Select category & subtype to fill tailored fields (e.g., TutorConnect Class 1–12 / Teacher)</p>
+                <p className="text-xs text-slate-500">Select a category and sub-type to fill its dynamic form fields</p>
               </div>
               <button type="button" onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-700 font-bold text-lg">×</button>
             </div>
@@ -671,14 +671,16 @@ export default function CategoryLeadsPanel({
             <form onSubmit={handleCreateLead} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Lead Category *</label>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Lead Category {categories.length > 0 ? '*' : '(Optional)'}
+                  </label>
                   <select
-                    required
+                    required={categories.length > 0}
                     value={leadForm.categoryId}
                     onChange={(e) => handleFormCategoryChange(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 font-semibold"
                   >
-                    <option value="">Select Category</option>
+                    <option value="">{categories.length > 0 ? 'Select Category' : 'No categories created yet'}</option>
                     {categories.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}

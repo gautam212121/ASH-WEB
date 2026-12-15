@@ -1,6 +1,5 @@
 const { prisma } = require('../lib/prisma');
 const { requireOwnerOrAnyPermission } = require('../lib/auth');
-const { ensureDefaultCategoriesAndMeta } = require('../lib/defaultCategories');
 
 function getRangeStart(range) {
   const now = new Date();
@@ -23,8 +22,6 @@ async function masterRoutes(fastify) {
       const range = String(request.query?.range || '30d');
       const filterCategoryId = request.query?.categoryId ? String(request.query.categoryId) : '';
       const rangeStart = getRangeStart(range);
-
-      await ensureDefaultCategoriesAndMeta(prisma, orgId);
 
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -134,7 +131,7 @@ async function masterRoutes(fastify) {
           websiteLeads: 0,
           manualLeads: 0,
           subTypeCounts: {},
-          tutorClassCounts: {}
+          fieldValueCounts: {}
         });
       }
 
@@ -161,7 +158,7 @@ async function masterRoutes(fastify) {
         websiteLeads: 0,
         manualLeads: 0,
         subTypeCounts: {},
-        tutorClassCounts: {}
+        fieldValueCounts: {}
       };
 
       // Trend aggregation (by day YYYY-MM-DD)
@@ -248,9 +245,15 @@ async function masterRoutes(fastify) {
         if (lead.subType) {
           bucket.subTypeCounts[lead.subType] = (bucket.subTypeCounts[lead.subType] || 0) + 1;
         }
-        const cls = lead.categoryData && typeof lead.categoryData === 'object' ? lead.categoryData.studentClass : null;
-        if (cls) {
-          bucket.tutorClassCounts[cls] = (bucket.tutorClassCounts[cls] || 0) + 1;
+        const catObj = lead.categoryId ? categories.find(c => c.id === lead.categoryId) : null;
+        const primarySelectField = Array.isArray(catObj?.fieldsSchema)
+          ? catObj.fieldsSchema.find(f => f?.type === 'select' && f?.key)
+          : null;
+        const primaryFieldVal = primarySelectField && lead.categoryData && typeof lead.categoryData === 'object'
+          ? lead.categoryData[primarySelectField.key]
+          : null;
+        if (primaryFieldVal) {
+          bucket.fieldValueCounts[primaryFieldVal] = (bucket.fieldValueCounts[primaryFieldVal] || 0) + 1;
         }
 
         // Trend day bucket

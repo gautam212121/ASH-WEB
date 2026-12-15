@@ -1,28 +1,65 @@
 'use client';
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Send, MessageCircle, CheckCircle, ArrowRight, ShieldCheck, Zap } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { requirements, buildWhatsAppUrl } from "@/lib/data"
-import { apiClient } from "@/lib/api"
+import { buildWhatsAppUrl } from "@/lib/data"
+import { API_BASE, apiClient } from "@/lib/api"
 
 export default function LeadForm() {
   const { lang, t } = useLanguage()
   const lf = t.leadForm
 
-  // Only the 4 essential fields for maximum conversion
+  const [dynamicCategories, setDynamicCategories] = useState([])
   const [form, setForm] = useState({
     name: "",
     phone: "",
     business: "",
     requirement: "",
+    categoryId: "",
+    categorySlug: "",
+    subType: "",
+    categoryData: {}
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
 
+  useEffect(() => {
+    let active = true
+    fetch(`${API_BASE}/api/public/lead-categories`, { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        if (active && Array.isArray(json?.data)) {
+          setDynamicCategories(json.data)
+        }
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  const selectedCategory = dynamicCategories.find(c => c.id === form.categoryId) || null
+  const visibleCustomFields = (selectedCategory?.fieldsSchema || []).filter(field => {
+    if (!field?.appliesToSubType) return true
+    if (!form.subType) return true
+    return field.appliesToSubType === form.subType
+  })
+
   const update = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: "" }))
+  }
+
+  const handleCategorySelect = (categoryId) => {
+    const cat = dynamicCategories.find(c => c.id === categoryId) || null
+    setForm(prev => ({
+      ...prev,
+      categoryId,
+      categorySlug: cat?.slug || "",
+      requirement: cat?.name || "",
+      subType: cat?.subTypes?.[0]?.key || "",
+      categoryData: {}
+    }))
+    if (errors.requirement) setErrors(prev => ({ ...prev, requirement: "" }))
   }
 
   const validate = () => {
@@ -43,10 +80,10 @@ export default function LeadForm() {
         ? "बिजनेस या दुकान का नाम अनिवार्य है"
         : "Business / Brand name is required"
     }
-    if (!form.requirement) {
+    if (dynamicCategories.length > 0 ? !form.categoryId : !form.requirement.trim()) {
       errs.requirement = lang === "hi"
-        ? "वेबसाइट जरूरत चुनें"
-        : "Please select your website requirement"
+        ? "कृपया अपनी जरूरत चुनें या लिखें"
+        : "Please select or enter your requirement"
     }
     setErrors(errs)
     return Object.keys(errs).length === 0
@@ -65,7 +102,11 @@ export default function LeadForm() {
           name: form.name.trim(),
           phone: form.phone.replace(/[\s-]/g, ""),
           company: form.business.trim(),
-          requirement: form.requirement,
+          requirement: form.requirement.trim(),
+          categoryId: form.categoryId || undefined,
+          categorySlug: form.categorySlug || undefined,
+          subType: form.subType || undefined,
+          categoryData: Object.keys(form.categoryData || {}).length ? form.categoryData : undefined,
           source: "Landing Page Form",
           language: lang
         })
@@ -111,8 +152,6 @@ export default function LeadForm() {
       </section>
     )
   }
-
-  const currentReqs = requirements[lang] || requirements.en
 
   return (
     <section id="contact" className="section bg-slate-50/70 border-t border-slate-100">
@@ -216,25 +255,90 @@ export default function LeadForm() {
                 {errors.business && <p className="text-xs text-red-500 mt-1 font-medium">{errors.business}</p>}
               </div>
 
-              {/* Field 4: Requirement */}
+              {/* Field 4: Dynamic Category / Requirement */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   {lf.reqLabel} <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={form.requirement}
-                  onChange={e => update("requirement", e.target.value)}
-                  className={`w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20 bg-white cursor-pointer ${
-                    errors.requirement ? "border-red-400 bg-red-50/50" : "border-slate-200 focus:border-blue-500"
-                  }`}
-                >
-                  <option value="">{lf.reqSelect}</option>
-                  {currentReqs.map((r, i) => (
-                    <option key={i} value={r}>{r}</option>
-                  ))}
-                </select>
+                {dynamicCategories.length > 0 ? (
+                  <select
+                    value={form.categoryId}
+                    onChange={e => handleCategorySelect(e.target.value)}
+                    className={`w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20 bg-white cursor-pointer ${
+                      errors.requirement ? "border-red-400 bg-red-50/50" : "border-slate-200 focus:border-blue-500"
+                    }`}
+                  >
+                    <option value="">{lf.reqSelect}</option>
+                    {dynamicCategories.map(cat => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    placeholder={lang === "hi" ? "अपनी जरूरत लिखें..." : "Describe what you need..."}
+                    value={form.requirement}
+                    onChange={e => update("requirement", e.target.value)}
+                    className={`w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20 ${
+                      errors.requirement ? "border-red-400 bg-red-50/50" : "border-slate-200 focus:border-blue-500"
+                    }`}
+                  />
+                )}
                 {errors.requirement && <p className="text-xs text-red-500 mt-1 font-medium">{errors.requirement}</p>}
               </div>
+
+              {selectedCategory?.subTypes?.length > 0 && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {lang === "hi" ? "सब-टाइप" : "Sub-Type"}
+                  </label>
+                  <select
+                    value={form.subType}
+                    onChange={e => update("subType", e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none bg-white"
+                  >
+                    {selectedCategory.subTypes.map(st => (
+                      <option key={st.key} value={st.key}>{st.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {visibleCustomFields.map(field => (
+                <div key={field.key}>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {field.label} {field.required && <span className="text-red-500">*</span>}
+                  </label>
+                  {field.type === 'select' ? (
+                    <select
+                      value={form.categoryData?.[field.key] || ''}
+                      onChange={e => update("categoryData", { ...form.categoryData, [field.key]: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none bg-white"
+                    >
+                      <option value="">Select {field.label}</option>
+                      {(field.options || []).map(opt => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : field.type === 'textarea' ? (
+                    <textarea
+                      rows={2}
+                      placeholder={field.placeholder || ''}
+                      value={form.categoryData?.[field.key] || ''}
+                      onChange={e => update("categoryData", { ...form.categoryData, [field.key]: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3 text-sm outline-none"
+                    />
+                  ) : (
+                    <input
+                      type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
+                      placeholder={field.placeholder || ''}
+                      value={form.categoryData?.[field.key] || ''}
+                      onChange={e => update("categoryData", { ...form.categoryData, [field.key]: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none"
+                    />
+                  )}
+                </div>
+              ))}
             </div>
 
             {/* Submit Button */}

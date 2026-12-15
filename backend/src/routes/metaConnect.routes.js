@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { prisma } = require('../lib/prisma');
 const { requireOwnerOrPermission, requirePermission } = require('../lib/auth');
-const { ensureDefaultCategoriesAndMeta, buildDefaultFieldMapping } = require('../lib/defaultCategories');
+const { buildDefaultFieldMapping } = require('../lib/defaultCategories');
 
 function maskSecret(val) {
   if (!val || typeof val !== 'string') return '';
@@ -184,13 +184,12 @@ async function importMetaLeadIntoCrm(tx, { conn, fieldData, metaLeadId = null, m
 }
 
 async function metaConnectRoutes(fastify) {
-  // GET /api/meta-connections - List all Meta IDs (bootstraps 3 initial slots if empty)
+  // GET /api/meta-connections - List all user-configured Meta IDs
   fastify.get('/api/meta-connections', {
     preHandler: [fastify.authenticate, requireOwnerOrPermission('meta_connect', 'view')]
   }, async (request, reply) => {
     try {
       const orgId = request.user.organizationId;
-      await ensureDefaultCategoriesAndMeta(prisma, orgId);
 
       const items = await prisma.metaConnection.findMany({
         where: { organizationId: orgId },
@@ -272,7 +271,7 @@ async function metaConnectRoutes(fastify) {
             : `meta_verify_${crypto.randomBytes(8).toString('hex')}`,
           fieldMapping: body.fieldMapping && typeof body.fieldMapping === 'object'
             ? body.fieldMapping
-            : buildDefaultFieldMapping(category?.slug || ''),
+            : buildDefaultFieldMapping(category),
           autoAssignMemberId: body.autoAssignMemberId || null,
           status: body.accessToken && body.pageId ? 'connected' : (body.status || 'draft')
         },
@@ -506,15 +505,30 @@ async function metaConnectRoutes(fastify) {
       }
 
       const body = request.body || {};
+      const dynamicFields = {};
+      const categorySubTypes = Array.isArray(conn.category?.subTypes) ? conn.category.subTypes : [];
+      if (categorySubTypes.length > 0) {
+        dynamicFields.sub_type = body.subType || conn.defaultSubType || categorySubTypes[0].key;
+      }
+      const categoryFieldsSchema = Array.isArray(conn.category?.fieldsSchema) ? conn.category.fieldsSchema : [];
+      for (const field of categoryFieldsSchema) {
+        if (!field?.key) continue;
+        if (field.type === 'select' && Array.isArray(field.options) && field.options.length > 0) {
+          dynamicFields[field.key] = field.options[0];
+        } else if (field.type === 'number') {
+          dynamicFields[field.key] = '10';
+        } else if (field.type === 'date') {
+          dynamicFields[field.key] = new Date().toISOString().slice(0, 10);
+        } else {
+          dynamicFields[field.key] = field.placeholder || `Sample ${field.label || field.key}`;
+        }
+      }
+
       const sampleFields = body.fields || {
         full_name: body.name || `Test ${conn.category?.name || 'Meta'} Lead`,
         phone_number: body.phone || `+9198${Math.floor(10000000 + Math.random() * 89999999)}`,
         email: body.email || `meta_${Date.now()}@example.com`,
-        ...(conn.category?.slug === 'tutorconnect'
-          ? { role_type: body.subType || 'student', class: 'Class 10', board: 'CBSE', subjects: 'Maths, Science', city: 'Delhi' }
-          : conn.category?.slug === 'ecommerce'
-            ? { platform: 'Shopify', product_niche: 'Apparel', product_count: '51 - 250' }
-            : { service_type: 'Business Website', budget: '₹15,000 - ₹35,000', timeline: '1-2 Weeks' })
+        ...dynamicFields
       };
 
       const outcome = await prisma.$transaction(async tx => {
