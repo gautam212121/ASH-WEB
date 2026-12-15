@@ -18,6 +18,19 @@ const MODULE_ICONS = {
   system_configuration: '🛠️'
 };
 
+function getModuleIcon(mod) {
+  if (MODULE_ICONS[mod?.id]) return MODULE_ICONS[mod.id];
+  const label = String(mod?.label || '').toLowerCase();
+  if (label.includes('it')) return '💻';
+  if (label.includes('marketing')) return '📣';
+  if (label.includes('sales')) return '📈';
+  if (label.includes('management')) return '🏢';
+  if (label.includes('finance')) return '💳';
+  if (label.includes('hr')) return '🧑‍💼';
+  if (label.includes('employee')) return '👤';
+  return '📦';
+}
+
 // Columns matching Layer 2 header: View, Create, Edit, Delete, Approve/Special
 const MATRIX_COLUMNS = [
   {
@@ -194,7 +207,7 @@ export default function RolesPermissionsPanel({
   const comboInitialized = useRef(false);
 
   const [permissionSearch, setPermissionSearch] = useState('');
-  const [permissionDepartmentFilter, setPermissionDepartmentFilter] = useState('core');
+  const [permissionDepartmentFilter, setPermissionDepartmentFilter] = useState('all');
 
   const effectiveDeptId = selectedDeptId || departments[0]?.id || '';
   const departmentDesignations = designations.filter(d => d.departmentId === effectiveDeptId);
@@ -238,6 +251,26 @@ export default function RolesPermissionsPanel({
   // Per-row Department + Designation draft for Team Table
   const [memberComboDrafts, setMemberComboDrafts] = useState({});
 
+  const loadPermissionTree = useCallback(() => {
+    return backendFetch('/api/permissions/tree')
+      .then(async r => {
+        if (!r.ok) {
+          setBackendOutdated(true);
+          return null;
+        }
+        return r.json();
+      })
+      .then(json => {
+        if (json?.tree?.length) {
+          setTree(json.tree);
+          setBackendOutdated(false);
+        }
+      })
+      .catch(() => {
+        setBackendOutdated(true);
+      });
+  }, []);
+
   useEffect(() => {
     let active = true;
     backendFetch('/api/permissions/tree')
@@ -260,7 +293,7 @@ export default function RolesPermissionsPanel({
     return () => {
       active = false;
     };
-  }, []);
+  }, [customRoles.length, departments.length]);
 
   useEffect(() => {
     if (accessMode !== 'employee_override' || !effectiveMemberId) return;
@@ -654,31 +687,33 @@ export default function RolesPermissionsPanel({
     }
   }
 
-  const permissionScopeTree = comboSelectionActive && effectiveDeptId
-    ? tree
-        .filter(mod => mod.id !== 'catalog_unassigned' && (!mod.departmentId || mod.departmentId === effectiveDeptId))
-        .map(mod =>
-          mod.departmentId
-            ? {
-                ...mod,
-                subModules: mod.subModules.filter(sub =>
-                  sub.moduleAssignments?.some(
-                    assignment =>
-                      assignment.departmentId === effectiveDeptId &&
-                      (!assignment.subDepartmentId || assignment.subDepartmentId === previewDesig?.subDepartmentId) &&
-                      (!assignment.designationId || assignment.designationId === effectiveDesigId)
+  const permissionScopeTree =
+    permissionDepartmentFilter === 'selected_dept' && effectiveDeptId
+      ? tree
+          .filter(mod => mod.id !== 'catalog_unassigned' && (!mod.departmentId || mod.departmentId === effectiveDeptId))
+          .map(mod =>
+            mod.departmentId
+              ? {
+                  ...mod,
+                  subModules: mod.subModules.filter(sub =>
+                    sub.moduleAssignments?.some(
+                      assignment =>
+                        assignment.departmentId === effectiveDeptId &&
+                        (!assignment.subDepartmentId || assignment.subDepartmentId === previewDesig?.subDepartmentId) &&
+                        (!assignment.designationId || assignment.designationId === effectiveDesigId)
+                    )
                   )
-                )
-              }
-            : mod
-        )
-    : tree;
+                }
+              : mod
+          )
+      : tree;
 
   const searchTerm = permissionSearch.trim().toLowerCase();
   const visiblePermissionTree = permissionScopeTree
     .filter(mod => {
-      if (permissionDepartmentFilter === 'all') return true;
+      if (permissionDepartmentFilter === 'all' || permissionDepartmentFilter === 'selected_dept') return true;
       if (permissionDepartmentFilter === 'core') return !mod.departmentId;
+      if (permissionDepartmentFilter === 'unassigned') return mod.id === 'catalog_unassigned';
       return mod.departmentId === permissionDepartmentFilter;
     })
     .map(mod => {
@@ -695,7 +730,7 @@ export default function RolesPermissionsPanel({
 
   const isDirty = accessMode === 'employee_override' ? overrideDirty : roleDirty;
   const isSaving = savingRole || resolvingCombo || savingOverride;
-  const coreModulesForMatrix = tree.filter(m => !m.departmentId);
+  const matrixModules = visiblePermissionTree;
 
   return (
     <div className="space-y-5">
@@ -1006,24 +1041,26 @@ export default function RolesPermissionsPanel({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
               {visiblePermissionTree.map(mod => {
                 const isOn = isModuleVisibleLayer1(mod);
-                const icon = MODULE_ICONS[mod.id] || '📦';
+                const icon = getModuleIcon(mod);
                 return (
                   <button
                     key={mod.id}
                     type="button"
+                    title={mod.label}
                     onClick={() => toggleModuleLayer1(mod)}
                     className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition ${
                       isOn
                         ? 'bg-amber-50/45 border-amber-300 text-slate-900 shadow-2xs hover:bg-amber-50'
-                        : 'bg-slate-50 border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600'
+                        : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-700'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className={`text-sm shrink-0 ${isOn ? '' : 'grayscale opacity-60'}`}>{icon}</span>
+                      <span className={`text-sm shrink-0 ${isOn ? '' : 'grayscale opacity-70'}`}>{icon}</span>
                       <span className="text-xs font-semibold truncate">{mod.label}</span>
+                      <span className="text-[10px] font-bold text-slate-400 shrink-0">({mod.subModules.length})</span>
                     </span>
                     {isOn && (
                       <span className="w-4 h-4 rounded bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
@@ -1058,13 +1095,26 @@ export default function RolesPermissionsPanel({
                   onChange={e => setPermissionDepartmentFilter(e.target.value)}
                   className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-orange-500"
                 >
+                  <option value="all">All Navbar Modules ({tree.length})</option>
                   <option value="core">Core CRM &amp; Admin</option>
-                  <option value="all">All (incl. Catalog Inventory)</option>
+                  {effectiveDeptId && (
+                    <option value="selected_dept">Assigned to {previewDept?.name || 'Selected Dept'}</option>
+                  )}
                   {[...new Map(tree.filter(mod => mod.departmentId).map(mod => [mod.departmentId, mod.label])).entries()]
                     .map(([departmentId, label]) => (
                       <option key={departmentId} value={departmentId}>{label}</option>
                     ))}
+                  {tree.some(mod => mod.id === 'catalog_unassigned') && (
+                    <option value="unassigned">Unassigned Modules</option>
+                  )}
                 </select>
+                <button
+                  type="button"
+                  onClick={loadPermissionTree}
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 text-[11px] font-semibold"
+                >
+                  ↻ Sync
+                </button>
                 <button
                   type="button"
                   onClick={() => expandAll(true)}
@@ -1087,7 +1137,7 @@ export default function RolesPermissionsPanel({
                 const isExpanded = !!expandedModules[mod.id];
                 const modKeys = getAllModuleActionKeys(mod);
                 const activeCount = modKeys.filter(isPermActive).length;
-                const icon = MODULE_ICONS[mod.id] || '📦';
+                const icon = getModuleIcon(mod);
 
                 return (
                   <div key={mod.id} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
@@ -1270,7 +1320,7 @@ export default function RolesPermissionsPanel({
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <tr>
                   <th className="px-4 py-3 font-bold">Role</th>
-                  {coreModulesForMatrix.map(mod => (
+                  {matrixModules.map(mod => (
                     <th key={mod.id} className="px-3 py-3 text-center font-semibold">
                       {mod.label.split(' ')[0]}
                     </th>
@@ -1285,7 +1335,7 @@ export default function RolesPermissionsPanel({
                   return (
                     <tr key={role.id} className="hover:bg-slate-50/60">
                       <td className="px-4 py-3 font-bold text-slate-900">{role.name}</td>
-                      {coreModulesForMatrix.map(mod => {
+                      {matrixModules.map(mod => {
                         const keys = getAllModuleActionKeys(mod);
                         const count = keys.filter(k => roleSet.has(k)).length;
                         return (

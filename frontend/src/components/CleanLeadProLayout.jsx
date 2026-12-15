@@ -18,6 +18,8 @@ import CategoryLeadsPanel from './CategoryLeadsPanel';
 import LeadCategoriesPanel from './LeadCategoriesPanel';
 import MetaConnectPanel from './MetaConnectPanel';
 import TeamManagementPanel from './TeamManagementPanel';
+import ItSubModuleWorkspace from './ItSubModuleWorkspace';
+import { IT_SUB_MODULE_CONFIGS, resolveItSubModuleConfig } from '../lib/itSubModules';
 
 const backendFetch = (path, options = {}) => authFetch(path, options);
 
@@ -64,6 +66,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
   const [teamMembers, setTeamMembers] = useState([]);
   const [integrations, setIntegrations] = useState([]);
   const [activityLogs, setActivityLogs] = useState([]);
+  const [itOverview, setItOverview] = useState(null);
 
   // Form states
   const [newCampaignName, setNewCampaignName] = useState('');
@@ -216,6 +219,19 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       if (frmRes.success && frmRes.data) setLandingForms(frmRes.data);
       if (msgRes.success && msgRes.data) setMsgHistory(msgRes.data);
 
+      const hasItPerm = isOwner ||
+        can('developer_dashboard', 'view') ||
+        can('projects', 'view') ||
+        Array.from(permissions || []).some(p => String(p).startsWith('seed_it_'));
+      if (hasItPerm) {
+        backendFetch('/api/it/overview')
+          .then(r => (r.ok ? r.json() : null))
+          .then(j => {
+            if (j?.success && j.data) setItOverview(j.data);
+          })
+          .catch(() => {});
+      }
+
       if (errors.length > 0) {
         setApiErrors(errors);
         const allFailed = attemptedCount > 0 && errors.length >= attemptedCount;
@@ -264,6 +280,18 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
       (activeMenuItem.subModule.moduleId && !activeDynamicModule))
     ? activeMenuItem.subModule
     : null;
+  const activeItSubModule = activeDynamicModule || activePermissionSubModule;
+  const activeItConfig = resolveItSubModuleConfig(activeItSubModule);
+  const itDashboardChild = sidebarSubModules.find(
+    item => item.subModule?.id === 'seed_it_it_dashboard' || item.name?.toLowerCase() === 'it dashboard'
+  );
+  const hasItDashboardAccess = Boolean(itDashboardChild) || isOwner || can('developer_dashboard', 'view');
+  const activeItSubKey = activeItSubModule?.key || activeItSubModule?.id || activeItConfig?.key || '';
+  const canItAction = (action, fallbackMod) =>
+    isOwner ||
+    can(activeItSubKey, action) ||
+    (action === 'edit' && can(activeItSubKey, 'update')) ||
+    (fallbackMod ? can(fallbackMod, action) : false);
   const dashboardModules = sidebarSubModules;
   const hasDashboardModule = moduleId => isOwner ||
     dashboardModules.some(item => item.id === moduleId || item.targetTab === moduleId);
@@ -1143,6 +1171,86 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
                   >
                     Open Master Module →
                   </button>
+                </section>
+              )}
+
+              {hasItDashboardAccess && itOverview && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">IT Department · Short Overview</div>
+                      <h3 className="text-base font-extrabold text-slate-900">IT All-Modules Snapshot ({IT_SUB_MODULE_CONFIGS.length} Modules)</h3>
+                      <p className="text-xs text-slate-500">Quick live counts across IT delivery, bugs, code reviews, deployments & support.</p>
+                    </div>
+                    {itDashboardChild && (
+                      <button
+                        type="button"
+                        onClick={() => navigateToTab(itDashboardChild.targetTab)}
+                        className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0"
+                      >
+                        Open IT Dashboard →
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Projects</div>
+                      <div className="text-xl font-extrabold text-slate-900 mt-0.5">{itOverview.projectCounts?.total || 0}</div>
+                      <div className="text-[10px] text-blue-700 font-semibold">{itOverview.projectCounts?.active || 0} active</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Tasks</div>
+                      <div className="text-xl font-extrabold text-slate-900 mt-0.5">{itOverview.taskCounts?.total || 0}</div>
+                      <div className="text-[10px] text-emerald-700 font-semibold">{itOverview.taskCounts?.completed || 0} done</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Bugs & Issues</div>
+                      <div className="text-xl font-extrabold text-rose-700 mt-0.5">
+                        {(itOverview.workItemsByType?.bug?.total || 0) + (itOverview.workItemsByType?.issue?.total || 0)}
+                      </div>
+                      <div className="text-[10px] text-rose-600 font-semibold">
+                        {(itOverview.workItemsByType?.bug?.pending || 0) + (itOverview.workItemsByType?.issue?.pending || 0)} open
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="text-[10px] font-bold uppercase text-slate-500">Deploys & Releases</div>
+                      <div className="text-xl font-extrabold text-indigo-700 mt-0.5">
+                        {(itOverview.workItemsByType?.deployment?.total || 0) + (itOverview.workItemsByType?.release?.total || 0)}
+                      </div>
+                      <div className="text-[10px] text-slate-500 font-semibold">{itOverview.workItemsTotal || 0} total IT items</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {IT_SUB_MODULE_CONFIGS.filter(c => c.key !== 'seed_it_it_dashboard').map(cfg => {
+                      let count = 0;
+                      if (cfg.mode === 'projects') count = itOverview.projectCounts?.total || 0;
+                      else if (cfg.mode === 'project_assignments') count = itOverview.projectCounts?.assignments || 0;
+                      else if (cfg.mode === 'tasks') count = itOverview.taskCounts?.total || 0;
+                      else if (cfg.mode === 'reports') count = itOverview.workItemsTotal || 0;
+                      else if (cfg.mode === 'performance') count = itOverview.teamMembers?.length || 0;
+                      else if (cfg.itemType) count = itOverview.workItemsByType?.[cfg.itemType]?.total || 0;
+
+                      const child = sidebarSubModules.find(
+                        item => item.subModule?.id === cfg.key || item.name?.toLowerCase() === cfg.name.toLowerCase()
+                      );
+                      return (
+                        <button
+                          key={cfg.key}
+                          type="button"
+                          disabled={!child}
+                          onClick={() => child && navigateToTab(child.targetTab)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1.5 disabled:opacity-60"
+                        >
+                          <span>{cfg.name}</span>
+                          <span className="px-1.5 py-0.2 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-900">
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </section>
               )}
               <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -2213,7 +2321,31 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
             />
           )}
 
-          {activeDynamicModule && (
+          {activeItConfig && (
+            <ItSubModuleWorkspace
+              key={activeItSubKey}
+              config={activeItConfig}
+              subModule={activeItSubModule}
+              teamMembers={teamMembers}
+              canCreate={canItAction('create', activeItConfig.mode === 'projects' ? 'projects' : activeItConfig.mode === 'tasks' ? 'tasks' : 'dev_work_items')}
+              canEdit={canItAction('edit', activeItConfig.mode === 'projects' ? 'projects' : activeItConfig.mode === 'tasks' ? 'tasks' : 'dev_work_items')}
+              canDelete={canItAction('delete', activeItConfig.mode === 'projects' ? 'projects' : activeItConfig.mode === 'tasks' ? 'tasks' : 'dev_work_items')}
+              canExport={canItAction('export', 'developer_dashboard')}
+              onNavigateItModule={(tabOrKey, cfg) => {
+                const matchedChild = sidebarSubModules.find(
+                  item => item.targetTab === tabOrKey || item.subModule?.id === cfg?.key || item.name?.toLowerCase() === cfg?.name?.toLowerCase()
+                );
+                if (matchedChild) {
+                  navigateToTab(matchedChild.targetTab);
+                } else {
+                  navigateToTab(tabOrKey);
+                }
+              }}
+              onNotify={triggerNotify}
+            />
+          )}
+
+          {activeDynamicModule && !activeItConfig && (
             <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-start gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
@@ -2241,7 +2373,7 @@ export function CleanLeadProLayout({ initialTab = 'dashboard' } = {}) {
             </section>
           )}
 
-          {activePermissionSubModule && (
+          {activePermissionSubModule && !activeItConfig && (
             <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700">

@@ -25,6 +25,7 @@ const operationsRoutes = require('./routes/operations.routes');
 const settingsRoutes = require('./routes/settings.routes');
 const contentRoutes = require('./routes/content.routes');
 const moduleCatalogRoutes = require('./routes/moduleCatalog.routes');
+const itModulesRoutes = require('./routes/itModules.routes');
 
 const app = Fastify({
   logger: true,
@@ -151,6 +152,7 @@ async function buildApp() {
   await app.register(settingsRoutes);
   await app.register(contentRoutes);
   await app.register(moduleCatalogRoutes);
+  await app.register(itModulesRoutes);
 
   return app;
 }
