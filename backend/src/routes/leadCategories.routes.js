@@ -84,19 +84,17 @@ async function leadCategoriesRoutes(fastify) {
   // GET /api/public/lead-categories - Public active categories for website forms
   fastify.get('/api/public/lead-categories', async (request, reply) => {
     try {
-      const publicOrg = process.env.PUBLIC_LEAD_ORGANIZATION_ID
-        ? { id: process.env.PUBLIC_LEAD_ORGANIZATION_ID.trim() }
-        : (await prisma.organization.findFirst({
-            where: { slug: 'leadpro-hq' },
-            select: { id: true }
-          }) || await prisma.organization.findFirst({
-            orderBy: { createdAt: 'asc' },
-            select: { id: true }
-          }));
+      const { resolvePublicLeadOrganization } = await import('../lib/publicOrg.js');
+      const resolved = await resolvePublicLeadOrganization(
+        prisma,
+        process.env.PUBLIC_LEAD_ORGANIZATION_ID,
+        fastify.log
+      );
 
-      if (!publicOrg?.id) {
+      if (!resolved?.organization?.id) {
         return reply.send({ success: true, data: [] });
       }
+      const publicOrg = resolved.organization;
 
       const categories = await prisma.leadCategory.findMany({
         where: { organizationId: publicOrg.id, isActive: true },

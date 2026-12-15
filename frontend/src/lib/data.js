@@ -412,8 +412,12 @@ export const translations = {
       phonePlaceholder: "9876543210",
       businessLabel: "Business / Brand Name",
       businessPlaceholder: "e.g. Verma Traders / Apex Clinic",
-      reqLabel: "Project Requirement",
-      reqSelect: "— Select Your Requirement —",
+      reqLabel: "Project Type",
+      reqSelect: "— Select Project Type —",
+      extraLabel: "Project Details (Optional)",
+      extraPlaceholder: "e.g. College ERP, features needed, budget...",
+      otherSpecifyLabel: "Specify Your Project Type",
+      otherSpecifyPlaceholder: "e.g. College ERP, Hospital Portal, Billing App...",
       submitBtn: "Get My Free Consultation & Quote",
       submitting: "Submitting Your Project Details...",
       successTitle: "Inquiry Received Successfully! 🎉",
@@ -878,8 +882,12 @@ export const translations = {
       phonePlaceholder: "9876543210",
       businessLabel: "बिजनेस या दुकान का नाम",
       businessPlaceholder: "उदा. वर्मा ट्रेडर्स / ऑरा क्लिनिक",
-      reqLabel: "वेबसाइट की जरूरत",
-      reqSelect: "— वेबसाइट टाइप चुनें —",
+      reqLabel: "किस टाइप का प्रोजेक्ट बनवाना है",
+      reqSelect: "— प्रोजेक्ट टाइप चुनें —",
+      extraLabel: "प्रोजेक्ट की अधिक जानकारी (वैकल्पिक)",
+      extraPlaceholder: "उदा. कॉलेज ERP, जरूरी फीचर्स, बजट...",
+      otherSpecifyLabel: "अपना प्रोजेक्ट टाइप लिखें",
+      otherSpecifyPlaceholder: "उदा. कॉलेज ERP, हॉस्पिटल पोर्टल, बिलिंग ऐप...",
       submitBtn: "फ्री कंसल्टेशन व कोटेशन पाएं",
       submitting: "इन्क्वायरी सबमिट हो रही है...",
       successTitle: "आपकी इन्क्वायरी प्राप्त हो गई! 🎉",
@@ -946,6 +954,29 @@ export const translations = {
       copyright: "सर्वाधिकार सुरक्षित। भारतीय बिजनेसेस को समर्पित।"
     }
   }
+};
+
+export const projectTypeOptions = {
+  en: [
+    "Business / Corporate Website",
+    "E-Commerce / Online Store",
+    "Web App / CRM / ERP / SaaS Portal",
+    "College / School / Coaching ERP",
+    "Mobile App (Android / iOS)",
+    "Portfolio / Ad Landing Page",
+    "Website Redesign & Maintenance",
+    "SEO & Digital Marketing Setup"
+  ],
+  hi: [
+    "बिजनेस / कंपनी वेबसाइट",
+    "ई-कॉमर्स / ऑनलाइन स्टोर",
+    "वेब ऐप / CRM / ERP / SaaS पोर्टल",
+    "कॉलेज / स्कूल / कोचिंग ERP सिस्टम",
+    "मोबाइल ऐप (Android / iOS)",
+    "पोर्टफोलियो / एड लैंडिंग पेज",
+    "पुरानी वेबसाइट रीडिजाइन व मेंटेनेंस",
+    "SEO व डिजिटल मार्केटिंग सेटअप"
+  ]
 };
 
 export const requirements = {

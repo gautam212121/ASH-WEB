@@ -50,18 +50,9 @@ function cleanText(val, maxLen = 200) {
   return val.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
 }
 
-async function resolvePublicLeadOrgId() {
-  if (process.env.PUBLIC_LEAD_ORGANIZATION_ID) {
-    return process.env.PUBLIC_LEAD_ORGANIZATION_ID.trim();
-  }
-  const defaultOrg = await prisma.organization.findFirst({
-    where: { slug: 'leadpro-hq' },
-    select: { id: true }
-  }) || await prisma.organization.findFirst({
-    orderBy: { createdAt: 'asc' },
-    select: { id: true }
-  });
-  return defaultOrg?.id || null;
+async function resolvePublicLeadTarget(logger) {
+  const { resolvePublicLeadOrganization } = await import('../lib/publicOrg.js');
+  return resolvePublicLeadOrganization(prisma, process.env.PUBLIC_LEAD_ORGANIZATION_ID, logger);
 }
 
 async function leadsRoutes(fastify, options) {
@@ -86,11 +77,13 @@ async function leadsRoutes(fastify, options) {
         attempt.count += 1;
       }
 
-      const organizationId = await resolvePublicLeadOrgId();
-      if (!organizationId) {
-        fastify.log.error('No organization available for public lead capture');
+      const publicTarget = await resolvePublicLeadTarget(fastify.log);
+      if (!publicTarget) {
+        fastify.log.error('No active organization or owner available for public lead capture');
         return reply.status(503).send({ success: false, error: 'Lead capture is temporarily unavailable.' });
       }
+      const { organization, owner } = publicTarget;
+      const organizationId = organization.id;
 
       const body = request.body || {};
       const name = cleanText(body.name, 120);
@@ -122,22 +115,7 @@ async function leadsRoutes(fastify, options) {
         return reply.status(400).send({ success: false, error: 'Please provide a valid email address.' });
       }
 
-      const organization = await prisma.organization.findUnique({
-        where: { id: organizationId },
-        include: {
-          members: {
-            where: { isActive: true },
-            orderBy: { joinedAt: 'asc' },
-            take: 1
-          }
-        }
-      });
-
-      const owner = organization?.members?.[0];
-      if (!organization || !owner) {
-        fastify.log.error({ organizationId }, 'Public lead organization or owner was not found');
-        return reply.status(503).send({ success: false, error: 'Lead capture is temporarily unavailable.' });
-      }
+      // Organization and fallback active owner already resolved above via resolvePublicLeadTarget
 
       const duplicate = await prisma.lead.findFirst({
         where: {

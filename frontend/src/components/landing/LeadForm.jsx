@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import { Send, MessageCircle, CheckCircle, ArrowRight, ShieldCheck, Zap } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { buildWhatsAppUrl } from "@/lib/data"
+import { buildWhatsAppUrl, projectTypeOptions } from "@/lib/data"
 import { API_BASE, apiClient } from "@/lib/api"
 
 export default function LeadForm() {
@@ -14,7 +14,9 @@ export default function LeadForm() {
     name: "",
     phone: "",
     business: "",
+    projectType: "",
     requirement: "",
+    extraDetails: "",
     categoryId: "",
     categorySlug: "",
     subType: "",
@@ -37,7 +39,9 @@ export default function LeadForm() {
     return () => { active = false }
   }, [])
 
+  const usingDynamicCategories = dynamicCategories.length > 0 && form.categoryId !== "__custom__"
   const selectedCategory = dynamicCategories.find(c => c.id === form.categoryId) || null
+  const currentProjectTypes = projectTypeOptions[lang] || projectTypeOptions.en
   const visibleCustomFields = (selectedCategory?.fieldsSchema || []).filter(field => {
     if (!field?.appliesToSubType) return true
     if (!form.subType) return true
@@ -50,16 +54,52 @@ export default function LeadForm() {
   }
 
   const handleCategorySelect = (categoryId) => {
-    const cat = dynamicCategories.find(c => c.id === categoryId) || null
+    if (categoryId === "__custom__") {
+      setForm(prev => ({
+        ...prev,
+        categoryId: "__custom__",
+        categorySlug: "",
+        subType: "",
+        projectType: "",
+        requirement: "",
+        categoryData: {}
+      }))
+    } else {
+      const cat = dynamicCategories.find(c => c.id === categoryId) || null
+      setForm(prev => ({
+        ...prev,
+        categoryId,
+        categorySlug: cat?.slug || "",
+        projectType: cat?.name || "",
+        requirement: cat?.name || "",
+        subType: cat?.subTypes?.[0]?.key || "",
+        categoryData: {}
+      }))
+    }
+    setErrors(prev => ({ ...prev, requirement: "", projectType: "" }))
+  }
+
+  const handleProjectTypeSelect = (projectType) => {
     setForm(prev => ({
       ...prev,
-      categoryId,
-      categorySlug: cat?.slug || "",
-      requirement: cat?.name || "",
-      subType: cat?.subTypes?.[0]?.key || "",
-      categoryData: {}
+      projectType,
+      requirement: projectType === "__other__" ? prev.requirement : projectType
     }))
-    if (errors.requirement) setErrors(prev => ({ ...prev, requirement: "" }))
+    setErrors(prev => ({ ...prev, projectType: "", requirement: "" }))
+  }
+
+  const getEffectiveSubmissionRequirement = () => {
+    if (usingDynamicCategories && selectedCategory) {
+      const subLabel = selectedCategory.subTypes?.find(st => st.key === form.subType)?.label
+      const base = subLabel ? `${selectedCategory.name} (${subLabel})` : selectedCategory.name
+      return form.extraDetails.trim() ? `${base} — ${form.extraDetails.trim()}` : base
+    }
+    if (form.projectType === "__other__") {
+      return form.requirement.trim()
+    }
+    return form.extraDetails.trim()
+      ? `${form.projectType} — ${form.extraDetails.trim()}`
+      : form.projectType
   }
 
   const validate = () => {
@@ -80,10 +120,20 @@ export default function LeadForm() {
         ? "बिजनेस या दुकान का नाम अनिवार्य है"
         : "Business / Brand name is required"
     }
-    if (dynamicCategories.length > 0 ? !form.categoryId : !form.requirement.trim()) {
+    if (dynamicCategories.length > 0 && form.categoryId !== "__custom__") {
+      if (!form.categoryId) {
+        errs.requirement = lang === "hi"
+          ? "कृपया प्रोजेक्ट टाइप / कैटेगरी चुनें"
+          : "Please select a project category"
+      }
+    } else if (!form.projectType) {
+      errs.projectType = lang === "hi"
+        ? "कृपया चुनें कि आपको किस टाइप का प्रोजेक्ट बनवाना है"
+        : "Please select what type of project you want"
+    } else if (form.projectType === "__other__" && !form.requirement.trim()) {
       errs.requirement = lang === "hi"
-        ? "कृपया अपनी जरूरत चुनें या लिखें"
-        : "Please select or enter your requirement"
+        ? "कृपया अपने प्रोजेक्ट के बारे में लिखें"
+        : "Please specify your project requirement"
     }
     setErrors(errs)
     return Object.keys(errs).length === 0
@@ -94,6 +144,14 @@ export default function LeadForm() {
     if (!validate()) return
 
     setSubmitting(true)
+    const effectiveRequirement = getEffectiveSubmissionRequirement()
+    const effectiveProjectType = usingDynamicCategories && selectedCategory
+      ? selectedCategory.name
+      : (form.projectType === "__other__" ? form.requirement.trim() : form.projectType)
+    const payloadCategoryData = {
+      ...(form.categoryData || {}),
+      ...(effectiveProjectType ? { projectType: effectiveProjectType } : {})
+    }
 
     try {
       await apiClient('/api/leads/public', {
@@ -102,11 +160,11 @@ export default function LeadForm() {
           name: form.name.trim(),
           phone: form.phone.replace(/[\s-]/g, ""),
           company: form.business.trim(),
-          requirement: form.requirement.trim(),
-          categoryId: form.categoryId || undefined,
-          categorySlug: form.categorySlug || undefined,
-          subType: form.subType || undefined,
-          categoryData: Object.keys(form.categoryData || {}).length ? form.categoryData : undefined,
+          requirement: effectiveRequirement,
+          categoryId: usingDynamicCategories ? form.categoryId || undefined : undefined,
+          categorySlug: usingDynamicCategories ? form.categorySlug || undefined : undefined,
+          subType: usingDynamicCategories ? form.subType || undefined : undefined,
+          categoryData: Object.keys(payloadCategoryData).length ? payloadCategoryData : undefined,
           source: "Landing Page Form",
           language: lang
         })
@@ -117,6 +175,7 @@ export default function LeadForm() {
       return
     }
 
+    setForm(prev => ({ ...prev, requirement: effectiveRequirement }))
     setSubmitting(false)
     setSuccess(true)
   }
@@ -153,6 +212,24 @@ export default function LeadForm() {
     )
   }
 
+  const renderProjectTypeSelect = () => (
+    <select
+      value={form.projectType}
+      onChange={e => handleProjectTypeSelect(e.target.value)}
+      className={`w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20 bg-white cursor-pointer ${
+        errors.projectType ? "border-red-400 bg-red-50/50" : "border-slate-200 focus:border-blue-500"
+      }`}
+    >
+      <option value="">{lf.reqSelect}</option>
+      {currentProjectTypes.map(pt => (
+        <option key={pt} value={pt}>{pt}</option>
+      ))}
+      <option value="__other__">
+        {lang === "hi" ? "अन्य / कस्टम प्रोजेक्ट (लिखें)" : "Other / Custom Project (Specify)"}
+      </option>
+    </select>
+  )
+
   return (
     <section id="contact" className="section bg-slate-50/70 border-t border-slate-100">
       <div className="container-custom">
@@ -183,6 +260,21 @@ export default function LeadForm() {
                   <span className="text-slate-700 text-xs sm:text-sm font-medium">{pt}</span>
                 </div>
               ))}
+
+              {((usingDynamicCategories && form.categoryId) || (form.projectType && form.projectType !== "__other__")) && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {lf.extraLabel}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={lf.extraPlaceholder}
+                    value={form.extraDetails}
+                    onChange={e => update("extraDetails", e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="mt-8 pt-6 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-500">
@@ -255,7 +347,7 @@ export default function LeadForm() {
                 {errors.business && <p className="text-xs text-red-500 mt-1 font-medium">{errors.business}</p>}
               </div>
 
-              {/* Field 4: Dynamic Category / Requirement */}
+              {/* Field 4: Dynamic Category / Project Type Selector */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   {lf.reqLabel} <span className="text-red-500">*</span>
@@ -272,20 +364,46 @@ export default function LeadForm() {
                     {dynamicCategories.map(cat => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
                     ))}
+                    <option value="__custom__">
+                      {lang === "hi" ? "अन्य / कस्टम प्रोजेक्ट टाइप" : "Other / Custom Project Type"}
+                    </option>
                   </select>
-                ) : (
+                ) : renderProjectTypeSelect()}
+                {errors.projectType && dynamicCategories.length === 0 && (
+                  <p className="text-xs text-red-500 mt-1 font-medium">{errors.projectType}</p>
+                )}
+                {dynamicCategories.length > 0 && errors.requirement && form.categoryId !== "__custom__" && (
+                  <p className="text-xs text-red-500 mt-1 font-medium">{errors.requirement}</p>
+                )}
+              </div>
+
+              {dynamicCategories.length > 0 && form.categoryId === "__custom__" && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {lang === "hi" ? "प्रोजेक्ट टाइप चुनें" : "Choose Project Type"} <span className="text-red-500">*</span>
+                  </label>
+                  {renderProjectTypeSelect()}
+                  {errors.projectType && <p className="text-xs text-red-500 mt-1 font-medium">{errors.projectType}</p>}
+                </div>
+              )}
+
+              {(!usingDynamicCategories || form.categoryId === "__custom__") && form.projectType === "__other__" && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {lf.otherSpecifyLabel} <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
-                    placeholder={lang === "hi" ? "अपनी जरूरत लिखें..." : "Describe what you need..."}
+                    placeholder={lf.otherSpecifyPlaceholder}
                     value={form.requirement}
                     onChange={e => update("requirement", e.target.value)}
                     className={`w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20 ${
                       errors.requirement ? "border-red-400 bg-red-50/50" : "border-slate-200 focus:border-blue-500"
                     }`}
                   />
-                )}
-                {errors.requirement && <p className="text-xs text-red-500 mt-1 font-medium">{errors.requirement}</p>}
-              </div>
+                  {errors.requirement && <p className="text-xs text-red-500 mt-1 font-medium">{errors.requirement}</p>}
+                </div>
+              )}
 
               {selectedCategory?.subTypes?.length > 0 && (
                 <div>
@@ -339,6 +457,21 @@ export default function LeadForm() {
                   )}
                 </div>
               ))}
+
+              {((usingDynamicCategories && form.categoryId) || (form.projectType && form.projectType !== "__other__")) && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {lf.extraLabel}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={lf.extraPlaceholder}
+                    value={form.extraDetails}
+                    onChange={e => update("extraDetails", e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Submit Button */}
