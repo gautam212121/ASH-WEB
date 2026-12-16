@@ -3,6 +3,7 @@ import { useState } from "react"
 import { TrendingUp, Sparkles, ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import { buildWhatsAppUrl } from "@/lib/data"
+import { resolveMediaUrl } from "@/lib/api"
 import { useSiteContent } from "@/context/SiteContentContext"
 import LeadForm from "@/components/landing/LeadForm"
 
@@ -11,7 +12,9 @@ export default function PortfolioPage() {
   const [selectedFilter, setSelectedFilter] = useState("all")
   const port = t.portfolio
   const siteContent = useSiteContent()
-  const items = siteContent.portfolio?.items?.length ? siteContent.portfolio.items : port.items
+  const items = Array.isArray(siteContent.portfolio?.items)
+    ? siteContent.portfolio.items.filter(item => item && item.isActive !== false)
+    : []
 
   const categories = Array.from(new Set(items.map(item => item.category).filter(Boolean)))
   const filters = [
@@ -58,6 +61,19 @@ export default function PortfolioPage() {
       </section>
 
       <section className="container-custom mb-20">
+        {!siteContent?.isContentLoaded ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[0, 1, 2].map(idx => (
+              <div key={idx} className="h-80 rounded-2xl border border-slate-200 bg-slate-50 animate-pulse" />
+            ))}
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="max-w-xl mx-auto rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+            <p className="text-sm font-semibold text-slate-700">
+              {lang === 'hi' ? 'अभी कोई पोर्टफोलियो प्रोजेक्ट उपलब्ध नहीं है।' : 'No portfolio projects published yet.'}
+            </p>
+          </div>
+        ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredItems.map((item, idx) => (
             <div
@@ -66,7 +82,10 @@ export default function PortfolioPage() {
             >
               <div className={`h-48 bg-gradient-to-br ${item.gradient || 'from-blue-600 to-cyan-500'} p-6 flex flex-col justify-between text-white relative overflow-hidden`}>
                 {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.title} className="absolute inset-0 w-full h-full object-cover" />
+                  <>
+                    <img src={resolveMediaUrl(item.imageUrl)} alt={item.title || item.client} className="absolute inset-0 w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-slate-950/40" />
+                  </>
                 ) : null}
                 <div className="flex items-center justify-between z-10">
                   <span className="text-4xl filter drop-shadow-sm">{item.emoji}</span>
@@ -125,6 +144,7 @@ export default function PortfolioPage() {
             </div>
           ))}
         </div>
+        )}
       </section>
 
       <LeadForm />

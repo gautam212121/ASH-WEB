@@ -21,11 +21,16 @@ function LinkedinIcon({ size = 17 }) {
   );
 }
 import { useLanguage } from "@/context/LanguageContext"
+import { useSiteContent } from "@/context/SiteContentContext"
 import { CONTACT, buildWhatsAppUrl } from "@/lib/data"
 import Link from "next/link";
 
 export default function Footer() {
   const { lang, t } = useLanguage()
+  const siteContent = useSiteContent()
+  const activePhone = siteContent?.header?.phone || CONTACT.phone
+  const activeWhatsapp = siteContent?.header?.whatsapp || CONTACT.whatsapp
+  const activeEmail = siteContent?.header?.email || CONTACT.email
   const foot = t.footer
   const year = 2026
 
@@ -72,7 +77,7 @@ export default function Footer() {
             {/* Social Proof Icons: WhatsApp, Instagram, LinkedIn */}
             <div className="mt-6 flex items-center gap-3">
               <a
-                href={buildWhatsAppUrl(lang)}
+                href={buildWhatsAppUrl(lang, '', activeWhatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all shadow-2xs"
@@ -151,18 +156,18 @@ export default function Footer() {
             </h4>
             <div className="space-y-3">
               <a
-                href={`tel:${CONTACT.phone.replace(/\s+/g, '')}`}
+                href={`tel:${String(activePhone).replace(/[^\d+]/g, '')}`}
                 className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 hover:text-white transition-colors"
               >
                 <Phone size={14} className="text-blue-400 shrink-0" />
-                <span>{CONTACT.phone}</span>
+                <span>{activePhone}</span>
               </a>
               <a
-                href={`mailto:${CONTACT.email}`}
+                href={`mailto:${activeEmail}`}
                 className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 hover:text-white transition-colors"
               >
                 <Mail size={14} className="text-blue-400 shrink-0" />
-                <span>{CONTACT.email}</span>
+                <span>{activeEmail}</span>
               </a>
               <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-400">
                 <MapPin size={14} className="text-emerald-400 shrink-0" />
@@ -178,7 +183,7 @@ export default function Footer() {
                 {t.nav.consultation}
               </Link>
               <a
-                href={buildWhatsAppUrl(lang)}
+                href={buildWhatsAppUrl(lang, '', activeWhatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp btn-sm w-full justify-center rounded-xl"

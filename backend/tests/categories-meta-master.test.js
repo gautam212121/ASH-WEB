@@ -83,3 +83,11 @@ test('permissions tree includes master, lead_categories, and meta_connect sub-mo
   assert.ok(hasPermission(scopedSet, 'meta_connect', 'sync'));
   assert.strictEqual(hasPermission(scopedSet, 'meta_connect', 'delete'), false);
 });
+
+test('leadCategories DELETE route deletes category cleanly even with linked leads or Meta connections', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'routes', 'leadCategories.routes.js'), 'utf8');
+  assert.strictEqual(src.includes('archived: true'), false);
+  assert.ok(src.includes('tx.lead.updateMany('));
+  assert.ok(src.includes('tx.metaConnection.updateMany('));
+  assert.ok(src.includes('tx.leadCategory.delete('));
+});

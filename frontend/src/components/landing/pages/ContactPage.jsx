@@ -1,38 +1,43 @@
 'use client';
 import { Phone, Mail, MessageCircle, MapPin, Clock, Sparkles } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
+import { useSiteContent } from "@/context/SiteContentContext"
 import { CONTACT, buildWhatsAppUrl } from "@/lib/data"
 import LeadForm from "@/components/landing/LeadForm"
 
 export default function ContactPage() {
   const { lang } = useLanguage()
+  const siteContent = useSiteContent()
+  const activePhone = siteContent?.header?.phone || CONTACT.phone
+  const activeWhatsapp = siteContent?.header?.whatsapp || CONTACT.whatsapp
+  const activeEmail = siteContent?.header?.email || CONTACT.email
 
   const contactCards = [
     {
       icon: MessageCircle,
       title: lang === "hi" ? "व्हाट्सएप पर संपर्क" : "WhatsApp Direct",
-      value: CONTACT.phone,
+      value: activePhone,
       desc: lang === "hi" ? "IT सर्विसेज व प्रोजेक्ट चर्चा के लिए" : "Direct communication for IT service requirements",
       cta: lang === "hi" ? "WhatsApp खोलें" : "Open WhatsApp",
-      href: buildWhatsAppUrl(lang),
+      href: buildWhatsAppUrl(lang, '', activeWhatsapp),
       color: "border-emerald-200 bg-emerald-50/50 text-emerald-700 hover:bg-emerald-50"
     },
     {
       icon: Phone,
       title: lang === "hi" ? "सीधा फोन कॉल" : "Direct Phone Call",
-      value: CONTACT.phone,
+      value: activePhone,
       desc: lang === "hi" ? "सोमवार–शनिवार, सुबह 9 से रात 8 बजे" : "Mon–Sat, 9:00 AM – 8:00 PM IST",
       cta: lang === "hi" ? "कॉल करें" : "Call Now",
-      href: `tel:${CONTACT.phone.replace(/\s+/g, "")}`,
+      href: `tel:${String(activePhone).replace(/[^\d+]/g, "")}`,
       color: "border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-50"
     },
     {
       icon: Mail,
       title: lang === "hi" ? "ऑफिशियल ईमेल" : "Technical Email Inquiries",
-      value: CONTACT.email,
+      value: activeEmail,
       desc: lang === "hi" ? "टेक्निकल स्कोप, सॉफ्टवेयर व IT सपोर्ट के लिए" : "For technical scopes, software specs & IT proposals",
       cta: lang === "hi" ? "ईमेल भेजें" : "Send Email",
-      href: `mailto:${CONTACT.email}`,
+      href: `mailto:${activeEmail}`,
       color: "border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-50"
     }
   ]

@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from "react"
-import { Menu, X, MessageCircle, Globe, ArrowRight } from "lucide-react"
+import { Menu, X, MessageCircle, Globe, ArrowRight, Phone } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { buildWhatsAppUrl } from "@/lib/data"
+import { useSiteContent } from "@/context/SiteContentContext"
+import { CONTACT, buildWhatsAppUrl } from "@/lib/data"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,6 +11,11 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { lang, toggleLang, t } = useLanguage()
+  const siteContent = useSiteContent()
+  const headerPhone = siteContent?.header?.phone !== undefined ? siteContent.header.phone : CONTACT.phone
+  const headerWhatsapp = siteContent?.header?.whatsapp !== undefined ? siteContent.header.whatsapp : CONTACT.whatsapp
+  const showPhoneInHeader = siteContent?.header?.showPhoneInHeader !== false && Boolean(String(headerPhone).trim())
+  const telHref = `tel:${String(headerPhone).replace(/[^\d+]/g, '')}`
   const pathname = usePathname() || "/";
   const currentPath = pathname;
 
@@ -81,9 +87,21 @@ export default function Header() {
             <span>{t.nav.langSwitch}</span>
           </button>
 
+          {/* Dynamic Phone Contact */}
+          {showPhoneInHeader && (
+            <a
+              href={telHref}
+              className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50 text-slate-800 text-xs font-bold transition-all shadow-2xs whitespace-nowrap"
+              title={lang === "hi" ? "सीधे कॉल करें" : "Call Us"}
+            >
+              <Phone size={13} className="text-blue-600 shrink-0" />
+              <span>{headerPhone}</span>
+            </a>
+          )}
+
           {/* WhatsApp CTA */}
           <a
-            href={buildWhatsAppUrl(lang)}
+            href={buildWhatsAppUrl(lang, '', headerWhatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:flex border border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-600 text-xs md:text-sm font-semibold px-3 py-2 rounded-xl items-center gap-1.5 transition-all shadow-sm"
@@ -130,8 +148,17 @@ export default function Header() {
               </Link>
             ))}
             <div className="flex flex-col gap-2 pt-3 border-t border-slate-100">
+              {showPhoneInHeader && (
+                <a
+                  href={telHref}
+                  className="border border-slate-200 bg-slate-50 text-slate-800 py-2.5 rounded-xl font-bold text-center flex items-center justify-center gap-2 text-sm"
+                >
+                  <Phone size={15} className="text-blue-600" />
+                  <span>{headerPhone}</span>
+                </a>
+              )}
               <a
-                href={buildWhatsAppUrl(lang)}
+                href={buildWhatsAppUrl(lang, '', headerWhatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border border-emerald-300 bg-emerald-50 text-emerald-600 py-2.5 rounded-xl font-semibold text-center flex items-center justify-center gap-2 text-sm"

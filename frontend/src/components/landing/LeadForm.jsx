@@ -2,26 +2,34 @@
 import { useEffect, useState } from "react"
 import { Send, MessageCircle, CheckCircle, ArrowRight, ShieldCheck, Zap } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { buildWhatsAppUrl, projectTypeOptions } from "@/lib/data"
+import { useSiteContent } from "@/context/SiteContentContext"
+import { CONTACT, buildWhatsAppUrl, projectTypeOptions } from "@/lib/data"
 import { API_BASE, apiClient } from "@/lib/api"
 
-export default function LeadForm() {
+export default function LeadForm({ initialRequirement = "", compactModal = false, onSuccessClose = null }) {
   const { lang, t } = useLanguage()
+  const siteContent = useSiteContent()
+  const activeWhatsapp = siteContent?.header?.whatsapp || CONTACT.whatsapp
   const lf = t.leadForm
 
+  const trimmedInitial = String(initialRequirement || "").trim()
+  const initialMatchedType = trimmedInitial
+    ? (projectTypeOptions[lang] || projectTypeOptions.en).find(pt => pt.toLowerCase() === trimmedInitial.toLowerCase()) || ""
+    : ""
+
   const [dynamicCategories, setDynamicCategories] = useState([])
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     name: "",
     phone: "",
     business: "",
-    projectType: "",
-    requirement: "",
+    projectType: trimmedInitial ? (initialMatchedType || "__other__") : "",
+    requirement: trimmedInitial ? (initialMatchedType || trimmedInitial) : "",
     extraDetails: "",
     categoryId: "",
     categorySlug: "",
     subType: "",
     categoryData: {}
-  })
+  }))
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -33,11 +41,14 @@ export default function LeadForm() {
       .then(json => {
         if (active && Array.isArray(json?.data)) {
           setDynamicCategories(json.data)
+          if (trimmedInitial && json.data.length > 0) {
+            setForm(prev => (prev.categoryId ? prev : { ...prev, categoryId: "__custom__" }))
+          }
         }
       })
       .catch(() => {})
     return () => { active = false }
-  }, [])
+  }, [trimmedInitial])
 
   const usingDynamicCategories = dynamicCategories.length > 0 && form.categoryId !== "__custom__"
   const selectedCategory = dynamicCategories.find(c => c.id === form.categoryId) || null
@@ -181,32 +192,45 @@ export default function LeadForm() {
   }
 
   if (success) {
+    const successBox = (
+      <div className="max-w-lg mx-auto text-center bg-white rounded-3xl border border-emerald-100 p-8 sm:p-10 shadow-xl shadow-emerald-500/5">
+        <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-5 text-emerald-600">
+          <CheckCircle size={36} />
+        </div>
+        <h2 className="text-2xl font-display font-bold text-slate-900">
+          {lf.successTitle}
+        </h2>
+        <p className="mt-3 text-slate-600 text-sm leading-relaxed">
+          {lf.successMsg}
+        </p>
+        <p className="mt-4 text-xs text-slate-500 font-medium">
+          {lf.urgentMsg}
+        </p>
+        <a
+          href={buildWhatsAppUrl(lang, `[Lead: ${form.name} - ${form.business} (${form.requirement})]`, activeWhatsapp)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-whatsapp btn-lg mt-6 w-full justify-center rounded-xl"
+        >
+          <MessageCircle size={18} />
+          <span>Chat Directly on WhatsApp</span>
+        </a>
+        {onSuccessClose && (
+          <button
+            type="button"
+            onClick={onSuccessClose}
+            className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            {lang === "hi" ? "बंद करें" : "Close"}
+          </button>
+        )}
+      </div>
+    )
+    if (compactModal) return successBox
     return (
       <section id="contact" className="section bg-slate-50/70 border-t border-slate-100">
         <div className="container-custom">
-          <div className="max-w-lg mx-auto text-center bg-white rounded-3xl border border-emerald-100 p-8 sm:p-12 shadow-xl shadow-emerald-500/5">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-5 text-emerald-600">
-              <CheckCircle size={36} />
-            </div>
-            <h2 className="text-2xl font-display font-bold text-slate-900">
-              {lf.successTitle}
-            </h2>
-            <p className="mt-3 text-slate-600 text-sm leading-relaxed">
-              {lf.successMsg}
-            </p>
-            <p className="mt-4 text-xs text-slate-500 font-medium">
-              {lf.urgentMsg}
-            </p>
-            <a
-              href={buildWhatsAppUrl(lang, `[Lead: ${form.name} - ${form.business} (${form.requirement})]`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp btn-lg mt-6 w-full justify-center rounded-xl"
-            >
-              <MessageCircle size={18} />
-              <span>Chat Directly on WhatsApp</span>
-            </a>
-          </div>
+          {successBox}
         </div>
       </section>
     )
@@ -230,64 +254,14 @@ export default function LeadForm() {
     </select>
   )
 
-  return (
-    <section id="contact" className="section bg-slate-50/70 border-t border-slate-100">
-      <div className="container-custom">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start max-w-6xl mx-auto">
-          {/* Left Column Copy */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
-              <Zap size={13} className="text-blue-600" />
-              <span>{lf.tag}</span>
-            </div>
-
-            <h2 className="section-title">
-              {lf.title}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500">
-                {lf.titleHighlight}
-              </span>
-            </h2>
-            <p className="section-subtitle mt-4">
-              {lf.subtitle}
-            </p>
-
-            <div className="mt-8 space-y-4">
-              {lf.points.map((pt, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
-                    <CheckCircle size={15} className="text-emerald-600" />
-                  </div>
-                  <span className="text-slate-700 text-xs sm:text-sm font-medium">{pt}</span>
-                </div>
-              ))}
-
-              {((usingDynamicCategories && form.categoryId) || (form.projectType && form.projectType !== "__other__")) && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {lf.extraLabel}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder={lf.extraPlaceholder}
-                    value={form.extraDetails}
-                    onChange={e => update("extraDetails", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 focus:border-blue-500 px-4 py-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-blue-500/20"
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-500">
-              <ShieldCheck size={16} className="text-blue-600 shrink-0" />
-              <span>{lf.consent}</span>
-            </div>
-          </div>
-
-          {/* Right Column Short Form (4 Essential Fields) */}
+  const formElement = (
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-xl shadow-slate-200/40"
+            className={compactModal
+              ? "bg-white rounded-2xl border border-slate-200 p-5 sm:p-6"
+              : "lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-xl shadow-slate-200/40"
+            }
           >
             <div className="space-y-4 sm:space-y-5">
               {/* Field 1: Name */}
@@ -495,6 +469,51 @@ export default function LeadForm() {
               )}
             </button>
           </form>
+  )
+
+  if (compactModal) {
+    return formElement
+  }
+
+  return (
+    <section id="contact" className="section bg-slate-50/70 border-t border-slate-100">
+      <div className="container-custom">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start max-w-6xl mx-auto">
+          {/* Left Column Copy */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
+              <Zap size={13} className="text-blue-600" />
+              <span>{lf.tag}</span>
+            </div>
+
+            <h2 className="section-title">
+              {lf.title}{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500">
+                {lf.titleHighlight}
+              </span>
+            </h2>
+            <p className="section-subtitle mt-4">
+              {lf.subtitle}
+            </p>
+
+            <div className="mt-8 space-y-4">
+              {lf.points.map((pt, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
+                    <CheckCircle size={15} className="text-emerald-600" />
+                  </div>
+                  <span className="text-slate-700 text-xs sm:text-sm font-medium">{pt}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-500">
+              <ShieldCheck size={16} className="text-blue-600 shrink-0" />
+              <span>{lf.consent}</span>
+            </div>
+          </div>
+
+          {formElement}
         </div>
       </div>
     </section>

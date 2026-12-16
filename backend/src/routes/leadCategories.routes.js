@@ -351,7 +351,7 @@ async function leadCategoriesRoutes(fastify) {
     }
   });
 
-  // DELETE /api/lead-categories/:id - Delete category (or archive if leads are linked)
+  // DELETE /api/lead-categories/:id - Delete category while preserving existing leads under All Leads
   fastify.delete('/api/lead-categories/:id', {
     preHandler: [fastify.authenticate, requireOwnerOrPermission('lead_categories', 'delete')]
   }, async (request, reply) => {
@@ -366,23 +366,52 @@ async function leadCategoriesRoutes(fastify) {
         return reply.status(404).send({ success: false, error: 'Lead category not found' });
       }
 
-      const linkedLeads = await prisma.lead.count({
-        where: { organizationId: orgId, categoryId: existing.id }
-      });
-      if (linkedLeads > 0) {
-        await prisma.leadCategory.update({
-          where: { id: existing.id },
-          data: { isActive: false }
+      const linkedLeads = await prisma.$transaction(async tx => {
+        const leadCount = await tx.lead.count({
+          where: { organizationId: orgId, categoryId: existing.id }
         });
-        return reply.send({
-          success: true,
-          archived: true,
-          message: `Category has ${linkedLeads} existing lead(s), so it was archived instead of deleted.`
-        });
-      }
+        if (leadCount > 0) {
+          await tx.lead.updateMany({
+            where: { organizationId: orgId, categoryId: existing.id },
+            data: { categoryId: null }
+          });
+        }
 
-      await prisma.leadCategory.delete({ where: { id: existing.id } });
-      return reply.send({ success: true, message: 'Lead category deleted successfully' });
+        await tx.metaConnection.updateMany({
+          where: { organizationId: orgId, categoryId: existing.id },
+          data: { categoryId: null }
+        });
+
+        await tx.memberCategoryAccess.deleteMany({
+          where: { categoryId: existing.id }
+        });
+
+        await tx.leadCategory.delete({ where: { id: existing.id } });
+
+        await tx.activityLog.create({
+          data: {
+            organizationId: orgId,
+            memberId: request.user.memberId,
+            action: 'lead_category_deleted',
+            entity: 'lead_category',
+            entityId: existing.id,
+            details: {
+              message: `Deleted lead category "${existing.name}"`,
+              preservedLeads: leadCount
+            }
+          }
+        });
+
+        return leadCount;
+      });
+
+      return reply.send({
+        success: true,
+        preservedLeads: linkedLeads,
+        message: linkedLeads > 0
+          ? `Deleted "${existing.name}". Its ${linkedLeads} existing lead(s) remain preserved under All Leads.`
+          : `Lead category "${existing.name}" deleted successfully.`
+      });
     } catch (err) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: 'Failed to delete lead category' });

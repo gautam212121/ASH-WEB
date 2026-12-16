@@ -221,9 +221,13 @@ export default function LeadCategoriesPanel({
   }
 
   async function handleDelete(cat) {
-    if (!window.confirm(`Delete category "${cat.name}"?`)) return;
+    const confirmText = cat.leadCount > 0
+      ? `Delete category "${cat.name}"? Its ${cat.leadCount} existing lead(s) will remain safe under All Leads.`
+      : `Delete category "${cat.name}" permanently?`;
+    if (!window.confirm(confirmText)) return;
     try {
       const res = await apiClient(`/api/lead-categories/${cat.id}`, { method: 'DELETE' });
+      setLocalCategories(prev => prev.filter(c => c.id !== cat.id));
       onNotify?.(res.message || `Deleted "${cat.name}"`);
       await fetchLatestCategories();
       onReloadCategories?.();

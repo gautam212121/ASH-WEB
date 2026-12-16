@@ -8,10 +8,11 @@ export const CONTACT = {
   whatsappMessageHi: "Namaste ASHWeb! Mujhe IT services (website development, custom software, CRM/ERP, cloud ya technical support) ke baare mein baat karni hai. Kripya details share karein."
 };
 
-export const buildWhatsAppUrl = (lang = "en", extra = "") => {
+export const buildWhatsAppUrl = (lang = "en", extra = "", whatsappOverride = "") => {
   const baseMsg = lang === "hi" ? CONTACT.whatsappMessageHi : CONTACT.whatsappMessageEn;
   const text = encodeURIComponent(baseMsg + (extra ? " " + extra : ""));
-  return `https://wa.me/${CONTACT.whatsapp}?text=${text}`;
+  const targetNumber = String(whatsappOverride || CONTACT.whatsapp).replace(/[^\d]/g, '') || CONTACT.whatsapp;
+  return `https://wa.me/${targetNumber}?text=${text}`;
 };
 
 export const translations = {

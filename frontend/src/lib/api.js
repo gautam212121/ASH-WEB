@@ -144,3 +144,13 @@ export async function checkBackendHealth() {
     return { ok: false, url: API_BASE, status: 0, error: `Backend waking up or offline at ${API_BASE}` };
   }
 }
+
+/**
+ * Resolves backend-hosted /api/public/media/:id URLs against API_BASE while
+ * leaving absolute HTTP(S) URLs and local public assets untouched.
+ */
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (url.startsWith('/api/')) return `${API_BASE}${url}`;
+  return url;
+}
