@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { API_BASE } from '../lib/api';
 import { CONTACT } from '../lib/data';
 
-const SiteContentContext = createContext({});
+const SiteContentContext = createContext({ _loaded: false });
 
 const DEFAULT_HEADER_NAV = [
   { to: '/services', labelEn: 'IT Services', labelHi: 'IT सर्विसेज', enabled: true },
@@ -16,13 +16,20 @@ const DEFAULT_HEADER_NAV = [
 ];
 
 export function SiteContentProvider({ children }) {
-  const [content, setContent] = useState({});
+  const [content, setContent] = useState({ _loaded: false });
 
   useEffect(() => {
+    let active = true;
     fetch(`${API_BASE}/api/public/content`, { credentials: 'include', cache: 'no-store' })
       .then(response => response.ok ? response.json() : Promise.reject(new Error('Content request failed')))
-      .then(result => setContent(result.data || {}))
-      .catch(error => console.error('Failed to load website content:', error));
+      .then(result => {
+        if (active) setContent({ ...(result.data || {}), _loaded: true });
+      })
+      .catch(error => {
+        console.error('Failed to load website content:', error);
+        if (active) setContent(prev => ({ ...prev, _loaded: true }));
+      });
+    return () => { active = false; };
   }, []);
 
   return <SiteContentContext.Provider value={content}>{children}</SiteContentContext.Provider>;

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { authFetch, resolveMediaUrl } from '../lib/api';
 import { CONTACT, translations } from '../lib/data';
+import SectionCrudEditor, { SECTION_CRUD_CONFIGS } from './SectionCrudEditor';
 
 const api = (path, options = {}) => authFetch(path, options);
 
@@ -116,6 +117,14 @@ export default function WebsiteContentPanel() {
   });
   const [heroSlides, setHeroSlides] = useState([]);
   const [portfolioItems, setPortfolioItems] = useState([]);
+  const [sectionsData, setSectionsData] = useState({});
+  const [ctaForm, setCtaForm] = useState({
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    primary: '',
+    secondary: ''
+  });
 
   // Slide / Card editor state
   const [slideModalOpen, setSlideModalOpen] = useState(false);
@@ -164,7 +173,42 @@ export default function WebsiteContentPanel() {
     });
     setHeroSlides(Array.isArray(hero.slides) ? hero.slides : []);
     setPortfolioItems(Array.isArray(portfolio.items) ? portfolio.items : []);
+    setSectionsData(contentData || {});
+    const cta = contentData?.cta || {};
+    setCtaForm({
+      title: cta.title || '',
+      titleHighlight: cta.titleHighlight || '',
+      subtitle: cta.subtitle || '',
+      primary: cta.primary || '',
+      secondary: cta.secondary || ''
+    });
     setMedia(Array.isArray(mediaList) ? mediaList : []);
+  }
+
+  function handleSectionUpdated(sectionKey, nextValue) {
+    setSectionsData(prev => ({
+      ...prev,
+      [sectionKey]: nextValue
+    }));
+  }
+
+  async function saveCtaSettings(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await api('/api/admin/content/cta', {
+        method: 'PUT',
+        body: JSON.stringify(ctaForm)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to save Final CTA content');
+      handleSectionUpdated('cta', json.data);
+      notify('success', 'Final CTA section saved.');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function loadAll() {
@@ -625,8 +669,15 @@ export default function WebsiteContentPanel() {
 
         <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
           {[
-            { id: 'hero', label: `Hero Multi-Image & Demo (${heroSlides.length})`, icon: Sparkles },
-            { id: 'portfolio', label: `Portfolio Cards (${portfolioItems.length})`, icon: Layers },
+            { id: 'hero', label: `Hero (${heroSlides.length})`, icon: Sparkles },
+            { id: 'portfolio', label: `Portfolio (${portfolioItems.length})`, icon: Layers },
+            { id: 'services', label: `IT Services (${sectionsData?.services?.items?.length || 0})`, icon: Layers },
+            { id: 'packages', label: `Engagement (${sectionsData?.packages?.items?.length || 0})`, icon: Layers },
+            { id: 'testimonials', label: `Standards (${sectionsData?.testimonials?.items?.length || 0})`, icon: Layers },
+            { id: 'process', label: `Process (${sectionsData?.process?.items?.length || 0})`, icon: Layers },
+            { id: 'faq', label: `FAQ (${sectionsData?.faq?.items?.length || 0})`, icon: Layers },
+            { id: 'trust', label: `Trust & Domains (${sectionsData?.trust?.items?.length || 0})`, icon: Layers },
+            { id: 'cta', label: 'Final CTA', icon: Sparkles },
             { id: 'header', label: 'Header, Contact & Social', icon: Phone },
             { id: 'media', label: `Media Library (${media.length})`, icon: ImageIcon }
           ].map(tab => {
@@ -1080,6 +1131,8 @@ export default function WebsiteContentPanel() {
                 <input type="text" placeholder="Highlighted Headline (Blue Gradient)" value={heroCopy.titleHighlight} onChange={e => setHeroCopy(prev => ({ ...prev, titleHighlight: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
                 <input type="text" placeholder="Headline Line 2" value={heroCopy.titleLine2} onChange={e => setHeroCopy(prev => ({ ...prev, titleLine2: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
                 <input type="text" placeholder="Primary CTA Button Label" value={heroCopy.primaryCta} onChange={e => setHeroCopy(prev => ({ ...prev, primaryCta: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+                <input type="text" placeholder="Secondary CTA Button Label" value={heroCopy.secondaryCta} onChange={e => setHeroCopy(prev => ({ ...prev, secondaryCta: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+                <input type="text" placeholder="WhatsApp CTA Label" value={heroCopy.whatsappCta} onChange={e => setHeroCopy(prev => ({ ...prev, whatsappCta: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
                 <input type="text" placeholder="Value Summary Line" value={heroCopy.valuePill} onChange={e => setHeroCopy(prev => ({ ...prev, valuePill: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
               </div>
               <textarea rows={3} placeholder="Hero Subtitle / Description..." value={heroCopy.subtitle} onChange={e => setHeroCopy(prev => ({ ...prev, subtitle: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
@@ -1263,6 +1316,40 @@ export default function WebsiteContentPanel() {
             </div>
           )}
         </div>
+      )}
+
+      {/* DYNAMIC SECTION CRUD TABS */}
+      {SECTION_CRUD_CONFIGS[activeTab] && (
+        <SectionCrudEditor
+          key={activeTab}
+          sectionKey={activeTab}
+          sectionData={sectionsData[activeTab] || {}}
+          onSectionUpdated={handleSectionUpdated}
+          notify={notify}
+        />
+      )}
+
+      {/* FINAL CTA EDITOR TAB */}
+      {activeTab === 'cta' && (
+        <form onSubmit={saveCtaSettings} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Final Call-To-Action Banner</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Customize the bottom CTA banner displayed above the Footer. Leave blank to use default copy.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input type="text" placeholder="CTA Heading" value={ctaForm.title} onChange={e => setCtaForm(prev => ({ ...prev, title: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
+            <input type="text" placeholder="Highlighted Heading" value={ctaForm.titleHighlight} onChange={e => setCtaForm(prev => ({ ...prev, titleHighlight: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
+            <input type="text" placeholder="Primary Button Label" value={ctaForm.primary} onChange={e => setCtaForm(prev => ({ ...prev, primary: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
+            <input type="text" placeholder="WhatsApp Button Label" value={ctaForm.secondary} onChange={e => setCtaForm(prev => ({ ...prev, secondary: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
+          </div>
+          <textarea rows={3} placeholder="CTA Subtitle..." value={ctaForm.subtitle} onChange={e => setCtaForm(prev => ({ ...prev, subtitle: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
+            <Save size={16} />
+            <span>{saving ? 'Saving...' : 'Save Final CTA'}</span>
+          </button>
+        </form>
       )}
 
       {/* TAB 4: MEDIA LIBRARY CRUD */}

@@ -1,6 +1,27 @@
 const crypto = require('crypto');
 
-const ALLOWED_CONTENT_KEYS = ['hero', 'portfolio', 'header', 'services', 'testimonials', 'packages'];
+const ALLOWED_CONTENT_KEYS = [
+  'hero',
+  'portfolio',
+  'header',
+  'services',
+  'testimonials',
+  'packages',
+  'process',
+  'faq',
+  'trust',
+  'cta'
+];
+
+const ITEM_COLLECTION_SECTIONS = [
+  'portfolio',
+  'services',
+  'testimonials',
+  'packages',
+  'process',
+  'faq',
+  'trust'
+];
 
 const DEFAULT_NAV_LINKS = [
   { to: '/services', labelEn: 'IT Services', labelHi: 'IT सर्विसेज', enabled: true },
@@ -26,6 +47,10 @@ const DEFAULT_CONTENT = {
     slides: []
   },
   portfolio: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
     items: []
   },
   header: {
@@ -41,6 +66,56 @@ const DEFAULT_CONTENT = {
     whatsappLabel: '',
     navLinks: DEFAULT_NAV_LINKS,
     socialLinks: DEFAULT_SOCIAL_LINKS
+  },
+  services: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    items: []
+  },
+  packages: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    disclaimer: '',
+    items: []
+  },
+  testimonials: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    ratingText: '',
+    items: []
+  },
+  process: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    items: []
+  },
+  faq: {
+    tag: '',
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    items: []
+  },
+  trust: {
+    notice: '',
+    logosTitle: '',
+    pillars: [],
+    items: []
+  },
+  cta: {
+    title: '',
+    titleHighlight: '',
+    subtitle: '',
+    primary: '',
+    secondary: ''
   }
 };
 
@@ -125,9 +200,13 @@ function normalizeSectionValue(key, rawValue) {
     }
   }
 
-  if (key === 'portfolio') {
+  if (ITEM_COLLECTION_SECTIONS.includes(key)) {
     const rawItems = Array.isArray(merged.items) ? merged.items : [];
     merged.items = rawItems.map(normalizeCollectionEntry).filter(Boolean);
+  }
+
+  if (key === 'trust') {
+    merged.pillars = Array.isArray(merged.pillars) ? merged.pillars.filter(Boolean) : [];
   }
 
   if (key === 'header') {
@@ -149,11 +228,10 @@ function normalizeSectionValue(key, rawValue) {
 }
 
 function mergeSiteContentRows(rows = []) {
-  const result = {
-    hero: normalizeSectionValue('hero', DEFAULT_CONTENT.hero),
-    portfolio: normalizeSectionValue('portfolio', DEFAULT_CONTENT.portfolio),
-    header: normalizeSectionValue('header', DEFAULT_CONTENT.header)
-  };
+  const result = {};
+  for (const key of ALLOWED_CONTENT_KEYS) {
+    result[key] = normalizeSectionValue(key, DEFAULT_CONTENT[key] || {});
+  }
   for (const row of rows) {
     if (row?.contentKey) {
       result[row.contentKey] = normalizeSectionValue(row.contentKey, row.value);
@@ -164,7 +242,7 @@ function mergeSiteContentRows(rows = []) {
 
 function getCollectionFieldForSection(section) {
   if (section === 'hero') return 'slides';
-  if (section === 'portfolio') return 'items';
+  if (ITEM_COLLECTION_SECTIONS.includes(section)) return 'items';
   return null;
 }
 
@@ -211,6 +289,7 @@ function deleteSectionItem(section, existingValue, itemId) {
 
 module.exports = {
   ALLOWED_CONTENT_KEYS,
+  ITEM_COLLECTION_SECTIONS,
   DEFAULT_CONTENT,
   DEFAULT_NAV_LINKS,
   DEFAULT_SOCIAL_LINKS,

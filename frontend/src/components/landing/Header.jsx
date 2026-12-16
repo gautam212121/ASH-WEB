@@ -45,18 +45,18 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 pt-3 md:pt-4 px-3 sm:px-6 transition-all duration-300">
-      <div className={`max-w-6xl mx-auto bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl md:rounded-3xl px-4 sm:px-6 py-2.5 flex items-center justify-between transition-all duration-300 ${scrolled ? "shadow-md shadow-slate-200/50" : "shadow-sm"}`}>
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-display font-black text-base shadow-sm">
+    <header className="fixed top-0 inset-x-0 z-50 pt-3 px-3 sm:px-6 transition-all duration-300">
+      <div className={`max-w-7xl mx-auto bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-all duration-300 ${scrolled ? "shadow-md shadow-slate-200/50" : "shadow-sm"}`}>
+        <Link href="/" className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-display font-black text-sm shadow-sm">
             {siteHeader.brandShort}
           </div>
-          <span className="font-display font-extrabold text-xl text-slate-900 tracking-tight">
+          <span className="font-display font-extrabold text-lg text-slate-900 tracking-tight">
             {siteHeader.brandName}
           </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-6">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-5">
           {links.map(l => (
             l.isExternal ? (
               <a
@@ -64,7 +64,7 @@ export default function Header() {
                 href={l.to}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                className="whitespace-nowrap text-[13px] font-medium text-slate-600 hover:text-blue-600 transition-colors"
               >
                 {l.label}
               </a>
@@ -72,7 +72,7 @@ export default function Header() {
               <Link
                 key={l.to + l.label}
                 href={l.to}
-                className={`text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap text-[13px] font-medium transition-colors ${
                   isActive(l.to)
                     ? "text-blue-600 font-bold"
                     : "text-slate-600 hover:text-blue-600"
@@ -84,10 +84,10 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={toggleLang}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer shadow-2xs"
+            className="whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer shadow-2xs"
             title="Toggle Language / भाषा बदलें"
             aria-label="Toggle language"
           >
@@ -97,7 +97,7 @@ export default function Header() {
           {showPhoneInHeader && (
             <a
               href={telHref}
-              className="hidden md:flex items-center px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50 text-slate-800 text-xs font-bold transition-all shadow-2xs whitespace-nowrap"
+              className="hidden xl:flex items-center px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50 text-slate-800 text-xs font-bold transition-all shadow-2xs whitespace-nowrap"
               title={lang === "hi" ? "सीधे कॉल करें" : "Call Us"}
             >
               <span>{siteHeader.phone}</span>
@@ -108,14 +108,14 @@ export default function Header() {
             href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex border border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-700 text-xs md:text-sm font-semibold px-3 py-2 rounded-xl items-center transition-all shadow-sm"
+            className="hidden sm:flex whitespace-nowrap border border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-xl items-center transition-all shadow-2xs"
           >
             <span>{whatsappText}</span>
           </a>
 
           <Link
             href="/contact"
-            className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-md shadow-blue-500/20 hover:shadow-lg transition-all"
+            className="hidden sm:inline-flex whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-md shadow-blue-500/20 hover:shadow-lg transition-all"
           >
             {ctaText}
           </Link>
@@ -131,7 +131,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="lg:hidden max-w-6xl mx-auto mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 animate-slide-up">
+        <div className="lg:hidden max-w-7xl mx-auto mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 animate-slide-up">
           <div className="flex flex-col gap-1.5">
             {links.map(l => (
               l.isExternal ? (

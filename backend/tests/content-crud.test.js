@@ -117,3 +117,20 @@ test('Portfolio item CRUD supports creating, updating, and deleting cards with m
   assert.equal(deleted.found, true);
   assert.equal(deleted.nextSectionValue.items.length, 0);
 });
+
+test('Services, Packages, Process, FAQ, and Testimonials support item CRUD', () => {
+  for (const section of ['services', 'packages', 'process', 'faq', 'testimonials']) {
+    const added = upsertSectionItem(section, {}, { title: `${section} item 1`, isActive: true });
+    assert.equal(added.nextSectionValue.items.length, 1);
+    const updated = upsertSectionItem(
+      section,
+      added.nextSectionValue,
+      { title: `${section} item updated` },
+      added.savedItem.id
+    );
+    assert.equal(updated.nextSectionValue.items[0].title, `${section} item updated`);
+    const removed = deleteSectionItem(section, updated.nextSectionValue, added.savedItem.id);
+    assert.equal(removed.found, true);
+    assert.equal(removed.nextSectionValue.items.length, 0);
+  }
+});
