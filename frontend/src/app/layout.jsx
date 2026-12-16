@@ -4,8 +4,8 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { SiteContentProvider } from '../context/SiteContentContext';
 
 export const metadata = {
-  title: 'ASHWeb - High-Converting Business Websites & CRM',
-  description: 'Affordable, fast, and high-converting business websites with integrated LeadPro CRM.',
+  title: 'ASHWeb — IT Services, Custom Software & Web Engineering',
+  description: 'This project is provided for IT services only—custom web platforms, CRM/ERP software, backend APIs, cloud systems, and technical support.',
 };
 
 export default function RootLayout({ children }) {

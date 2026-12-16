@@ -1,5 +1,5 @@
 'use client';
-import { Star, CheckCircle, Quote } from "lucide-react"
+import { ShieldCheck, CheckCircle, Layers } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 
 export default function Testimonials() {
@@ -23,39 +23,32 @@ export default function Testimonials() {
             {test.subtitle}
           </p>
 
-          {/* Google Reviews Badge */}
           <div className="mt-5 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-1.5 shadow-2xs">
-            <div className="flex text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={15} fill="currentColor" />
-              ))}
-            </div>
+            <ShieldCheck size={16} className="text-blue-600 shrink-0" />
             <span className="text-xs font-bold text-slate-800">
               {test.ratingText}
             </span>
           </div>
         </div>
 
-        {/* Testimonials Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {test.items.map((item, i) => (
             <div
               key={i}
               className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-2xs hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 relative group"
             >
-              <Quote size={28} className="text-blue-200 mb-3" />
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic flex-1">
-                &ldquo;{item.quote}&rdquo;
-              </p>
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
+                  <Layers size={20} />
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed flex-1">
+                  {item.quote}
+                </p>
+              </div>
 
               <div className="mt-6 pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex text-amber-400">
-                    {[...Array(item.rating)].map((_, idx) => (
-                      <Star key={idx} size={13} fill="currentColor" />
-                    ))}
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                     <CheckCircle size={10} />
                     {item.verified}
                   </span>
@@ -67,7 +60,7 @@ export default function Testimonials() {
                   {item.designation}
                 </div>
                 <div className="text-[10px] text-blue-700 font-semibold mt-0.5">
-                  📍 {item.city}
+                  {item.city}
                 </div>
               </div>
             </div>

@@ -31,7 +31,7 @@ export default function TermsPage() {
           </div>
 
           <p className="text-xs text-slate-400 mb-8">
-            Effective Date: November 2026 • Commercial Terms for Website Development & Digital Engineering
+            Effective Date: November 2026 • Terms for IT Services, Software Engineering & Technical Support
           </p>
 
           <div className="space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
@@ -40,7 +40,7 @@ export default function TermsPage() {
                 1. Engagement Scope
               </h2>
               <p>
-                By commissioning ASHWeb Technologies for website development, UI/UX design, or CRO engineering, you enter into a binding commercial contract governed by agreed project scopes, deliverables, timelines, and milestone structures.
+                This project is provided for IT services only. By commissioning ASHWeb Technologies for web development, custom software, CRM/ERP systems, APIs, or IT maintenance, you enter into an agreement governed by mutually agreed technical scopes, deliverables, timelines, and milestones.
               </p>
             </section>
 
@@ -49,7 +49,7 @@ export default function TermsPage() {
                 2. Delivery Timelines & Dependencies
               </h2>
               <p>
-                Our standard delivery turnaround of 3 to 5 working days commences upon receipt of the agreed milestone advance, brand logo assets, and essential service text. Client delays in providing feedback or necessary third-party API credentials will adjust the target delivery schedule accordingly.
+                Delivery schedules depend on the agreed technical scope and complexity. Work commences upon confirmation of requirements, milestone agreement, and access to necessary assets or API credentials.
               </p>
             </section>
 
@@ -67,7 +67,7 @@ export default function TermsPage() {
                 4. Client Revisions & Approvals
               </h2>
               <p>
-                Each package includes defined rounds of design revisions (1 round for Starter, 2 for Business, custom for Enterprise). Revisions cover styling adjustments, layout alignment, typography, and text/image updates. Fundamental scope expansions after project sign-off are quoted as distinct feature modules.
+                Each engagement includes agreed rounds of technical and UI review covering layout alignment, styling, and functional adjustments as defined in the project scope. Additional feature modules requested after sign-off are scoped separately.
               </p>
             </section>
 
@@ -85,7 +85,7 @@ export default function TermsPage() {
                 6. Post-Launch Technical Support
               </h2>
               <p>
-                We include complimentary post-launch technical support (up to 30 days based on selected package) covering bug fixes, minor content tweaks, and speed checks. Ongoing server maintenance or external platform updates after this period may be maintained via our annual care packages.
+                Post-launch technical support, bug fixes, and ongoing system maintenance are provided according to the selected IT engagement or support agreement.
               </p>
             </section>
           </div>

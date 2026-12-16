@@ -236,9 +236,9 @@ export default function LeadForm() {
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start max-w-6xl mx-auto">
           {/* Left Column Copy */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
-              <Zap size={13} className="text-emerald-600" />
-              <span>Instant 15-Minute Response</span>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
+              <Zap size={13} className="text-blue-600" />
+              <span>{lf.tag}</span>
             </div>
 
             <h2 className="section-title">

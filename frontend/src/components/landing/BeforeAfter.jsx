@@ -49,7 +49,7 @@ export default function BeforeAfter() {
           {/* After Card */}
           <div className="bg-gradient-to-b from-white to-emerald-50/30 rounded-3xl border-2 border-emerald-400/80 p-6 sm:p-8 shadow-xl shadow-emerald-500/10 relative">
             <div className="absolute -top-3.5 right-6 bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md uppercase tracking-wider">
-              Recommended Architecture
+              {ba.recommendedBadge}
             </div>
             <div className="flex items-center gap-2.5 pb-5 border-b border-emerald-100">
               <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
@@ -76,7 +76,7 @@ export default function BeforeAfter() {
             href="#contact"
             className="inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-800 group transition-colors"
           >
-            <span>Upgrade your business website today and capture high-paying leads</span>
+            <span>{ba.ctaText}</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </a>
         </div>

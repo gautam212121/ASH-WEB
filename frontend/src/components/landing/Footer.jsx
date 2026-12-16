@@ -30,19 +30,19 @@ export default function Footer() {
   const year = 2026
 
   const serviceLinks = [
-    { label: "Small Business Website Design", to: "/services" },
-    { label: "Local Service Company Portals", to: "/services" },
-    { label: "High-Converting Landing Pages", to: "/services" },
-    { label: "E-Commerce & Online Stores", to: "/services" },
-    { label: "Website Redesign & Speed Up", to: "/services" }
+    { label: lang === "hi" ? "कस्टम वेब एप्लिकेशन" : "Custom Web Applications", to: "/services" },
+    { label: lang === "hi" ? "CRM व ERP सॉफ्टवेयर" : "CRM & ERP Software Systems", to: "/services" },
+    { label: lang === "hi" ? "बैकएंड API व डेटाबेस" : "Backend APIs & Databases", to: "/services" },
+    { label: lang === "hi" ? "क्लाउड, DevOps व QA" : "Cloud, DevOps & QA Testing", to: "/services" },
+    { label: lang === "hi" ? "IT सपोर्ट व मेंटेनेंस" : "IT Maintenance & Support", to: "/services" }
   ]
 
   const portfolioLinks = [
-    { label: "Restaurant & Cafe Menus", to: "/portfolio" },
-    { label: "Real Estate & Housing Portals", to: "/portfolio" },
-    { label: "Healthcare & Clinic Websites", to: "/portfolio" },
-    { label: "Education & Coaching Portals", to: "/portfolio" },
-    { label: "B2B Manufacturing Catalogs", to: "/portfolio" }
+    { label: lang === "hi" ? "एंटरप्राइज सॉफ्टवेयर" : "Enterprise Software", to: "/portfolio" },
+    { label: lang === "hi" ? "IT ऑपरेशंस मॉड्यूल्स" : "IT Operations Modules", to: "/portfolio" },
+    { label: lang === "hi" ? "वेब व CMS प्लेटफॉर्म्स" : "Web & CMS Platforms", to: "/portfolio" },
+    { label: lang === "hi" ? "API व ऑटोमेशन" : "APIs & Automation", to: "/portfolio" },
+    { label: lang === "hi" ? "अन्य IT सर्विसेज" : "Other IT Categories", to: "/portfolio" }
   ]
 
   const legalLinks = [
@@ -100,9 +100,9 @@ export default function Footer() {
               </a>
             </div>
 
-            <div className="mt-6 inline-flex items-center gap-2 bg-slate-900/80 border border-slate-800/80 px-3 py-1.5 rounded-lg text-[11px] text-slate-400">
-              <Shield size={13} className="text-emerald-400" />
-              <span>100% Verified Indian Web Development Partner</span>
+            <div className="mt-6 inline-flex items-center gap-2 bg-slate-900/80 border border-slate-800/80 px-3 py-1.5 rounded-lg text-[11px] text-slate-300">
+              <Shield size={13} className="text-emerald-400 shrink-0" />
+              <span>{lang === "hi" ? "केवल IT सर्विसेज के लिए प्रदान किया गया प्रोजेक्ट" : "Provided for IT Services Only"}</span>
             </div>
           </div>
 
@@ -166,7 +166,7 @@ export default function Footer() {
               </a>
               <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-400">
                 <MapPin size={14} className="text-emerald-400 shrink-0" />
-                <span>Serving Clients Across India 🇮🇳</span>
+                <span>{lang === "hi" ? "रिमोट व ऑन-साइट IT सेवाएं" : "Remote & Multi-Region IT Services"}</span>
               </div>
             </div>
 
@@ -175,7 +175,7 @@ export default function Footer() {
                 href="/contact"
                 className="btn btn-primary btn-sm w-full justify-center rounded-xl"
               >
-                Book Free Consultation
+                {t.nav.consultation}
               </Link>
               <a
                 href={buildWhatsAppUrl(lang)}
@@ -184,7 +184,7 @@ export default function Footer() {
                 className="btn btn-whatsapp btn-sm w-full justify-center rounded-xl"
               >
                 <MessageCircle size={15} />
-                <span>WhatsApp Us</span>
+                <span>{t.nav.whatsapp}</span>
               </a>
             </div>
           </div>
@@ -209,7 +209,9 @@ export default function Footer() {
       <div className="border-t border-slate-900/60 bg-black/40">
         <div className="container-custom py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <p>© {year} ASHWeb Technologies India. {foot.copyright}</p>
-          <p className="text-slate-600">High-Converting Websites for Local Businesses & Startups</p>
+          <p className="text-slate-500">
+            {lang === "hi" ? "यह प्रोजेक्ट केवल IT सर्विसेज के लिए है" : "This project is provided for IT services only"}
+          </p>
         </div>
       </div>
     </footer>

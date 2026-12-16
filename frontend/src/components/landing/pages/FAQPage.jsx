@@ -83,8 +83,8 @@ export default function FAQPage() {
           </h3>
           <p className="text-slate-600 text-sm max-w-lg mx-auto mb-5">
             {lang === "hi"
-              ? "हमारे सीनियर टेक लीड से WhatsApp पर सीधे बात करें और 5 मिनट में जवाब पाएं।"
-              : "Chat directly with our lead web engineer on WhatsApp and get instant, honest clarity."}
+              ? "अपनी IT आवश्यकता या टेक्निकल सवाल के लिए WhatsApp पर हमारी टीम से बात करें।"
+              : "Chat directly with our technical team on WhatsApp for any IT service or architecture question."}
           </p>
           <a
             href={buildWhatsAppUrl(lang, "[General Question from FAQ page]")}

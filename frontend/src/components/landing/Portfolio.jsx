@@ -65,7 +65,7 @@ export default function Portfolio() {
                     <span>{item.result}</span>
                   </div>
                   <div className="text-[11px] font-semibold text-emerald-700 mt-0.5 pl-5">
-                    Impact: {item.metric}
+                    {item.metric}
                   </div>
                 </div>
 
@@ -89,7 +89,7 @@ export default function Portfolio() {
                   href="#contact"
                   className="w-full inline-flex items-center justify-between text-xs sm:text-sm font-bold text-blue-700 hover:text-blue-800 group/link transition-colors"
                 >
-                  <span>Build Similar Website For Your Business</span>
+                  <span>{port.ctaLabel}</span>
                   <ExternalLink
                     size={14}
                     className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"

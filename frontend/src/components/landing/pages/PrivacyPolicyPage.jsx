@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
                 We use the information collected exclusively to:
               </p>
               <ul className="list-disc pl-5 mt-2 space-y-1 text-slate-600">
-                <li>Conduct complimentary competitive digital audits and provide accurate project proposals.</li>
+                <li>Review technical requirements and prepare accurate IT service proposals.</li>
                 <li>Communicate milestone deliverables, design previews, and technical handovers.</li>
                 <li>Fulfill customer support agreements and maintenance tickets.</li>
               </ul>

@@ -137,14 +137,14 @@ export default function Header() {
                 className="border border-emerald-300 bg-emerald-50 text-emerald-600 py-2.5 rounded-xl font-semibold text-center flex items-center justify-center gap-2 text-sm"
               >
                 <MessageCircle size={16} />
-                <span>WhatsApp Now</span>
+                <span>{t.nav.whatsapp}</span>
               </a>
               <Link
                 href="/contact"
                 onClick={() => setOpen(false)}
                 className="bg-blue-600 text-white py-2.5 rounded-xl font-semibold text-center shadow-md shadow-blue-500/20 text-sm flex items-center justify-center gap-1.5"
               >
-                <span>Get Free Consultation</span>
+                <span>{t.nav.consultation}</span>
                 <ArrowRight size={15} />
               </Link>
             </div>

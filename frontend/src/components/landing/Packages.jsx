@@ -39,7 +39,7 @@ export default function Packages() {
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center gap-1.5 bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md shadow-blue-700/30">
                     <Star size={12} fill="currentColor" />
-                    Most Popular Choice
+                    {p.popularBadge || "Most Requested"}
                   </span>
                 </div>
               )}
@@ -56,10 +56,10 @@ export default function Packages() {
                     {pkg.suitable}
                   </p>
 
-                  {/* Delivery Timeline Badge */}
+                  {/* Delivery Model Badge */}
                   <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg w-fit">
                     <Clock size={13} className="text-blue-700" />
-                    <span>Delivery: {pkg.deliveryTime}</span>
+                    <span>{pkg.deliveryTime}</span>
                   </div>
 
                   {/* Price */}
@@ -98,7 +98,7 @@ export default function Packages() {
                     : "bg-slate-100 text-slate-800 hover:bg-blue-700 hover:text-white"
                 }`}
               >
-                <span>Choose {pkg.name}</span>
+                <span>{p.ctaPrefix ? `${p.ctaPrefix} ${pkg.name}` : pkg.name}</span>
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform"

@@ -1,7 +1,6 @@
 'use client';
-import { CheckCircle2, Clock, Sparkles, ArrowRight, ShieldCheck, FileCheck, Layers, Rocket, PhoneCall } from "lucide-react"
+import { CheckCircle2, Clock, Sparkles, FileCheck, Layers, Rocket, PhoneCall } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { buildWhatsAppUrl } from "@/lib/data"
 import LeadForm from "@/components/landing/LeadForm"
 
 export default function ProcessPage() {
@@ -12,78 +11,77 @@ export default function ProcessPage() {
     {
       num: "01",
       icon: PhoneCall,
-      title: lang === "hi" ? "1. फ्री बिजनेस ऑडिट व स्ट्रैटेजी कॉल" : "1. Free Business Audit & Strategy Call",
-      time: "Day 1 (Within 15 Mins)",
+      title: lang === "hi" ? "1. टेक्निकल रिक्वायरमेंट डिस्कवरी" : "1. Technical Requirement Discovery",
+      time: lang === "hi" ? "चरण 1" : "Phase 1",
       desc: lang === "hi"
-        ? "हम आपके बिजनेस मॉडल, टारगेट ग्राहकों और प्रतिस्पर्धियों का विश्लेषण करते हैं ताकि सही वेबसाइट आर्किटेक्चर तय किया जा सके।"
-        : "We analyze your business model, customer acquisition flow, and local competitors to map out high-converting page structures.",
+        ? "हम आपकी IT आवश्यकताओं, यूजर रोल्स, सिस्टम इंटीग्रेशन और टेक्निकल श्रेणी का विश्लेषण करते हैं।"
+        : "We review your technical objectives, user roles, data workflows, integrations, and IT service category scope.",
       deliverables: [
-        lang === "hi" ? "फ्री कॉम्पिटिटर ऑडिट रिपोर्ट" : "Free Competitor & Keyword Audit",
-        lang === "hi" ? "लीड कन्वर्जन स्ट्रैटेजी की सिफारिश" : "Lead Conversion Wireframe Concept",
-        lang === "hi" ? "100% पारदर्शी कोटेशन और स्कोप" : "Zero Obligation Fixed-Fee Quotation"
+        lang === "hi" ? "टेक्निकल स्कोप व रिक्वायरमेंट रिव्यू" : "Technical Scope & Requirement Review",
+        lang === "hi" ? "आर्किटेक्चर व टेक स्टैक सुझाव" : "Architecture & Stack Recommendation",
+        lang === "hi" ? "स्पष्ट प्रोजेक्ट रोडमैप" : "Transparent Project Roadmap"
       ]
     },
     {
       num: "02",
       icon: FileCheck,
-      title: lang === "hi" ? "2. फिक्स स्कोप और एडवांस माइलस्टोन" : "2. Scope Agreement & Milestone Advance",
-      time: "Day 1",
+      title: lang === "hi" ? "2. सिस्टम आर्किटेक्चर व डेटाबेस स्कोप" : "2. System Architecture & Database Scope",
+      time: lang === "hi" ? "चरण 2" : "Phase 2",
       desc: lang === "hi"
-        ? "कोई छिपा हुआ खर्च नहीं। हम स्पष्ट स्कोप दस्तावेज तैयार करते हैं जिसमें पेज काउंट, फीचर्स और डिलीवरी की तारीख तय होती है।"
-        : "You receive an itemized project scope agreement outlining exact page count, feature checklist, and delivery deadlines.",
+        ? "डेटाबेस स्कीमा, API कॉन्ट्रैक्ट्स, मॉड्यूल बाउंड्री और डिलीवरी माइलस्टोन्स को स्पष्ट रूप से तय किया जाता है।"
+        : "Database schemas, API endpoints, role permissions, and milestone deliverables are documented clearly before development.",
       deliverables: [
-        lang === "hi" ? "हस्ताक्षरित प्रोजेक्ट स्कोप शीट" : "Formal Scope & Milestone Document",
-        lang === "hi" ? "माइलस्टोन आधारित सुरक्षित भुगतान" : "Safe Milestone Advance Protection",
-        lang === "hi" ? "कंटेंट और ब्रांडिंग चेकलिस्ट" : "Simple Content & Brand Asset Checklist"
+        lang === "hi" ? "डेटाबेस व API स्पेसिफिकेशन" : "Database & API Specification",
+        lang === "hi" ? "मॉड्यूल व परमिशन मैपिंग" : "Module & Role Permission Mapping",
+        lang === "hi" ? "माइलस्टोन डिलीवरी शेड्यूल" : "Milestone Delivery Schedule"
       ]
     },
     {
       num: "03",
       icon: Layers,
-      title: lang === "hi" ? "3. मॉडर्न UI/UX डिजाइन और रिव्यू" : "3. Mobile-First UI/UX Prototype Review",
-      time: "Day 2",
+      title: lang === "hi" ? "3. UI/UX व मॉड्यूलर इंटरफेस डिजाइन" : "3. UI/UX & Modular Interface Design",
+      time: lang === "hi" ? "चरण 3" : "Phase 3",
       desc: lang === "hi"
-        ? "हमारी सीनियर डिजाइन टीम आपके ब्रांड रंगों, हाई-कन्वर्टिंग बटन्स और मोबाइल स्क्रीन के हिसाब से मॉकअप तैयार करती है।"
-        : "Our UI/UX team creates modern responsive layouts tailored for thumb-navigation, high-contrast CTAs, and clear visual hierarchy.",
+        ? "डेस्कटॉप, टैबलेट और मोबाइल के लिए क्लीन, रिस्पॉन्सिव और सुलभ यूजर इंटरफेस तैयार किए जाते हैं।"
+        : "Responsive, component-driven interfaces are structured for web portals, admin dashboards, and mobile views.",
       deliverables: [
-        lang === "hi" ? "मोबाइल और डेस्कटॉप लेआउट प्रिव्यू" : "Interactive Mobile & Desktop Preview",
-        lang === "hi" ? "1-टैप WhatsApp फ्लोट इंटीग्रेशन" : "High-Contrast Conversion CTA Placement",
-        lang === "hi" ? "अनलिमिटेड स्टाइल रिवीजन" : "Complete Design Review & Approval"
+        lang === "hi" ? "रिस्पॉन्सिव स्क्रीन प्रिव्यू" : "Responsive Screen & Flow Preview",
+        lang === "hi" ? "क्लीन कंपोनेंट सिस्टम" : "Clean Component System",
+        lang === "hi" ? "इंटरफेस रिव्यू व अप्रूवल" : "Interface Review & Sign-Off"
       ]
     },
     {
       num: "04",
       icon: CheckCircle2,
-      title: lang === "hi" ? "4. क्लीन कोडिंग, लोकल SEO व स्पीड टेस्टिंग" : "4. Clean Code Engineering, Local SEO & QA",
-      time: "Day 3–4",
+      title: lang === "hi" ? "4. फुल-स्टैक इंजीनियरिंग व QA टेस्टिंग" : "4. Full-Stack Engineering & QA Testing",
+      time: lang === "hi" ? "चरण 4" : "Phase 4",
       desc: lang === "hi"
-        ? "हमारे डेवलपर्स क्लीन, सुरक्षित कोड लिखते हैं और गूगल कोर वेब वाइटल्स स्पीड (<1.2s), मोबाइल रिस्पॉन्सिवनेस और लीड फॉर्म्स टेस्ट करते हैं।"
-        : "Developers build lightweight, bloat-free code with sub-1.2s load speeds, structured schema markup, and cross-browser testing.",
+        ? "क्लीन कोड, इनपुट वैलिडेशन, RBAC सुरक्षा और फंक्शनल QA टेस्टिंग के साथ सिस्टम तैयार किया जाता है।"
+        : "Developers implement frontend, backend APIs, validation, RBAC checks, and thorough QA verification.",
       deliverables: [
-        lang === "hi" ? "गूगल कोर वेब वाइटल्स स्पीड <1.2s" : "Google Core Web Vitals Optimization",
-        lang === "hi" ? "लोकल SEO व गूगल मैप्स सिंक" : "Local Business Schema & Maps Integration",
-        lang === "hi" ? "4-फील्ड लीड फॉर्म व WhatsApp ऑटोमेशन" : "Instant Form Lead Delivery Testing"
+        lang === "hi" ? "फ्रंटएंड व बैकएंड इंटीग्रेशन" : "Frontend & Backend Integration",
+        lang === "hi" ? "सुरक्षा व परमिशन वैलिडेशन" : "Auth, Validation & RBAC Checks",
+        lang === "hi" ? "फंक्शनल QA व बग रेजोल्यूशन" : "Functional QA & Bug Resolution"
       ]
     },
     {
       num: "05",
       icon: Rocket,
-      title: lang === "hi" ? "5. डोमेन पर लाइव डिप्लॉयमेंट व ओनरशिप" : "5. Live Deployment, Indexing & Full Handover",
-      time: "Day 4–5",
+      title: lang === "hi" ? "5. डिप्लॉयमेंट, हैंडओवर व IT सपोर्ट" : "5. Deployment, Handover & IT Support",
+      time: lang === "hi" ? "चरण 5" : "Phase 5",
       desc: lang === "hi"
-        ? "आपकी वेबसाइट आपके डोमेन पर लाइव हो जाती है। गूगल सर्च कंसोल पर सबमिट की जाती है और 100% सोर्स कोड ओनरशिप आपको सौंपी जाती है।"
-        : "Your website goes live on your custom domain with SSL encryption, Google Search Console indexing, and 100% full source code ownership.",
+        ? "प्रोडक्शन डिप्लॉयमेंट, रिपॉजिटरी हैंडओवर और पोस्ट-लॉन्च टेक्निकल मेंटेनेंस प्रदान किया जाता है।"
+        : "Your platform is deployed to production with SSL, repository access, technical documentation, and ongoing support.",
       deliverables: [
-        lang === "hi" ? "कस्टम डोमेन व फ्री SSL सिक्योरिटी" : "Live Domain Setup with SSL Security",
-        lang === "hi" ? "गूगल सर्च में इंडेक्सिंग सबमिशन" : "Google Search Console Indexing Setup",
-        lang === "hi" ? "30 दिन का फ्री डेडिकेटेड टेक सपोर्ट" : "30 Days Free Dedicated Technical Support"
+        lang === "hi" ? "प्रोडक्शन व SSL डिप्लॉयमेंट" : "Production & SSL Deployment",
+        lang === "hi" ? "पूर्ण सोर्स कोड रिपॉजिटरी" : "Source Code Repository Handover",
+        lang === "hi" ? "निरंतर IT मेंटेनेंस व सपोर्ट" : "Ongoing IT Maintenance & Support"
       ]
     }
   ]
 
   return (
     <div className="pt-28 md:pt-36 pb-20">
-      {/* Header */}
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <Sparkles size={15} className="text-blue-600" />
@@ -100,10 +98,8 @@ export default function ProcessPage() {
         </p>
       </section>
 
-      {/* 5-Step Deep Dive Cards */}
       <section className="container-custom max-w-4xl mx-auto mb-20">
         <div className="space-y-8 relative">
-          {/* Subtle vertical connecting line */}
           <div className="hidden md:block absolute left-8 top-10 bottom-10 w-0.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-blue-300 -z-0" />
 
           {detailedSteps.map((step, idx) => {
@@ -113,15 +109,17 @@ export default function ProcessPage() {
                 key={idx}
                 className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 md:ml-16 group hover:border-blue-400"
               >
-                {/* Number Badge positioned left */}
                 <div className="md:absolute md:-left-16 md:top-8 mb-4 md:mb-0 w-12 h-12 rounded-2xl bg-blue-600 text-white font-display font-black text-lg flex items-center justify-center shadow-lg shadow-blue-600/30 ring-4 ring-white z-10">
                   {step.num}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
-                    {step.title}
-                  </h3>
+                  <div className="flex items-center gap-2.5">
+                    <IconComponent size={20} className="text-blue-600 shrink-0" />
+                    <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
+                      {step.title}
+                    </h3>
+                  </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200/60">
                     <Clock size={13} />
                     <span>{step.time}</span>
@@ -132,10 +130,9 @@ export default function ProcessPage() {
                   {step.desc}
                 </p>
 
-                {/* Deliverables Box */}
                 <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 sm:p-5">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                    {lang === "hi" ? "इस चरण में आपको क्या मिलता है:" : "What is delivered in this milestone:"}
+                    {lang === "hi" ? "इस चरण के प्रमुख आउटपुट:" : "Key Deliverables in This Phase:"}
                   </h4>
                   <div className="grid sm:grid-cols-3 gap-3">
                     {step.deliverables.map((del, dIdx) => (
@@ -152,9 +149,7 @@ export default function ProcessPage() {
         </div>
       </section>
 
-      {/* Inquiry Form */}
       <LeadForm />
     </div>
   )
 }
-
