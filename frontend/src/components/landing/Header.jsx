@@ -14,6 +14,7 @@ export default function Header() {
   const siteHeader = useSiteHeaderConfig()
   const pathname = usePathname() || "/"
   const currentPath = pathname
+  const isDarkHeroTop = currentPath === "/" && !scrolled
 
   const showPhoneInHeader = siteHeader.showPhoneInHeader && Boolean(String(siteHeader.phone).trim())
   const telHref = `tel:${String(siteHeader.phone).replace(/[^\d+]/g, '')}`
@@ -21,7 +22,7 @@ export default function Header() {
   const ctaText = siteHeader.ctaLabel || t.nav.consultation
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 24)
     window.addEventListener("scroll", onScroll)
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
@@ -46,12 +47,18 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 pt-3 px-3 sm:px-6 transition-all duration-300">
-      <div className={`max-w-7xl mx-auto bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-all duration-300 ${scrolled ? "shadow-md shadow-slate-200/50" : "shadow-sm"}`}>
+      <div
+        className={`max-w-7xl mx-auto rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 transition-all duration-300 ${
+          isDarkHeroTop
+            ? "bg-[#0b0b14]/70 backdrop-blur-md border border-white/10 text-white"
+            : "bg-white/95 backdrop-blur-md border border-slate-100 text-slate-900 shadow-md shadow-slate-200/50"
+        }`}
+      >
         <Link href="/" className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-display font-black text-sm shadow-sm">
+          <div className="w-8 h-8 rounded-xl bg-violet-700 flex items-center justify-center text-white font-display font-black text-sm shadow-sm">
             {siteHeader.brandShort}
           </div>
-          <span className="font-display font-extrabold text-lg text-slate-900 tracking-tight">
+          <span className={`font-display font-extrabold text-lg tracking-tight ${isDarkHeroTop ? "text-white" : "text-slate-900"}`}>
             {siteHeader.brandName}
           </span>
         </Link>
@@ -64,7 +71,9 @@ export default function Header() {
                 href={l.to}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="whitespace-nowrap text-[13px] font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                className={`whitespace-nowrap text-[13px] font-medium transition-colors ${
+                  isDarkHeroTop ? "text-slate-200 hover:text-white" : "text-slate-600 hover:text-violet-700"
+                }`}
               >
                 {l.label}
               </a>
@@ -74,8 +83,8 @@ export default function Header() {
                 href={l.to}
                 className={`whitespace-nowrap text-[13px] font-medium transition-colors ${
                   isActive(l.to)
-                    ? "text-blue-600 font-bold"
-                    : "text-slate-600 hover:text-blue-600"
+                    ? (isDarkHeroTop ? "text-violet-300 font-bold" : "text-violet-700 font-bold")
+                    : (isDarkHeroTop ? "text-slate-200 hover:text-white" : "text-slate-600 hover:text-violet-700")
                 }`}
               >
                 {l.label}
@@ -87,7 +96,11 @@ export default function Header() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={toggleLang}
-            className="whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer shadow-2xs"
+            className={`whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
+              isDarkHeroTop
+                ? "border-white/20 text-slate-200 hover:border-white/40 hover:bg-white/10"
+                : "border-slate-200 text-slate-700 hover:border-violet-500 hover:text-violet-700 hover:bg-violet-50/50"
+            }`}
             title="Toggle Language / भाषा बदलें"
             aria-label="Toggle language"
           >
@@ -97,7 +110,11 @@ export default function Header() {
           {showPhoneInHeader && (
             <a
               href={telHref}
-              className="hidden xl:flex items-center px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50 text-slate-800 text-xs font-bold transition-all shadow-2xs whitespace-nowrap"
+              className={`hidden xl:flex items-center px-3 py-1.5 rounded-full border text-xs font-bold transition-all whitespace-nowrap ${
+                isDarkHeroTop
+                  ? "border-white/20 bg-white/5 text-white hover:bg-white/15"
+                  : "border-slate-200 bg-slate-50/80 text-slate-800 hover:border-violet-400"
+              }`}
               title={lang === "hi" ? "सीधे कॉल करें" : "Call Us"}
             >
               <span>{siteHeader.phone}</span>
@@ -108,21 +125,25 @@ export default function Header() {
             href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex whitespace-nowrap border border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-xl items-center transition-all shadow-2xs"
+            className={`hidden sm:flex whitespace-nowrap border text-xs font-semibold px-3 py-1.5 rounded-full items-center transition-all ${
+              isDarkHeroTop
+                ? "border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200"
+                : "border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700"
+            }`}
           >
             <span>{whatsappText}</span>
           </a>
 
           <Link
             href="/contact"
-            className="hidden sm:inline-flex whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-md shadow-blue-500/20 hover:shadow-lg transition-all"
+            className="hidden sm:inline-flex whitespace-nowrap bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md shadow-violet-900/25 transition-all"
           >
             {ctaText}
           </Link>
 
           <button
             onClick={() => setOpen(!open)}
-            className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition-colors"
+            className={`lg:hidden p-2 transition-colors ${isDarkHeroTop ? "text-white hover:text-violet-300" : "text-slate-700 hover:text-violet-700"}`}
             aria-label="Menu"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
@@ -152,7 +173,7 @@ export default function Header() {
                   onClick={() => setOpen(false)}
                   className={`py-2 px-3 rounded-lg font-medium transition-colors text-sm ${
                     isActive(l.to)
-                      ? "bg-blue-50 text-blue-600 font-bold"
+                      ? "bg-violet-50 text-violet-700 font-bold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -180,7 +201,7 @@ export default function Header() {
               <Link
                 href="/contact"
                 onClick={() => setOpen(false)}
-                className="bg-blue-600 text-white py-2.5 rounded-xl font-semibold text-center shadow-md shadow-blue-500/20 text-sm"
+                className="bg-violet-700 text-white py-2.5 rounded-xl font-semibold text-center shadow-md text-sm"
               >
                 {ctaText}
               </Link>
