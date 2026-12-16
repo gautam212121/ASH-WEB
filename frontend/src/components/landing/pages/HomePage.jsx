@@ -1,10 +1,8 @@
 'use client';
 import Hero from "@/components/landing/Hero"
 import TrustStrip from "@/components/landing/TrustStrip"
-import Portfolio from "@/components/landing/Portfolio"
 import Services from "@/components/landing/Services"
-import Packages from "@/components/landing/Packages"
-import Testimonials from "@/components/landing/Testimonials"
+import Portfolio from "@/components/landing/Portfolio"
 import Process from "@/components/landing/Process"
 import LeadForm from "@/components/landing/LeadForm"
 import FAQ from "@/components/landing/FAQ"
@@ -15,10 +13,8 @@ export default function HomePage() {
     <>
       <Hero />
       <TrustStrip />
-      <Portfolio />
       <Services />
-      <Packages />
-      <Testimonials />
+      <Portfolio />
       <Process />
       <LeadForm />
       <FAQ />

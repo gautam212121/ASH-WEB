@@ -1,72 +1,71 @@
 'use client';
 import { useLanguage } from "@/context/LanguageContext"
-import { useSiteContent } from "@/context/SiteContentContext"
 
 export default function Process() {
-  const { lang, t } = useLanguage()
+  const { t } = useLanguage()
   const proc = t.process
-  const siteContent = useSiteContent()
-  const cms = siteContent?.process || {}
-  const steps = (Array.isArray(cms.items) ? cms.items : []).filter(item => item && item.isActive !== false)
-
-  const tag = cms.tag || proc.tag
-  const title = cms.title || proc.title
-  const titleHighlight = cms.titleHighlight || proc.titleHighlight
-  const subtitle = cms.subtitle || proc.subtitle
 
   return (
     <section id="process" className="section bg-slate-50/70 border-t border-slate-200">
       <div className="container-custom">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="section-tag">{tag}</span>
+          <span className="section-tag">
+            {proc.tag}
+          </span>
           <h2 className="section-title">
-            {title}{" "}
+            {proc.title}{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-cyan-500">
-              {titleHighlight}
+              {proc.titleHighlight}
             </span>
           </h2>
-          <p className="section-subtitle mx-auto">{subtitle}</p>
+          <p className="section-subtitle mx-auto">
+            {proc.subtitle}
+          </p>
         </div>
 
-        {!siteContent._loaded ? (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {[1, 2, 3, 4, 5].map(n => (
-              <div key={n} className="h-36 rounded-2xl border border-slate-200 bg-white animate-pulse" />
-            ))}
-          </div>
-        ) : steps.length === 0 ? (
-          <div className="max-w-2xl mx-auto rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <p className="text-sm font-semibold text-slate-700">
-              {lang === "hi"
-                ? "अभी कोई प्रोसेस स्टेप जोड़ा नहीं गया है।"
-                : "No delivery workflow steps added yet."}
-            </p>
-            <p className="mt-1.5 text-xs text-slate-500">
-              {lang === "hi"
-                ? "एडमिन पैनल → Website Content → Process Steps से स्टेप्स जोड़ें।"
-                : "Add steps from Admin → Website Content → Process Steps."}
-            </p>
-          </div>
-        ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-            {steps.map((step, i) => (
-              <div
-                key={step.id || i}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs flex flex-col items-start"
-              >
-                <div className="w-10 h-10 rounded-xl bg-blue-700 text-white font-display font-extrabold text-sm flex items-center justify-center mb-4">
-                  0{i + 1}
+        <div className="hidden md:block relative">
+          <div className="absolute top-[36px] left-[8%] right-[8%] h-0.5 bg-gradient-to-r from-blue-200 via-sky-400 to-emerald-400 -z-0" />
+
+          <div className="grid grid-cols-5 gap-4 relative z-10">
+            {proc.steps.map((step, i) => (
+              <div key={i} className="flex flex-col items-center text-center px-2">
+                <div className="w-18 h-18 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center shadow-lg shadow-blue-700/20 ring-4 ring-white mb-5">
+                  <span className="text-lg font-display font-extrabold text-white">
+                    0{i + 1}
+                  </span>
                 </div>
                 <h3 className="text-base font-display font-bold text-slate-900 leading-snug">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-2 text-xs text-slate-500 leading-relaxed">
                   {step.desc}
                 </p>
               </div>
             ))}
           </div>
-        )}
+        </div>
+
+        <div className="md:hidden relative pl-8">
+          <div className="absolute top-0 bottom-0 left-[19px] w-0.5 bg-gradient-to-b from-blue-300 via-blue-600 to-emerald-400" />
+
+          <div className="space-y-8">
+            {proc.steps.map((step, i) => (
+              <div key={i} className="relative flex items-start gap-4">
+                <div className="absolute -left-8 top-0 z-10 w-10 h-10 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center shadow-md shadow-blue-700/25 ring-4 ring-white text-xs font-bold text-white">
+                  0{i + 1}
+                </div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 flex-1 shadow-2xs">
+                  <h3 className="text-base font-display font-bold text-slate-900">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -90,7 +90,10 @@ export default function PortfolioPage() {
               >
                 <div className={`h-44 bg-gradient-to-br ${item.gradient || 'from-blue-600 to-cyan-500'} p-6 flex flex-col justify-between text-white relative overflow-hidden`}>
                   {item.imageUrl ? (
-                    <img src={resolveMediaUrl(item.imageUrl)} alt={item.title || item.client} className="absolute inset-0 w-full h-full object-cover" />
+                    <>
+                      <img src={resolveMediaUrl(item.imageUrl)} alt={item.title || item.client} className="absolute inset-0 w-full h-full object-cover object-top" />
+                      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-transparent to-transparent pointer-events-none" />
+                    </>
                   ) : null}
                   <div className="flex items-center justify-end z-10">
                     {item.city && (

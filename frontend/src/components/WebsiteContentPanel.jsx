@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { authFetch, resolveMediaUrl } from '../lib/api';
 import { CONTACT, translations } from '../lib/data';
-import SectionCrudEditor, { SECTION_CRUD_CONFIGS } from './SectionCrudEditor';
 
 const api = (path, options = {}) => authFetch(path, options);
 
@@ -61,6 +60,15 @@ const EMPTY_PORTFOLIO_ITEM = {
   tagsText: '',
   gradient: GRADIENT_PRESETS[0].value,
   emoji: '💻',
+  isActive: true
+};
+
+const EMPTY_SERVICE_ITEM = {
+  id: '',
+  title: '',
+  badge: '',
+  desc: '',
+  deliverablesText: '',
   isActive: true
 };
 
@@ -117,20 +125,21 @@ export default function WebsiteContentPanel() {
   });
   const [heroSlides, setHeroSlides] = useState([]);
   const [portfolioItems, setPortfolioItems] = useState([]);
-  const [sectionsData, setSectionsData] = useState({});
-  const [ctaForm, setCtaForm] = useState({
+  const [servicesCopy, setServicesCopy] = useState({
+    tag: '',
     title: '',
     titleHighlight: '',
-    subtitle: '',
-    primary: '',
-    secondary: ''
+    subtitle: ''
   });
+  const [serviceItems, setServiceItems] = useState([]);
 
   // Slide / Card editor state
   const [slideModalOpen, setSlideModalOpen] = useState(false);
   const [slideDraft, setSlideDraft] = useState(EMPTY_HERO_SLIDE);
   const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
   const [portfolioDraft, setPortfolioDraft] = useState(EMPTY_PORTFOLIO_ITEM);
+  const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [serviceDraft, setServiceDraft] = useState(EMPTY_SERVICE_ITEM);
   const [previewSlideIndex, setPreviewSlideIndex] = useState(0);
   const [copiedId, setCopiedId] = useState('');
 
@@ -173,42 +182,15 @@ export default function WebsiteContentPanel() {
     });
     setHeroSlides(Array.isArray(hero.slides) ? hero.slides : []);
     setPortfolioItems(Array.isArray(portfolio.items) ? portfolio.items : []);
-    setSectionsData(contentData || {});
-    const cta = contentData?.cta || {};
-    setCtaForm({
-      title: cta.title || '',
-      titleHighlight: cta.titleHighlight || '',
-      subtitle: cta.subtitle || '',
-      primary: cta.primary || '',
-      secondary: cta.secondary || ''
+    const services = contentData?.services || {};
+    setServicesCopy({
+      tag: services.tag || '',
+      title: services.title || '',
+      titleHighlight: services.titleHighlight || '',
+      subtitle: services.subtitle || ''
     });
+    setServiceItems(Array.isArray(services.items) ? services.items : []);
     setMedia(Array.isArray(mediaList) ? mediaList : []);
-  }
-
-  function handleSectionUpdated(sectionKey, nextValue) {
-    setSectionsData(prev => ({
-      ...prev,
-      [sectionKey]: nextValue
-    }));
-  }
-
-  async function saveCtaSettings(e) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const res = await api('/api/admin/content/cta', {
-        method: 'PUT',
-        body: JSON.stringify(ctaForm)
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save Final CTA content');
-      handleSectionUpdated('cta', json.data);
-      notify('success', 'Final CTA section saved.');
-    } catch (error) {
-      notify('error', error.message);
-    } finally {
-      setSaving(false);
-    }
   }
 
   async function loadAll() {
@@ -641,6 +623,155 @@ export default function WebsiteContentPanel() {
     setTimeout(() => setCopiedId(''), 1800);
   }
 
+  async function saveServicesCopy(e) {
+    e?.preventDefault();
+    setSaving(true);
+    try {
+      const res = await api('/api/admin/content/services', {
+        method: 'PUT',
+        body: JSON.stringify({ ...servicesCopy, items: serviceItems })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to save IT Services heading');
+      setServiceItems(json.data?.items || serviceItems);
+      notify('success', 'IT Services section headings saved.');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function seedDefaultServices() {
+    setSaving(true);
+    try {
+      const seeded = translations.en.services.items.map((title, idx) => ({
+        id: `srv-${Date.now()}-${idx}`,
+        title,
+        badge: 'IT Service',
+        desc: '',
+        deliverables: [],
+        isActive: true
+      }));
+      const res = await api('/api/admin/content/services', {
+        method: 'PUT',
+        body: JSON.stringify({ ...servicesCopy, items: seeded })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to import default IT services');
+      setServiceItems(json.data?.items || seeded);
+      notify('success', 'Default IT Services imported. You can now edit, reorder, or delete any item.');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function openNewServiceModal() {
+    setServiceDraft({ ...EMPTY_SERVICE_ITEM });
+    setServiceModalOpen(true);
+  }
+
+  function openEditServiceModal(item) {
+    setServiceDraft({
+      id: item.id || '',
+      title: item.title || item.name || '',
+      badge: item.badge || '',
+      desc: item.desc || '',
+      deliverablesText: Array.isArray(item.deliverables) ? item.deliverables.join('\n') : '',
+      isActive: item.isActive !== false
+    });
+    setServiceModalOpen(true);
+  }
+
+  async function saveServiceDraft(e) {
+    e.preventDefault();
+    if (!serviceDraft.title.trim()) {
+      notify('error', 'Service title is required.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const payload = {
+        title: serviceDraft.title.trim(),
+        badge: serviceDraft.badge.trim(),
+        desc: serviceDraft.desc.trim(),
+        deliverables: serviceDraft.deliverablesText.split('\n').map(s => s.trim()).filter(Boolean),
+        isActive: serviceDraft.isActive !== false
+      };
+      const isEdit = Boolean(serviceDraft.id);
+      const endpoint = isEdit
+        ? `/api/admin/content/services/items/${serviceDraft.id}`
+        : '/api/admin/content/services/items';
+      const res = await api(endpoint, {
+        method: isEdit ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to save IT Service');
+      setServiceItems(json.section?.items || []);
+      setServiceModalOpen(false);
+      notify('success', isEdit ? 'IT Service updated.' : 'IT Service added.');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteServiceItem(itemId) {
+    setSaving(true);
+    try {
+      const res = await api(`/api/admin/content/services/items/${itemId}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to delete IT Service');
+      setServiceItems(json.section?.items || serviceItems.filter(s => s.id !== itemId));
+      notify('success', 'IT Service deleted.');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleServiceActive(item) {
+    setSaving(true);
+    try {
+      const res = await api(`/api/admin/content/services/items/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ isActive: item.isActive === false })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update status');
+      setServiceItems(json.section?.items || []);
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function moveServiceItem(index, delta) {
+    const target = index + delta;
+    if (target < 0 || target >= serviceItems.length) return;
+    const next = [...serviceItems];
+    [next[index], next[target]] = [next[target], next[index]];
+    setServiceItems(next);
+    setSaving(true);
+    try {
+      const res = await api('/api/admin/content/services', {
+        method: 'PUT',
+        body: JSON.stringify({ ...servicesCopy, items: next })
+      });
+      if (!res.ok) throw new Error('Failed to reorder IT Services');
+    } catch (error) {
+      notify('error', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const activePreviewSlides = heroSlides.filter(s => s && s.isActive !== false);
   const safePreviewIndex = activePreviewSlides.length ? previewSlideIndex % activePreviewSlides.length : 0;
   const previewSlide = activePreviewSlides[safePreviewIndex] || null;
@@ -669,15 +800,9 @@ export default function WebsiteContentPanel() {
 
         <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
           {[
-            { id: 'hero', label: `Hero (${heroSlides.length})`, icon: Sparkles },
-            { id: 'portfolio', label: `Portfolio (${portfolioItems.length})`, icon: Layers },
-            { id: 'services', label: `IT Services (${sectionsData?.services?.items?.length || 0})`, icon: Layers },
-            { id: 'packages', label: `Engagement (${sectionsData?.packages?.items?.length || 0})`, icon: Layers },
-            { id: 'testimonials', label: `Standards (${sectionsData?.testimonials?.items?.length || 0})`, icon: Layers },
-            { id: 'process', label: `Process (${sectionsData?.process?.items?.length || 0})`, icon: Layers },
-            { id: 'faq', label: `FAQ (${sectionsData?.faq?.items?.length || 0})`, icon: Layers },
-            { id: 'trust', label: `Trust & Domains (${sectionsData?.trust?.items?.length || 0})`, icon: Layers },
-            { id: 'cta', label: 'Final CTA', icon: Sparkles },
+            { id: 'hero', label: `Hero Multi-Image & Demo (${heroSlides.length})`, icon: Sparkles },
+            { id: 'services', label: `IT Services (${serviceItems.length})`, icon: Layers },
+            { id: 'portfolio', label: `Projects / Portfolio (${portfolioItems.length})`, icon: Layers },
             { id: 'header', label: 'Header, Contact & Social', icon: Phone },
             { id: 'media', label: `Media Library (${media.length})`, icon: ImageIcon }
           ].map(tab => {
@@ -1318,38 +1443,108 @@ export default function WebsiteContentPanel() {
         </div>
       )}
 
-      {/* DYNAMIC SECTION CRUD TABS */}
-      {SECTION_CRUD_CONFIGS[activeTab] && (
-        <SectionCrudEditor
-          key={activeTab}
-          sectionKey={activeTab}
-          sectionData={sectionsData[activeTab] || {}}
-          onSectionUpdated={handleSectionUpdated}
-          notify={notify}
-        />
-      )}
+      {/* TAB: DYNAMIC IT SERVICES CRUD */}
+      {activeTab === 'services' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">IT Services (Dynamic CRUD)</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Manage the IT services shown on your landing page and /services page.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {serviceItems.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={seedDefaultServices}
+                    disabled={saving}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                  >
+                    <span>Import Default IT Services</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={openNewServiceModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                >
+                  <Plus size={16} />
+                  <span>Add IT Service</span>
+                </button>
+              </div>
+            </div>
 
-      {/* FINAL CTA EDITOR TAB */}
-      {activeTab === 'cta' && (
-        <form onSubmit={saveCtaSettings} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Final Call-To-Action Banner</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Customize the bottom CTA banner displayed above the Footer. Leave blank to use default copy.
-            </p>
+            {serviceItems.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+                <p className="text-sm font-semibold text-slate-700">No custom IT services saved in database yet (default IT services are shown).</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Click <strong>Import Default IT Services</strong> to customize them or <strong>Add IT Service</strong> to create your own list.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {serviceItems.map((srv, idx) => (
+                  <div key={srv.id || idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 hover:border-blue-300 transition-colors">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900">{srv.title || srv.name}</span>
+                        {srv.badge && (
+                          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">{srv.badge}</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => toggleServiceActive(srv)}
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                            srv.isActive !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {srv.isActive !== false ? 'Active' : 'Hidden'}
+                        </button>
+                      </div>
+                      {srv.desc && <p className="mt-1 text-xs text-slate-500 line-clamp-1">{srv.desc}</p>}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onClick={() => moveServiceItem(idx, -1)} disabled={idx === 0 || saving} className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="Move Up">
+                        <ArrowUp size={13} />
+                      </button>
+                      <button type="button" onClick={() => moveServiceItem(idx, 1)} disabled={idx === serviceItems.length - 1 || saving} className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="Move Down">
+                        <ArrowDown size={13} />
+                      </button>
+                      <button type="button" onClick={() => openEditServiceModal(srv)} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer inline-flex items-center gap-1">
+                        <Edit3 size={12} />
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onClick={() => deleteServiceItem(srv.id)} disabled={saving} className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer inline-flex items-center gap-1">
+                        <Trash2 size={12} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <input type="text" placeholder="CTA Heading" value={ctaForm.title} onChange={e => setCtaForm(prev => ({ ...prev, title: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
-            <input type="text" placeholder="Highlighted Heading" value={ctaForm.titleHighlight} onChange={e => setCtaForm(prev => ({ ...prev, titleHighlight: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
-            <input type="text" placeholder="Primary Button Label" value={ctaForm.primary} onChange={e => setCtaForm(prev => ({ ...prev, primary: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
-            <input type="text" placeholder="WhatsApp Button Label" value={ctaForm.secondary} onChange={e => setCtaForm(prev => ({ ...prev, secondary: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
-          </div>
-          <textarea rows={3} placeholder="CTA Subtitle..." value={ctaForm.subtitle} onChange={e => setCtaForm(prev => ({ ...prev, subtitle: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500" />
-          <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
-            <Save size={16} />
-            <span>{saving ? 'Saving...' : 'Save Final CTA'}</span>
-          </button>
-        </form>
+
+          <form onSubmit={saveServicesCopy} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">IT Services Section Headings</h3>
+              <p className="mt-0.5 text-xs text-slate-500">Leave blank to use default section headings.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input type="text" placeholder="Section Tag" value={servicesCopy.tag} onChange={e => setServicesCopy(prev => ({ ...prev, tag: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+              <input type="text" placeholder="Heading" value={servicesCopy.title} onChange={e => setServicesCopy(prev => ({ ...prev, title: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+              <input type="text" placeholder="Highlighted Heading" value={servicesCopy.titleHighlight} onChange={e => setServicesCopy(prev => ({ ...prev, titleHighlight: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500 sm:col-span-2" />
+            </div>
+            <textarea rows={2} placeholder="Services subtitle..." value={servicesCopy.subtitle} onChange={e => setServicesCopy(prev => ({ ...prev, subtitle: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
+              <Save size={15} />
+              <span>{saving ? 'Saving...' : 'Save Services Headings'}</span>
+            </button>
+          </form>
+        </div>
       )}
 
       {/* TAB 4: MEDIA LIBRARY CRUD */}
@@ -1573,6 +1768,33 @@ export default function WebsiteContentPanel() {
               <button type="button" onClick={() => setPortfolioModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
               <button type="submit" disabled={saving} className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer">
                 {saving ? 'Saving...' : 'Save Portfolio Card'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {/* MODAL: CREATE / EDIT IT SERVICE */}
+      {serviceModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs" onClick={() => setServiceModalOpen(false)}>
+          <form onSubmit={saveServiceDraft} onClick={e => e.stopPropagation()} className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-lg font-bold text-slate-900">{serviceDraft.id ? 'Edit IT Service' : 'Add IT Service'}</h3>
+              <button type="button" onClick={() => setServiceModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"><X size={18} /></button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input type="text" required placeholder="Service Title *" value={serviceDraft.title} onChange={e => setServiceDraft(prev => ({ ...prev, title: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+              <input type="text" placeholder="Category Badge (e.g. Web Engineering)" value={serviceDraft.badge} onChange={e => setServiceDraft(prev => ({ ...prev, badge: e.target.value }))} className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+            </div>
+            <textarea rows={3} placeholder="Service Description (optional)..." value={serviceDraft.desc} onChange={e => setServiceDraft(prev => ({ ...prev, desc: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+            <textarea rows={4} placeholder="Deliverables for /services page (one per line, optional)..." value={serviceDraft.deliverablesText} onChange={e => setServiceDraft(prev => ({ ...prev, deliverablesText: e.target.value }))} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500" />
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" checked={serviceDraft.isActive !== false} onChange={e => setServiceDraft(prev => ({ ...prev, isActive: e.target.checked }))} />
+              <span>Visible on live Services section</span>
+            </label>
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onClick={() => setServiceModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+              <button type="submit" disabled={saving} className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer">
+                {saving ? 'Saving...' : 'Save IT Service'}
               </button>
             </div>
           </form>

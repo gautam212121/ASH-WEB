@@ -1,21 +1,13 @@
 'use client';
 import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-import { useSiteContent, useSiteHeaderConfig } from "@/context/SiteContentContext"
+import { useSiteHeaderConfig } from "@/context/SiteContentContext"
 import { buildWhatsAppUrl } from "@/lib/data"
 
 export default function FinalCTA() {
   const { lang, t } = useLanguage()
-  const siteContent = useSiteContent()
   const siteHeader = useSiteHeaderConfig()
-  const ctaCms = siteContent?.cta || {}
-  const fallback = t.finalCta
-
-  const title = ctaCms.title || fallback.title
-  const titleHighlight = ctaCms.titleHighlight || fallback.titleHighlight
-  const subtitle = ctaCms.subtitle || fallback.subtitle
-  const primary = ctaCms.primary || fallback.primary
-  const secondary = ctaCms.secondary || fallback.secondary
+  const cta = t.finalCta
 
   return (
     <section className="py-20 md:py-28 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 relative overflow-hidden text-white">
@@ -24,20 +16,20 @@ export default function FinalCTA() {
 
       <div className="container-custom relative text-center">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold leading-tight max-w-3xl mx-auto">
-          {title}{" "}
+          {cta.title}{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400">
-            {titleHighlight}
+            {cta.titleHighlight}
           </span>
         </h2>
         <p className="mt-5 text-blue-200/90 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-          {subtitle}
+          {cta.subtitle}
         </p>
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
             href="#contact"
             className="btn btn-lg bg-white text-blue-800 hover:bg-blue-50 shadow-xl transition-all group rounded-xl"
           >
-            <span>{primary}</span>
+            <span>{cta.primary}</span>
             <ArrowRight size={18} className="ml-1.5 group-hover:translate-x-1 transition-transform" />
           </a>
           <a
@@ -46,7 +38,7 @@ export default function FinalCTA() {
             rel="noopener noreferrer"
             className="btn btn-whatsapp btn-lg rounded-xl"
           >
-            <span>{secondary}</span>
+            <span>{cta.secondary}</span>
           </a>
         </div>
       </div>

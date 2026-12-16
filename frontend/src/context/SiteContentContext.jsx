@@ -20,15 +20,36 @@ export function SiteContentProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`${API_BASE}/api/public/content`, { credentials: 'include', cache: 'no-store' })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error('Content request failed')))
-      .then(result => {
-        if (active) setContent({ ...(result.data || {}), _loaded: true });
-      })
-      .catch(error => {
-        console.error('Failed to load website content:', error);
-        if (active) setContent(prev => ({ ...prev, _loaded: true }));
-      });
+
+    async function loadContent() {
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          const response = await fetch(`${API_BASE}/api/public/content`, {
+            credentials: 'include',
+            cache: 'no-store'
+          });
+          if (!response.ok) {
+            throw new Error(`Content request failed (${response.status})`);
+          }
+          const result = await response.json();
+          if (active) {
+            setContent({ ...(result.data || {}), _loaded: true });
+          }
+          return;
+        } catch (error) {
+          if (attempt < 2) {
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            continue;
+          }
+          console.error('Failed to load website content:', error);
+          if (active) {
+            setContent(prev => ({ ...prev, _loaded: true }));
+          }
+        }
+      }
+    }
+
+    loadContent();
     return () => { active = false; };
   }, []);
 

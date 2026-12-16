@@ -60,7 +60,10 @@ export default function Portfolio() {
                     className={`h-44 rounded-2xl bg-gradient-to-br ${item.gradient || 'from-blue-600 to-cyan-500'} flex flex-col justify-between p-4 mb-5 relative overflow-hidden`}
                   >
                     {item.imageUrl && (
-                      <img src={resolveMediaUrl(item.imageUrl)} alt={item.title || item.client} className="absolute inset-0 w-full h-full object-cover" />
+                      <>
+                        <img src={resolveMediaUrl(item.imageUrl)} alt={item.title || item.client} className="absolute inset-0 w-full h-full object-cover object-top" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-transparent to-transparent pointer-events-none" />
+                      </>
                     )}
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       {item.category && (

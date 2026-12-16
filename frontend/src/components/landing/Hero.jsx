@@ -95,7 +95,7 @@ export default function Hero() {
                     <img
                       src={resolveMediaUrl(currentSlide.imageUrl)}
                       alt={currentSlide.title || 'Project preview'}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-top bg-slate-50"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-sm font-medium text-slate-400">
