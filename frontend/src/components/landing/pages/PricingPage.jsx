@@ -1,5 +1,5 @@
 'use client';
-import { Check, Sparkles, Clock, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
 
@@ -55,8 +55,7 @@ export default function PricingPage() {
   return (
     <div className="pt-28 md:pt-36 pb-20">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <Sparkles size={15} className="text-blue-600" />
+        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{pack.tag}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -77,8 +76,8 @@ export default function PricingPage() {
               key={idx}
               className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all duration-300 ${
                 item.popular
-                  ? "bg-slate-900 text-white shadow-2xl shadow-blue-900/30 ring-2 ring-blue-500 scale-102 lg:-translate-y-2"
-                  : "bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-xl"
+                  ? "bg-slate-900 text-white shadow-2xl shadow-blue-900/30 ring-2 ring-blue-500"
+                  : "bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-lg"
               }`}
             >
               {item.popular && (
@@ -102,10 +101,9 @@ export default function PricingPage() {
                   </span>
                 </div>
 
-                <div className={`mt-3 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg ${
+                <div className={`mt-3 inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-lg ${
                   item.popular ? "bg-slate-800 text-blue-300" : "bg-blue-50 text-blue-700"
                 }`}>
-                  <Clock size={13} />
                   <span>{item.deliveryTime}</span>
                 </div>
 
@@ -116,11 +114,7 @@ export default function PricingPage() {
                 <div className="mt-6 pt-6 border-t border-slate-200/20 space-y-3">
                   {item.features.map((feat, fIdx) => (
                     <div key={fIdx} className="flex items-start gap-2.5 text-xs sm:text-sm">
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                        item.popular ? "bg-blue-500 text-white" : "bg-blue-100 text-blue-600"
-                      }`}>
-                        <Check size={11} strokeWidth={3} />
-                      </div>
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${item.popular ? "bg-blue-400" : "bg-blue-600"}`} />
                       <span className={item.popular ? "text-slate-200" : "text-slate-700"}>
                         {feat}
                       </span>

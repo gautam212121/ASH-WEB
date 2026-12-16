@@ -1,16 +1,17 @@
 'use client';
-import { CheckCircle2, ArrowRight, Code2, Cpu, Database, Layers, MessageCircle, ShieldCheck } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
+import { useSiteHeaderConfig } from "@/context/SiteContentContext"
 import { buildWhatsAppUrl } from "@/lib/data"
 import LeadForm from "@/components/landing/LeadForm"
 
 export default function ServicesPage() {
   const { lang } = useLanguage()
+  const siteHeader = useSiteHeaderConfig()
 
   const detailedServices = [
     {
       id: "web-engineering",
-      icon: Code2,
       title: lang === "hi" ? "कस्टम वेब व पोर्टल इंजीनियरिंग" : "Custom Web & Portal Engineering",
       badge: lang === "hi" ? "वेब डेवलपमेंट" : "Web Engineering",
       desc: lang === "hi"
@@ -27,7 +28,6 @@ export default function ServicesPage() {
     },
     {
       id: "crm-erp",
-      icon: Layers,
       title: lang === "hi" ? "एंटरप्राइज CRM, ERP व इंटरनल सॉफ्टवेयर" : "Enterprise CRM, ERP & Internal Software",
       badge: lang === "hi" ? "मल्टीपल मॉड्यूल्स" : "Multi-Module Systems",
       desc: lang === "hi"
@@ -44,7 +44,6 @@ export default function ServicesPage() {
     },
     {
       id: "backend-apis",
-      icon: Database,
       title: lang === "hi" ? "बैकएंड API, डेटाबेस व इंटीग्रेशन" : "Backend APIs, Databases & Integrations",
       badge: lang === "hi" ? "सर्वर व डेटा" : "APIs & Data",
       desc: lang === "hi"
@@ -61,7 +60,6 @@ export default function ServicesPage() {
     },
     {
       id: "cloud-qa",
-      icon: Cpu,
       title: lang === "hi" ? "क्लाउड डिप्लॉयमेंट, QA व टेक्निकल सपोर्ट" : "Cloud Deployment, QA & Ongoing IT Support",
       badge: lang === "hi" ? "अन्य IT सर्विसेज" : "Other IT Services",
       desc: lang === "hi"
@@ -78,7 +76,6 @@ export default function ServicesPage() {
     },
     {
       id: "mobile-automation",
-      icon: ShieldCheck,
       title: lang === "hi" ? "मोबाइल ऐप्स, CMS व ऑटोमेशन टूल्स" : "Mobile Apps, CMS & Workflow Automation",
       badge: lang === "hi" ? "एक्सटेंडेड IT" : "Extended IT Categories",
       desc: lang === "hi"
@@ -120,12 +117,11 @@ export default function ServicesPage() {
               <ArrowRight size={16} className="ml-1" />
             </a>
             <a
-              href={buildWhatsAppUrl(lang)}
+              href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-whatsapp btn-md rounded-xl"
             >
-              <MessageCircle size={16} />
               <span>{lang === "hi" ? "WhatsApp पर बात करें" : "Discuss on WhatsApp"}</span>
             </a>
           </div>
@@ -134,27 +130,20 @@ export default function ServicesPage() {
 
       <section className="py-16">
         <div className="container-custom space-y-12 max-w-5xl">
-          {detailedServices.map((srv, idx) => {
-            const Icon = srv.icon
-            return (
+          {detailedServices.map((srv, idx) => (
               <div
                 key={srv.id}
                 id={srv.id}
-                className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs hover:shadow-xl transition-all duration-300"
+                className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs hover:shadow-lg transition-all duration-300"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-13 h-13 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-                      <Icon size={24} />
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        IT Category 0{idx + 1}
-                      </span>
-                      <h2 className="text-2xl font-display font-bold text-slate-900 mt-1">
-                        {srv.title}
-                      </h2>
-                    </div>
+                  <div>
+                    <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                      IT Category 0{idx + 1}
+                    </span>
+                    <h2 className="text-2xl font-display font-bold text-slate-900 mt-2">
+                      {srv.title}
+                    </h2>
                   </div>
                   <span className="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl w-fit">
                     {srv.badge}
@@ -171,8 +160,8 @@ export default function ServicesPage() {
                   </h3>
                   <div className="grid sm:grid-cols-2 gap-2.5">
                     {srv.deliverables.map((del, dIdx) => (
-                      <div key={dIdx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                      <div key={dIdx} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
                         <span>{del}</span>
                       </div>
                     ))}
@@ -192,8 +181,7 @@ export default function ServicesPage() {
                   </a>
                 </div>
               </div>
-            )
-          })}
+          ))}
         </div>
       </section>
 

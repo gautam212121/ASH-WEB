@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from "react"
-import { Send, MessageCircle, CheckCircle, ArrowRight, ShieldCheck, Zap } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import { useSiteContent } from "@/context/SiteContentContext"
 import { CONTACT, buildWhatsAppUrl, projectTypeOptions } from "@/lib/data"
@@ -194,9 +194,6 @@ export default function LeadForm({ initialRequirement = "", compactModal = false
   if (success) {
     const successBox = (
       <div className="max-w-lg mx-auto text-center bg-white rounded-3xl border border-emerald-100 p-8 sm:p-10 shadow-xl shadow-emerald-500/5">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-5 text-emerald-600">
-          <CheckCircle size={36} />
-        </div>
         <h2 className="text-2xl font-display font-bold text-slate-900">
           {lf.successTitle}
         </h2>
@@ -212,7 +209,6 @@ export default function LeadForm({ initialRequirement = "", compactModal = false
           rel="noopener noreferrer"
           className="btn btn-whatsapp btn-lg mt-6 w-full justify-center rounded-xl"
         >
-          <MessageCircle size={18} />
           <span>Chat Directly on WhatsApp</span>
         </a>
         {onSuccessClose && (
@@ -462,9 +458,8 @@ export default function LeadForm({ initialRequirement = "", compactModal = false
                 </>
               ) : (
                 <>
-                  <Send size={18} />
                   <span>{lf.submitBtn}</span>
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={16} className="ml-1.5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
             </button>
@@ -481,8 +476,7 @@ export default function LeadForm({ initialRequirement = "", compactModal = false
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start max-w-6xl mx-auto">
           {/* Left Column Copy */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
-              <Zap size={13} className="text-blue-600" />
+            <div className="inline-flex items-center text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full uppercase tracking-wider mb-4">
               <span>{lf.tag}</span>
             </div>
 
@@ -496,19 +490,16 @@ export default function LeadForm({ initialRequirement = "", compactModal = false
               {lf.subtitle}
             </p>
 
-            <div className="mt-8 space-y-4">
+            <div className="mt-8 space-y-3.5">
               {lf.points.map((pt, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
-                    <CheckCircle size={15} className="text-emerald-600" />
-                  </div>
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
                   <span className="text-slate-700 text-xs sm:text-sm font-medium">{pt}</span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-200/70 flex items-center gap-2 text-xs text-slate-500">
-              <ShieldCheck size={16} className="text-blue-600 shrink-0" />
+            <div className="mt-8 pt-6 border-t border-slate-200/70 text-xs text-slate-500">
               <span>{lf.consent}</span>
             </div>
           </div>

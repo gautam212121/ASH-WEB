@@ -1,5 +1,4 @@
 'use client';
-import { CheckCircle2 } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 
 export default function Services() {
@@ -28,12 +27,9 @@ export default function Services() {
           {s.items.map((service, i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-start gap-3.5 shadow-2xs hover:shadow-lg hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-300 group cursor-default"
+              className="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-center gap-3 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all duration-300 group cursor-default"
             >
-              <CheckCircle2
-                size={20}
-                className="text-emerald-500 shrink-0 mt-0.5 group-hover:scale-110 transition-transform"
-              />
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
               <span className="text-sm font-semibold text-slate-800 group-hover:text-blue-700 transition-colors leading-snug">
                 {service}
               </span>

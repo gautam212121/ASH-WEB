@@ -1,8 +1,5 @@
 'use client';
-import { Search, ShieldAlert, Clock, MessageSquare, TrendingDown, Frown } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
-
-const iconMap = { Search, ShieldAlert, Clock, MessageSquare, TrendingDown, Frown }
 
 export default function Problem() {
   const { t } = useLanguage()
@@ -27,25 +24,22 @@ export default function Problem() {
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {p.items.map((item, i) => {
-            const Icon = iconMap[item.icon] || ShieldAlert
-            return (
-              <div
-                key={i}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs hover:shadow-xl hover:border-red-200 hover:-translate-y-1 transition-all duration-300 group"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  <Icon size={22} />
-                </div>
-                <h3 className="font-display font-bold text-slate-900 text-lg mb-2 leading-snug">
-                  {item.title}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {item.desc}
-                </p>
+          {p.items.map((item, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs hover:shadow-lg hover:border-red-200 transition-all duration-300"
+            >
+              <div className="text-xs font-bold text-red-600 uppercase tracking-wider mb-3">
+                0{i + 1}
               </div>
-            )
-          })}
+              <h3 className="font-display font-bold text-slate-900 text-lg mb-2 leading-snug">
+                {item.title}
+              </h3>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

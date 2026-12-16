@@ -30,6 +30,31 @@ test('normalizeSectionValue sanitizes header phone, whatsapp digits, email, and 
   assert.equal(normalized.showPhoneInHeader, true);
 });
 
+test('normalizeSectionValue sanitizes dynamic header brand, navLinks, and socialLinks', () => {
+  const normalized = normalizeSectionValue('header', {
+    brandName: '  ASHTech IT  ',
+    brandShort: 'AT',
+    navLinks: [
+      { to: 'services', labelEn: 'Services', labelHi: 'सेवाएं', enabled: true },
+      { to: '/bad', labelEn: '', enabled: true }
+    ],
+    socialLinks: {
+      instagram: 'instagram.com/ashtech',
+      linkedin: 'https://linkedin.com/company/ashtech',
+      github: 'javascript:alert(1)',
+      twitter: 'https://x.com/ashtech'
+    }
+  });
+  assert.equal(normalized.brandName, 'ASHTech IT');
+  assert.equal(normalized.brandShort, 'AT');
+  assert.equal(normalized.navLinks.length, 1);
+  assert.equal(normalized.navLinks[0].to, '/services');
+  assert.equal(normalized.socialLinks.instagram, 'https://instagram.com/ashtech');
+  assert.equal(normalized.socialLinks.linkedin, 'https://linkedin.com/company/ashtech');
+  assert.equal(normalized.socialLinks.github, '');
+  assert.equal(normalized.socialLinks.twitter, 'https://x.com/ashtech');
+});
+
 test('Hero slide CRUD supports adding multiple slides, updating, and deleting', () => {
   let hero = normalizeSectionValue('hero', { tag: 'Custom Tag', slides: [] });
 

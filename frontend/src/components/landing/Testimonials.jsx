@@ -1,5 +1,4 @@
 'use client';
-import { ShieldCheck, CheckCircle, Layers } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 
 export default function Testimonials() {
@@ -23,8 +22,7 @@ export default function Testimonials() {
             {test.subtitle}
           </p>
 
-          <div className="mt-5 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-1.5 shadow-2xs">
-            <ShieldCheck size={16} className="text-blue-600 shrink-0" />
+          <div className="mt-5 inline-flex items-center bg-white border border-slate-200 rounded-full px-4 py-1.5 shadow-2xs">
             <span className="text-xs font-bold text-slate-800">
               {test.ratingText}
             </span>
@@ -35,24 +33,18 @@ export default function Testimonials() {
           {test.items.map((item, i) => (
             <div
               key={i}
-              className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-2xs hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 relative group"
+              className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:border-blue-200 transition-all duration-300"
             >
               <div>
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
-                  <Layers size={20} />
-                </div>
+                <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-3">
+                  {item.verified}
+                </span>
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed flex-1">
                   {item.quote}
                 </p>
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-100">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                    <CheckCircle size={10} />
-                    {item.verified}
-                  </span>
-                </div>
                 <div className="font-display font-bold text-slate-900 text-sm">
                   {item.author}
                 </div>

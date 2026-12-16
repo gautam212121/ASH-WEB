@@ -1,5 +1,4 @@
 'use client';
-import { CheckCircle2, Clock, Sparkles, FileCheck, Layers, Rocket, PhoneCall } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
 
@@ -10,7 +9,6 @@ export default function ProcessPage() {
   const detailedSteps = [
     {
       num: "01",
-      icon: PhoneCall,
       title: lang === "hi" ? "1. टेक्निकल रिक्वायरमेंट डिस्कवरी" : "1. Technical Requirement Discovery",
       time: lang === "hi" ? "चरण 1" : "Phase 1",
       desc: lang === "hi"
@@ -24,7 +22,6 @@ export default function ProcessPage() {
     },
     {
       num: "02",
-      icon: FileCheck,
       title: lang === "hi" ? "2. सिस्टम आर्किटेक्चर व डेटाबेस स्कोप" : "2. System Architecture & Database Scope",
       time: lang === "hi" ? "चरण 2" : "Phase 2",
       desc: lang === "hi"
@@ -38,7 +35,6 @@ export default function ProcessPage() {
     },
     {
       num: "03",
-      icon: Layers,
       title: lang === "hi" ? "3. UI/UX व मॉड्यूलर इंटरफेस डिजाइन" : "3. UI/UX & Modular Interface Design",
       time: lang === "hi" ? "चरण 3" : "Phase 3",
       desc: lang === "hi"
@@ -52,7 +48,6 @@ export default function ProcessPage() {
     },
     {
       num: "04",
-      icon: CheckCircle2,
       title: lang === "hi" ? "4. फुल-स्टैक इंजीनियरिंग व QA टेस्टिंग" : "4. Full-Stack Engineering & QA Testing",
       time: lang === "hi" ? "चरण 4" : "Phase 4",
       desc: lang === "hi"
@@ -66,7 +61,6 @@ export default function ProcessPage() {
     },
     {
       num: "05",
-      icon: Rocket,
       title: lang === "hi" ? "5. डिप्लॉयमेंट, हैंडओवर व IT सपोर्ट" : "5. Deployment, Handover & IT Support",
       time: lang === "hi" ? "चरण 5" : "Phase 5",
       desc: lang === "hi"
@@ -83,8 +77,7 @@ export default function ProcessPage() {
   return (
     <div className="pt-28 md:pt-36 pb-20">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <Sparkles size={15} className="text-blue-600" />
+        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{proc.tag}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -102,50 +95,43 @@ export default function ProcessPage() {
         <div className="space-y-8 relative">
           <div className="hidden md:block absolute left-8 top-10 bottom-10 w-0.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-blue-300 -z-0" />
 
-          {detailedSteps.map((step, idx) => {
-            const IconComponent = step.icon
-            return (
-              <div
-                key={idx}
-                className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 md:ml-16 group hover:border-blue-400"
-              >
-                <div className="md:absolute md:-left-16 md:top-8 mb-4 md:mb-0 w-12 h-12 rounded-2xl bg-blue-600 text-white font-display font-black text-lg flex items-center justify-center shadow-lg shadow-blue-600/30 ring-4 ring-white z-10">
-                  {step.num}
-                </div>
+          {detailedSteps.map((step, idx) => (
+            <div
+              key={idx}
+              className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-lg transition-all duration-300 md:ml-16 hover:border-blue-400"
+            >
+              <div className="md:absolute md:-left-16 md:top-8 mb-4 md:mb-0 w-12 h-12 rounded-2xl bg-blue-600 text-white font-display font-black text-lg flex items-center justify-center shadow-lg shadow-blue-600/30 ring-4 ring-white z-10">
+                {step.num}
+              </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2.5">
-                    <IconComponent size={20} className="text-blue-600 shrink-0" />
-                    <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
-                      {step.title}
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200/60">
-                    <Clock size={13} />
-                    <span>{step.time}</span>
-                  </span>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
+                  {step.title}
+                </h3>
+                <span className="inline-flex items-center text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200/60">
+                  {step.time}
+                </span>
+              </div>
 
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
-                  {step.desc}
-                </p>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                {step.desc}
+              </p>
 
-                <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 sm:p-5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                    {lang === "hi" ? "इस चरण के प्रमुख आउटपुट:" : "Key Deliverables in This Phase:"}
-                  </h4>
-                  <div className="grid sm:grid-cols-3 gap-3">
-                    {step.deliverables.map((del, dIdx) => (
-                      <div key={dIdx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 font-medium">
-                        <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
-                        <span>{del}</span>
-                      </div>
-                    ))}
-                  </div>
+              <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 sm:p-5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                  {lang === "hi" ? "इस चरण के प्रमुख आउटपुट:" : "Key Deliverables in This Phase:"}
+                </h4>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {step.deliverables.map((del, dIdx) => (
+                    <div key={dIdx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
+                      <span>{del}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-            )
-          })}
+            </div>
+          ))}
         </div>
       </section>
 

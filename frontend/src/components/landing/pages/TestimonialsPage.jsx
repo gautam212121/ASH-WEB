@@ -1,5 +1,4 @@
 'use client';
-import { ShieldCheck, CheckCircle2, Layers, Sparkles } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
 
@@ -33,8 +32,7 @@ export default function TestimonialsPage() {
   return (
     <div className="pt-28 md:pt-36 pb-20">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <Sparkles size={15} className="text-blue-600" />
+        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{test.tag}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -47,8 +45,7 @@ export default function TestimonialsPage() {
           {test.subtitle}
         </p>
 
-        <div className="mt-8 inline-flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 px-6 py-3.5 rounded-2xl shadow-sm">
-          <ShieldCheck size={18} className="text-blue-600 shrink-0" />
+        <div className="mt-8 inline-flex items-center bg-slate-50 border border-slate-200 px-6 py-3 rounded-2xl shadow-sm">
           <span className="text-sm font-bold text-slate-800">
             {test.ratingText}
           </span>
@@ -60,18 +57,12 @@ export default function TestimonialsPage() {
           {allStandards.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl border border-slate-200/90 p-7 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between relative group hover:border-blue-400"
+              className="bg-white rounded-2xl border border-slate-200/90 p-7 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between hover:border-blue-400"
             >
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-                    <Layers size={20} />
-                  </div>
-                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-emerald-200/60">
-                    <CheckCircle2 size={11} className="text-emerald-600" />
-                    <span>{item.verified}</span>
-                  </span>
-                </div>
+                <span className="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border border-emerald-200/60 mb-4">
+                  {item.verified}
+                </span>
 
                 <p className="text-sm sm:text-base text-slate-700 leading-relaxed mb-6">
                   {item.quote}

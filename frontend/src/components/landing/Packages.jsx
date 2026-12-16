@@ -1,5 +1,5 @@
 'use client';
-import { Check, ArrowRight, Star, Clock } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 
 export default function Packages() {
@@ -24,21 +24,19 @@ export default function Packages() {
           </p>
         </div>
 
-        {/* 3 Tier Pricing Cards Grid */}
         <div className="grid md:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto">
           {p.items.map((pkg, i) => (
             <div
               key={i}
               className={`relative bg-white rounded-3xl border p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
                 pkg.popular
-                  ? "border-blue-600 shadow-2xl shadow-blue-700/15 scale-[1.02] z-10 ring-2 ring-blue-600/20"
-                  : "border-slate-200 shadow-xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1"
+                  ? "border-blue-600 shadow-2xl shadow-blue-700/15 ring-2 ring-blue-600/20"
+                  : "border-slate-200 shadow-xs hover:shadow-lg hover:border-slate-300"
               }`}
             >
               {pkg.popular && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1.5 bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md shadow-blue-700/30">
-                    <Star size={12} fill="currentColor" />
+                  <span className="inline-flex items-center bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md shadow-blue-700/30">
                     {p.popularBadge || "Most Requested"}
                   </span>
                 </div>
@@ -56,15 +54,12 @@ export default function Packages() {
                     {pkg.suitable}
                   </p>
 
-                  {/* Delivery Model Badge */}
-                  <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg w-fit">
-                    <Clock size={13} className="text-blue-700" />
+                  <div className="mt-3 inline-flex items-center text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg w-fit">
                     <span>{pkg.deliveryTime}</span>
                   </div>
 
-                  {/* Price */}
                   <div className="mt-6 flex items-baseline gap-2 pb-5 border-b border-slate-100">
-                    <span className="text-4xl font-display font-extrabold text-blue-700 tracking-tight">
+                    <span className="text-3xl font-display font-extrabold text-blue-700 tracking-tight">
                       {pkg.price}
                     </span>
                     <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
@@ -73,23 +68,16 @@ export default function Packages() {
                   </div>
                 </div>
 
-                {/* Features comparison list */}
-                <ul className="space-y-3.5 mb-8">
+                <ul className="space-y-3 mb-8">
                   {pkg.features.map((feat, j) => (
                     <li key={j} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-snug">
-                      <Check
-                        size={17}
-                        className={`shrink-0 mt-0.5 ${
-                          pkg.popular ? "text-blue-700" : "text-emerald-500"
-                        }`}
-                      />
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${pkg.popular ? "bg-blue-700" : "bg-emerald-500"}`} />
                       <span>{feat}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Get Started CTA */}
               <a
                 href="#contact"
                 className={`btn btn-lg w-full group rounded-xl ${
@@ -101,7 +89,7 @@ export default function Packages() {
                 <span>{p.ctaPrefix ? `${p.ctaPrefix} ${pkg.name}` : pkg.name}</span>
                 <ArrowRight
                   size={16}
-                  className="group-hover:translate-x-1 transition-transform"
+                  className="ml-1.5 group-hover:translate-x-1 transition-transform"
                 />
               </a>
             </div>
