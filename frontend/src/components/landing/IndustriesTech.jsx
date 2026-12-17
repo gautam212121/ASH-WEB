@@ -8,65 +8,65 @@ const TECH_GROUPS = {
   en: [
     {
       id: 'frontend',
-      label: 'Frontend & Web',
-      items: ['Next.js', 'React', 'Tailwind CSS', 'TypeScript', 'HTML5 / CSS3', 'Responsive UI']
+      label: 'Websites',
+      items: ['React & Next.js', 'Clean Mobile UI', 'Fast Loading', 'Easy Navigation', 'Custom Forms', 'SEO Friendly']
     },
     {
       id: 'backend',
-      label: 'Backend & APIs',
-      items: ['Node.js', 'Fastify / Express', 'REST APIs', 'JWT & RBAC', 'Webhooks', 'Microservices']
+      label: 'Software & APIs',
+      items: ['Node.js', 'Secure Logins', 'Team Permissions', 'Payment APIs', 'WhatsApp Links', 'Admin Dashboards']
     },
     {
       id: 'mobile',
-      label: 'Mobile & Cross-Platform',
-      items: ['Flutter', 'React Native', 'Android', 'iOS', 'Progressive Web Apps']
+      label: 'Mobile Apps',
+      items: ['Flutter', 'React Native', 'Android Apps', 'iOS Apps', 'Push Alerts']
     },
     {
       id: 'data',
-      label: 'Database & Cloud',
-      items: ['MySQL', 'PostgreSQL', 'Prisma ORM', 'Vercel / Cloud', 'CI/CD', 'SSL & Security']
+      label: 'Hosting & Data',
+      items: ['MySQL & PostgreSQL', 'Cloud Hosting', 'Daily Backups', 'SSL Security', 'Bug Fixes & Care']
     }
   ],
   hi: [
     {
       id: 'frontend',
-      label: 'फ्रंटएंड व वेब',
-      items: ['Next.js', 'React', 'Tailwind CSS', 'TypeScript', 'HTML5 / CSS3', 'रिस्पॉन्सिव UI']
+      label: 'वेबसाइट',
+      items: ['React व Next.js', 'साफ मोबाइल डिजाइन', 'तेज लोडिंग', 'आसान नेविगेशन', 'कस्टम फॉर्म', 'SEO फ्रेंडली']
     },
     {
       id: 'backend',
-      label: 'बैकएंड व API',
-      items: ['Node.js', 'Fastify / Express', 'REST APIs', 'JWT व RBAC', 'वेबहुक्स', 'माइक्रोसर्विसेज']
+      label: 'सॉफ्टवेयर व API',
+      items: ['Node.js', 'सुरक्षित लॉगिन', 'टीम एक्सेस', 'पेमेंट API', 'WhatsApp लिंक', 'एडमिन डैशबोर्ड']
     },
     {
       id: 'mobile',
-      label: 'मोबाइल ऐप्स',
-      items: ['Flutter', 'React Native', 'Android', 'iOS', 'प्रोग्रेसिव वेब ऐप्स']
+      label: 'मोबाइल ऐप',
+      items: ['Flutter', 'React Native', 'Android ऐप्स', 'iOS ऐप्स', 'नोटिफिकेशन']
     },
     {
       id: 'data',
-      label: 'डेटाबेस व क्लाउड',
-      items: ['MySQL', 'PostgreSQL', 'Prisma ORM', 'Vercel / क्लाउड', 'CI/CD', 'SSL सुरक्षा']
+      label: 'होस्टिंग व डेटा',
+      items: ['MySQL व PostgreSQL', 'क्लाउड होस्टिंग', 'डेली बैकअप', 'SSL सुरक्षा', 'बग फिक्स व केयर']
     }
   ]
 };
 
 const INDUSTRIES = {
   en: [
-    { title: 'Enterprise & SaaS', desc: 'Custom CRM, ERP, employee portals, and role-based workflow systems.' },
-    { title: 'Education & EdTech', desc: 'School/college ERPs, LMS portals, and student inquiry automation.' },
-    { title: 'Healthcare & Clinics', desc: 'Appointment portals, pharmacy/clinic software, and patient records.' },
-    { title: 'E-Commerce & Retail', desc: 'Storefronts, product catalogs, inventory flows, and UPI/payment APIs.' },
-    { title: 'Finance & Operations', desc: 'Billing dashboards, audit logging, reporting modules, and analytics.' },
-    { title: 'Custom IT & Integrations', desc: 'API connectors, Meta/WhatsApp sync, cloud setup, and ongoing QA.' }
+    { title: 'Businesses & Offices', desc: 'Custom dashboards, CRM tools, and daily work software.' },
+    { title: 'Schools & Coaching', desc: 'Admission portals, student records, and fee tracking.' },
+    { title: 'Clinics & Healthcare', desc: 'Online booking, patient records, and clinic websites.' },
+    { title: 'Shops & Online Stores', desc: 'Product catalogs, shopping carts, and easy UPI payments.' },
+    { title: 'Billing & Accounts', desc: 'Simple invoicing, payment tracking, and clear reports.' },
+    { title: 'Custom IT & Support', desc: 'API links, cloud hosting, updates, and tech help.' }
   ],
   hi: [
-    { title: 'एंटरप्राइज व SaaS', desc: 'कस्टम CRM, ERP, एम्प्लॉई पोर्टल और रोल-बेस्ड वर्कफ़्लो सिस्टम।' },
-    { title: 'एजुकेशन व EdTech', desc: 'स्कूल/कॉलेज ERP, LMS पोर्टल और स्टूडेंट इन्क्वायरी ऑटोमेशन।' },
-    { title: 'हेल्थकेयर व क्लिनिक', desc: 'अपॉइंटमेंट पोर्टल, फार्मेसी/क्लिनिक सॉफ्टवेयर और पेशेंट रिकॉर्ड्स।' },
-    { title: 'ई-कॉमर्स व रिटेल', desc: 'ऑनलाइन स्टोर, प्रोडक्ट कैटलॉग, इन्वेंटरी और पेमेंट API इंटीग्रेशन।' },
-    { title: 'फाइनेंस व ऑपरेशंस', desc: 'बिलिंग डैशबोर्ड, ऑडिट लॉग्स, रिपोर्टिंग और एनालिटिक्स मॉड्यूल्स।' },
-    { title: 'कस्टम IT व इंटीग्रेशन', desc: 'API कनेक्टर्स, Meta/WhatsApp सिंक, क्लाउड और निरंतर QA सपोर्ट।' }
+    { title: 'बिजनेस व ऑफिस', desc: 'कस्टम डैशबोर्ड, CRM और रोजमर्रा के काम का सॉफ्टवेयर।' },
+    { title: 'स्कूल व कोचिंग', desc: 'एडमिशन पोर्टल, छात्र रिकॉर्ड और फीस ट्रैकिंग।' },
+    { title: 'क्लिनिक व हेल्थकेयर', desc: 'ऑनलाइन बुकिंग, मरीज रिकॉर्ड और क्लिनिक वेबसाइट।' },
+    { title: 'दुकान व ऑनलाइन स्टोर', desc: 'प्रोडक्ट कैटलॉग, शॉपिंग कार्ट और आसान UPI पेमेंट।' },
+    { title: 'बिलिंग व हिसाब', desc: 'आसान इनवॉइस, पेमेंट ट्रैकिंग और साफ रिपोर्ट्स।' },
+    { title: 'कस्टम IT व सपोर्ट', desc: 'API लिंक, क्लाउड होस्टिंग, अपडेट और टेक मदद।' }
   ]
 };
 
@@ -84,18 +84,18 @@ export default function IndustriesTech() {
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-10">
             <span className="section-tag">
-              {lang === 'hi' ? 'इंडस्ट्रीज व डोमेन' : 'Industries & Domains'}
+              {lang === 'hi' ? 'किनके लिए बनाते हैं' : 'Who We Help'}
             </span>
             <h2 className="section-title">
-              {lang === 'hi' ? 'विभिन्न सेक्टर्स के लिए' : 'Software & IT Solutions Across'}{' '}
+              {lang === 'hi' ? 'हर तरह के काम के लिए' : 'Simple IT Solutions For'}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-cyan-500">
-                {lang === 'hi' ? 'कस्टम IT समाधान' : 'Multiple Sectors'}
+                {lang === 'hi' ? 'आसान सॉफ्टवेयर' : 'Every Business'}
               </span>
             </h2>
             <p className="section-subtitle mx-auto">
               {lang === 'hi'
-                ? 'वेब एप्लिकेशन, मोबाइल ऐप्स, ERP/CRM और क्लाउड सिस्टम — हर डोमेन के अनुसार स्केलेबल आर्किटेक्चर।'
-                : 'Engineered across web, mobile, enterprise software, and cloud integrations for diverse technical requirements.'}
+                ? 'वेबसाइट, मोबाइल ऐप, CRM/ERP और क्लाउड सपोर्ट — आपकी जरूरत के हिसाब से आसान समाधान।'
+                : 'Whether you run a shop, clinic, school, or growing company, we build tools that make daily work easier.'}
             </p>
           </div>
 
@@ -124,10 +124,10 @@ export default function IndustriesTech() {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                  {lang === 'hi' ? 'टेक्नोलॉजी स्टैक' : 'Technology Stack'}
+                  {lang === 'hi' ? 'हम क्या इस्तेमाल करते हैं' : 'Tools & Tech'}
                 </span>
                 <h3 className="mt-1 text-2xl sm:text-3xl font-display font-extrabold text-slate-900">
-                  {lang === 'hi' ? 'आधुनिक और विश्वसनीय टेक स्टैक' : 'Modern Engineering Stack'}
+                  {lang === 'hi' ? 'भरोसेमंद और आधुनिक टूल्स' : 'Reliable Tech We Build With'}
                 </h3>
               </div>
 

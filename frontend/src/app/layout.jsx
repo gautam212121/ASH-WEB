@@ -4,8 +4,8 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { SiteContentProvider } from '../context/SiteContentContext';
 
 export const metadata = {
-  title: 'ASHWeb — IT Services, Custom Software & Web Engineering',
-  description: 'This project is provided for IT services only—custom web platforms, CRM/ERP software, backend APIs, cloud systems, and technical support.',
+  title: 'ASHWeb — Websites, Mobile Apps & Custom IT Software',
+  description: 'Simple, reliable IT services—business websites, mobile apps, custom CRM/ERP software, and ongoing tech support.',
 };
 
 export default function RootLayout({ children }) {

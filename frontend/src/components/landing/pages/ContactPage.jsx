@@ -10,9 +10,9 @@ export default function ContactPage() {
 
   const contactCards = [
     {
-      title: lang === "hi" ? "व्हाट्सएप पर संपर्क" : "WhatsApp Direct",
+      title: lang === "hi" ? "व्हाट्सएप पर बात करें" : "Chat on WhatsApp",
       value: `+${siteHeader.whatsapp}`,
-      desc: lang === "hi" ? "IT सर्विसेज व प्रोजेक्ट चर्चा के लिए" : "Direct communication for IT service requirements",
+      desc: lang === "hi" ? "वेबसाइट, ऐप या सॉफ्टवेयर के बारे में पूछें" : "Quick chat about your website, app, or software",
       cta: lang === "hi" ? "WhatsApp खोलें" : "Open WhatsApp",
       href: buildWhatsAppUrl(lang, '', siteHeader.whatsapp),
       isExternal: true,
@@ -28,9 +28,9 @@ export default function ContactPage() {
       color: "border-blue-200 bg-blue-50/50 text-blue-700 hover:bg-blue-50"
     },
     {
-      title: lang === "hi" ? "ऑफिशियल ईमेल" : "Technical Email Inquiries",
+      title: lang === "hi" ? "ईमेल भेजें" : "Send an Email",
       value: siteHeader.email,
-      desc: lang === "hi" ? "टेक्निकल स्कोप, सॉफ्टवेयर व IT सपोर्ट के लिए" : "For technical scopes, software specs & IT proposals",
+      desc: lang === "hi" ? "प्रोजेक्ट डिटेल्स व जानकारी के लिए" : "Share your project ideas, questions, or details",
       cta: lang === "hi" ? "ईमेल भेजें" : "Send Email",
       href: `mailto:${siteHeader.email}`,
       isExternal: false,
@@ -48,21 +48,21 @@ export default function ContactPage() {
   ].filter(item => Boolean(item.href))
 
   return (
-    <div className="pt-28 md:pt-36 pb-20">
+    <div className="pt-28 md:pt-36 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <span>{lang === "hi" ? "यह प्रोजेक्ट केवल IT सर्विसेज के लिए है" : "This project is provided for IT services only"}</span>
+          <span>{lang === "hi" ? "IT व सॉफ्टवेयर सर्विसेज" : "IT & Software Services"}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-          {lang === "hi" ? "अपनी IT आवश्यकता पर" : "Discuss Your"}{" "}
+          {lang === "hi" ? "अपने प्रोजेक्ट के बारे में" : "Talk to Us About"}{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600">
-            {lang === "hi" ? "टेक्निकल टीम से बात करें" : "IT Services & Software Scope"}
+            {lang === "hi" ? "हमारी टीम से बात करें" : "Your Website or Software"}
           </span>
         </h1>
         <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
           {lang === "hi"
-            ? "वेब एप्लिकेशन, कस्टम CRM/ERP, बैकएंड API, क्लाउड या अन्य IT सर्विसेज के लिए अपनी आवश्यकता साझा करें।"
-            : "Reach out for custom web applications, CRM/ERP platforms, backend APIs, cloud setup, QA, or other IT service categories."}
+            ? "वेबसाइट, मोबाइल ऐप, CRM/ERP या टेक सपोर्ट के लिए अपनी जरूरत हमें बताएं।"
+            : "Reach out anytime for business websites, mobile apps, CRM/ERP software, or ongoing tech support."}
         </p>
       </section>
 

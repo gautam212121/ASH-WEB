@@ -200,7 +200,7 @@ export default function Hero() {
             href="#services"
             className="text-xs font-semibold uppercase tracking-widest text-blue-100/90 hover:text-white transition-colors"
           >
-            {lang === 'hi' ? 'नीचे स्क्रॉल करें ↓' : 'Explore Services ↓'}
+            {lang === 'hi' ? 'नीचे देखें ↓' : 'See Services ↓'}
           </a>
         </div>
       </div>

@@ -18,7 +18,7 @@ export default function PortfolioPage() {
 
   const categories = Array.from(new Set(items.map(item => item.category).filter(Boolean)))
   const filters = [
-    { id: "all", label: lang === "hi" ? "सभी IT सॉल्यूशंस" : "All IT Solutions" },
+    { id: "all", label: lang === "hi" ? "सभी प्रोजेक्ट्स" : "All Projects" },
     ...categories.map(cat => ({ id: cat, label: cat }))
   ]
 
@@ -27,7 +27,7 @@ export default function PortfolioPage() {
     : items.filter(item => item.category === selectedFilter)
 
   return (
-    <div className="pt-32 md:pt-36 pb-20">
+    <div className="pt-32 md:pt-36 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{cms.tag || port.tag}</span>
@@ -72,13 +72,13 @@ export default function PortfolioPage() {
           <div className="max-w-2xl mx-auto rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 p-10 text-center">
             <p className="text-sm font-semibold text-slate-700">
               {lang === "hi"
-                ? "अभी कोई IT प्रोजेक्ट कार्ड प्रकाशित नहीं किया गया है।"
-                : "No IT project cards published yet."}
+                ? "अभी कोई प्रोजेक्ट जोड़ा नहीं गया है।"
+                : "No projects added yet."}
             </p>
             <p className="mt-1.5 text-xs text-slate-500">
               {lang === "hi"
-                ? "एडमिन पैनल → Website Content → Portfolio Cards से रियल प्रोजेक्ट जोड़ें।"
-                : "Add real project cards from Admin → Website Content → Portfolio Cards."}
+                ? "एडमिन पैनल → Website Content → Portfolio Cards से प्रोजेक्ट जोड़ें।"
+                : "Add projects from Admin → Website Content → Portfolio Cards."}
             </p>
           </div>
         ) : (

@@ -11,7 +11,7 @@ export default function FinalCTA() {
   const cta = t.finalCta
 
   return (
-    <section className="py-20 md:py-28 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 relative overflow-hidden text-white">
+    <section className="py-8 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 relative overflow-hidden text-white">
       <div className="absolute top-0 left-10 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-10 w-[30rem] h-[30rem] bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
 

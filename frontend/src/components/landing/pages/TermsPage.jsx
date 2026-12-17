@@ -7,7 +7,7 @@ export default function TermsPage() {
   const { lang } = useLanguage()
 
   return (
-    <div className="pt-28 md:pt-36 pb-20">
+    <div className="pt-28 md:pt-36 pb-8">
       <div className="container-custom max-w-4xl mx-auto">
         <Link
           href="/"

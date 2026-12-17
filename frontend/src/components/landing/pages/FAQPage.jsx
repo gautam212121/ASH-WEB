@@ -17,7 +17,7 @@ export default function FAQPage() {
   }
 
   return (
-    <div className="pt-32 md:pt-36 pb-20">
+    <div className="pt-32 md:pt-36 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{faqData.tag}</span>
@@ -76,12 +76,12 @@ export default function FAQPage() {
 
         <div className="mt-10 bg-gradient-to-r from-blue-50 via-indigo-50 to-cyan-50 border border-blue-200/60 rounded-2xl p-6 sm:p-8 text-center">
           <h3 className="text-lg sm:text-xl font-display font-bold text-slate-900 mb-2">
-            {lang === "hi" ? "कोई और सवाल है जो यहाँ नहीं मिला?" : "Have a specific technical or custom question?"}
+            {lang === "hi" ? "कोई और सवाल है?" : "Have another question?"}
           </h3>
           <p className="text-slate-600 text-sm max-w-lg mx-auto mb-5">
             {lang === "hi"
-              ? "अपनी IT आवश्यकता या टेक्निकल सवाल के लिए WhatsApp पर हमारी टीम से बात करें।"
-              : "Chat directly with our technical team on WhatsApp for any IT service or architecture question."}
+              ? "अपनी वेबसाइट, ऐप या सॉफ्टवेयर से जुड़े किसी भी सवाल के लिए WhatsApp पर हमारी टीम से बात करें।"
+              : "Chat directly with our team on WhatsApp for any question about your website, app, or software project."}
           </p>
           <a
             href={buildWhatsAppUrl(lang, "[General Question from FAQ page]", siteHeader.whatsapp)}

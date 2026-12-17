@@ -15,82 +15,66 @@ export default function ServicesPage() {
   const defaultDetailedServices = [
     {
       id: "web-engineering",
-      title: lang === "hi" ? "कस्टम वेब व पोर्टल इंजीनियरिंग" : "Custom Web & Portal Engineering",
-      badge: lang === "hi" ? "वेब डेवलपमेंट" : "Web Engineering",
+      title: lang === "hi" ? "बिजनेस वेबसाइट व वेब पोर्टल" : "Business Websites & Web Portals",
+      badge: lang === "hi" ? "वेबसाइट" : "Websites",
       desc: lang === "hi"
-        ? "React और Next.js आधारित आधुनिक, रिस्पॉन्सिव वेब एप्लिकेशन, सर्विस पोर्टल और पब्लिक-फेसिंग प्लेटफॉर्म।"
-        : "Modern, responsive web applications, public portals, and modular frontend architectures built with React and Next.js.",
+        ? "आपके बिजनेस के लिए तेज, साफ और मोबाइल पर आसानी से खुलने वाली वेबसाइट।"
+        : "Fast, clean websites that look great on mobile phones, tablets, and computers.",
       deliverables: [
-        lang === "hi" ? "100% रिस्पॉन्सिव व मॉड्यूलर UI कंपोनेंट्स" : "Responsive & Modular UI Component Architecture",
-        lang === "hi" ? "बहुभाषी (Multilingual) व डायनामिक पेज सपोर्ट" : "Multilingual Support & Clean App Routing",
-        lang === "hi" ? "डायनामिक इन्क्वायरी व कस्टम फॉर्म हैंडलिंग" : "Dynamic Lead & Service Inquiry Forms",
-        lang === "hi" ? "टेक्निकल SEO, मेटाडेटा व स्ट्रक्चर्ड स्कीमा" : "Technical SEO, Metadata & Clean Semantic Markup",
-        lang === "hi" ? "SSL सुरक्षा व प्रोडक्शन क्लाउड डिप्लॉयमेंट" : "SSL Security & Cloud Production Deployment",
-        lang === "hi" ? "पूर्ण सोर्स कोड और रिपॉजिटरी हैंडओवर" : "Full Source Code & Repository Handover"
+        lang === "hi" ? "100% मोबाइल-फ्रेंडली डिजाइन" : "Works smoothly on phones, tablets & laptops",
+        lang === "hi" ? "आसान नेविगेशन और साफ लेआउट" : "Easy navigation and clear page layout",
+        lang === "hi" ? "संपर्क और इन्क्वायरी फॉर्म" : "Simple contact & inquiry forms",
+        lang === "hi" ? "गूगल के लिए बेसिक SEO सेटअप" : "Google-ready basic SEO setup",
+        lang === "hi" ? "SSL सुरक्षा और लाइव होस्टिंग" : "SSL security & live hosting setup",
+        lang === "hi" ? "वेबसाइट और कोड का पूरा हक" : "Full website and code ownership"
       ]
     },
     {
       id: "crm-erp",
-      title: lang === "hi" ? "एंटरप्राइज CRM, ERP व इंटरनल सॉफ्टवेयर" : "Enterprise CRM, ERP & Internal Software",
-      badge: lang === "hi" ? "मल्टीपल मॉड्यूल्स" : "Multi-Module Systems",
+      title: lang === "hi" ? "कस्टम CRM, ERP व ऑफिस सॉफ्टवेयर" : "Custom CRM, ERP & Office Software",
+      badge: lang === "hi" ? "सॉफ्टवेयर" : "Software",
       desc: lang === "hi"
-        ? "विभिन्न विभागों (IT, HR, Sales, Management) के लिए रोल-बेस्ड डैशबोर्ड, टास्क ट्रैकिंग और कस्टम बिजनेस सॉफ्टवेयर।"
-        : "Custom multi-module software platforms featuring role-based dashboards, department workflows, lead tracking, and audit logs.",
+        ? "लीड्स, स्टाफ, टास्क, स्कूल/कॉलेज और ऑफिस के काम को एक जगह संभालने वाला आसान सॉफ्टवेयर।"
+        : "Simple software to manage leads, tasks, staff records, schools, or daily office work in one place.",
       deliverables: [
-        lang === "hi" ? "रोल-बेस्ड एक्सेस कंट्रोल (RBAC) और सुरक्षित लॉगिन" : "Role-Based Access Control (RBAC) & Auth Security",
-        lang === "hi" ? "डायनामिक मॉड्यूल कैटलॉग और परमिशन ट्री" : "Dynamic Module Catalog & Permission Trees",
-        lang === "hi" ? "टास्क, प्रोजेक्ट, स्प्रिंट व बग ट्रैकिंग वर्कस्पेस" : "Project, Sprint, Task & Bug Tracking Modules",
-        lang === "hi" ? "एम्प्लॉई रिकॉर्ड्स व डिपार्टमेंट हायरार्की" : "Department Hierarchy & Employee Records",
-        lang === "hi" ? "एक्टिविटी लॉग्स व डेटा वैलिडेशन" : "Comprehensive Audit Logs & Input Validation",
-        lang === "hi" ? "कस्टम रिपोर्टिंग व एनालिटिक्स व्यूज" : "Operational Dashboards & Custom Analytics"
+        lang === "hi" ? "सुरक्षित लॉगिन और स्टाफ परमिशन" : "Safe login with separate team permissions",
+        lang === "hi" ? "लीड्स, टास्क और प्रोजेक्ट ट्रैकिंग" : "Track leads, tasks, and projects easily",
+        lang === "hi" ? "कर्मचारी रिकॉर्ड व विभाग प्रबंधन" : "Staff records & department management",
+        lang === "hi" ? "आसान डैशबोर्ड व रिपोर्ट्स" : "Clear dashboards and daily reports",
+        lang === "hi" ? "डेटा बदलने के लिए एडमिन पैनल" : "Easy admin panel to update content",
+        lang === "hi" ? "लॉन्च से पहले पूरी जांच" : "Complete testing before going live"
       ]
     },
     {
-      id: "backend-apis",
-      title: lang === "hi" ? "बैकएंड API, डेटाबेस व इंटीग्रेशन" : "Backend APIs, Databases & Integrations",
-      badge: lang === "hi" ? "सर्वर व डेटा" : "APIs & Data",
+      id: "mobile-ecommerce",
+      title: lang === "hi" ? "मोबाइल ऐप्स व ऑनलाइन स्टोर" : "Mobile Apps & Online Stores",
+      badge: lang === "hi" ? "ऐप्स व शॉपिंग" : "Apps & Stores",
       desc: lang === "hi"
-        ? "सुरक्षित REST APIs, रिलेशनल डेटाबेस डिजाइन (MySQL/PostgreSQL/Prisma), वेबहुक और थर्ड-पार्टी प्लेटफॉर्म सिंक्रोनाइजेशन।"
-        : "Scalable REST APIs, normalized relational database schemas, webhook pipelines, and third-party service integrations.",
+        ? "Android/iOS मोबाइल ऐप और आसान UPI पेमेंट वाले ऑनलाइन स्टोर।"
+        : "Android and iOS mobile apps plus online stores with easy UPI and card payments.",
       deliverables: [
-        lang === "hi" ? "Node.js / Fastify आधारित स्केलेबल API सर्विसेज" : "Node.js / Fastify Backend API Architecture",
-        lang === "hi" ? "MySQL / PostgreSQL व Prisma ORM मॉडलिंग" : "MySQL / PostgreSQL & Prisma ORM Modeling",
-        lang === "hi" ? "Meta, WhatsApp व पेमेंट गेटवे वेबहुक सिंक" : "Meta, WhatsApp & Payment Gateway Integrations",
-        lang === "hi" ? "JWT ऑथेंटिकेशन व सुरक्षित सेशन प्रबंधन" : "JWT Authentication & Secure Session Handling",
-        lang === "hi" ? "स्ट्रक्चर्ड एरर हैंडलिंग व स्कीमा वैलिडेशन" : "Structured Error Handling & Schema Validation",
-        lang === "hi" ? "API डॉक्यूमेंटेशन और डेटाबेस माइग्रेशन" : "API Specifications & Safe Database Migrations"
+        lang === "hi" ? "Android व iOS मोबाइल ऐप्स" : "Android & iOS mobile app builds",
+        lang === "hi" ? "प्रोडक्ट कैटलॉग और ऑर्डर सिस्टम" : "Product catalog and simple order flow",
+        lang === "hi" ? "UPI, कार्ड व ऑनलाइन पेमेंट" : "UPI, card & online payment setup",
+        lang === "hi" ? "WhatsApp व ऑटो नोटिफिकेशन" : "WhatsApp alerts & customer updates",
+        lang === "hi" ? "आसान स्टॉक व ऑर्डर कंट्रोल" : "Easy stock and order management",
+        lang === "hi" ? "ऐप स्टोर पब्लिशिंग में मदद" : "Help with publishing and updates"
       ]
     },
     {
-      id: "cloud-qa",
-      title: lang === "hi" ? "क्लाउड डिप्लॉयमेंट, QA व टेक्निकल सपोर्ट" : "Cloud Deployment, QA & Ongoing IT Support",
-      badge: lang === "hi" ? "अन्य IT सर्विसेज" : "Other IT Services",
+      id: "cloud-support",
+      title: lang === "hi" ? "क्लाउड होस्टिंग, अपग्रेड व टेक सपोर्ट" : "Cloud Hosting, Upgrades & Tech Support",
+      badge: lang === "hi" ? "सपोर्ट व केयर" : "Support & Care",
       desc: lang === "hi"
-        ? "मौजूदा सिस्टम का अपग्रेड, कोड ऑडिट, QA टेस्टिंग, सर्वर मॉनिटरिंग और निरंतर IT मेंटेनेंस सेवाएं।"
-        : "End-to-end cloud hosting configuration, automated/manual QA verification, code modernization, and ongoing technical support.",
+        ? "पुरानी वेबसाइट को तेज बनाना, बग ठीक करना, डेटाबेस बैकअप और नियमित टेक सपोर्ट।"
+        : "Speed up old websites, fix bugs, keep backups safe, and get friendly technical support anytime.",
       deliverables: [
-        lang === "hi" ? "Vercel, Linux VPS व क्लाउड होस्टिंग सेटअप" : "Vercel, Linux VPS & Cloud Hosting Setup",
-        lang === "hi" ? "CI/CD पाइपलाइन व एनवायरनमेंट कॉन्फ़िगरेशन" : "CI/CD Workflows & Environment Management",
-        lang === "hi" ? "फंक्शनल QA टेस्टिंग व बग रेजोल्यूशन" : "Functional QA Testing & Defect Resolution",
-        lang === "hi" ? "लिगेसी कोडबेस रीफैक्टरिंग व स्पीड सुधार" : "Legacy Code Refactoring & Performance Audits",
-        lang === "hi" ? "बैकअप, मॉनिटरिंग व सुरक्षा पैचिंग" : "Backups, Monitoring & Security Hardening",
-        lang === "hi" ? "डेडिकेटेड IT हेल्पडेस्क व मेंटेनेंस प्लान्स" : "Dedicated IT Maintenance & Technical Helpdesk"
-      ]
-    },
-    {
-      id: "mobile-automation",
-      title: lang === "hi" ? "मोबाइल ऐप्स, CMS व ऑटोमेशन टूल्स" : "Mobile Apps, CMS & Workflow Automation",
-      badge: lang === "hi" ? "एक्सटेंडेड IT" : "Extended IT Categories",
-      desc: lang === "hi"
-        ? "Android/iOS मोबाइल एप्लिकेशन, एडमिन-नियंत्रित CMS पोर्टल्स और इंटरनल बिजनेस ऑटोमेशन।"
-        : "Cross-platform mobile experiences, database-backed content management panels, and automated internal notification pipelines.",
-      deliverables: [
-        lang === "hi" ? "क्रॉस-प्लेटफॉर्म मोबाइल ऐप आर्किटेक्चर" : "Cross-Platform Mobile App Development",
-        lang === "hi" ? "डायनामिक एडमिन CMS व मीडिया मैनेजमेंट" : "Database-Backed Admin CMS & Media Uploads",
-        lang === "hi" ? "ईमेल, WhatsApp व इंटरनल अलर्ट ऑटोमेशन" : "Automated Email, WhatsApp & Task Notifications",
-        lang === "hi" ? "कस्टम कैटलॉग व पेमेंट वर्कफ़्लो" : "Custom Catalog & Checkout Workflows",
-        lang === "hi" ? "इंस्टीट्यूशनल व EdTech ERP पोर्टल्स" : "Institutional & EdTech ERP Solutions",
-        lang === "hi" ? "कस्टम टेक्निकल कंसल्टिंग व आर्किटेक्चर" : "Custom Technical Consulting & Architecture"
+        lang === "hi" ? "क्लाउड व सर्वर होस्टिंग सेटअप" : "Cloud hosting and server setup",
+        lang === "hi" ? "पुरानी वेबसाइट का अपडेट व सुधार" : "Redesign and speed up old websites",
+        lang === "hi" ? "तुरंत बग फिक्स और टेस्टिंग" : "Quick bug fixes and careful testing",
+        lang === "hi" ? "सुरक्षित डेटाबेस बैकअप" : "Safe database backups and updates",
+        lang === "hi" ? "WhatsApp व कॉल पर सीधी मदद" : "Direct help on WhatsApp and phone",
+        lang === "hi" ? "नए फीचर्स जोड़ने की सुविधा" : "Add new features whenever needed"
       ]
     }
   ]
@@ -98,11 +82,11 @@ export default function ServicesPage() {
   const itemsToRender = cmsItems.length > 0 ? cmsItems : defaultDetailedServices
 
   return (
-    <div className="pt-32 pb-16">
-      <section className="bg-gradient-to-b from-slate-50 via-white to-white py-14 border-b border-slate-200">
+    <div className="pt-28 pb-8">
+      <section className="bg-gradient-to-b from-slate-50 via-white to-white py-8 border-b border-slate-200">
         <div className="container-custom text-center max-w-3xl mx-auto">
           <span className="section-tag">
-            {cms.tag || (lang === "hi" ? "यह प्रोजेक्ट केवल IT सर्विसेज के लिए है" : "This project is provided for IT services only")}
+            {cms.tag || t.services.tag}
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
             {cms.title || t.services.title}{" "}
@@ -116,7 +100,7 @@ export default function ServicesPage() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="#contact" className="btn btn-primary btn-md rounded-xl">
-              <span>{lang === "hi" ? "IT आवश्यकता साझा करें" : "Submit IT Requirement"}</span>
+              <span>{lang === "hi" ? "प्रोजेक्ट शुरू करें" : "Start Your Project"}</span>
               <ArrowRight size={16} className="ml-1" />
             </a>
             <a
@@ -125,13 +109,13 @@ export default function ServicesPage() {
               rel="noopener noreferrer"
               className="btn btn-whatsapp btn-md rounded-xl"
             >
-              <span>{lang === "hi" ? "WhatsApp पर बात करें" : "Discuss on WhatsApp"}</span>
+              <span>{lang === "hi" ? "WhatsApp पर बात करें" : "Chat on WhatsApp"}</span>
             </a>
           </div>
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="py-8">
         <div className="container-custom space-y-10 max-w-5xl">
           {itemsToRender.map((srv, idx) => {
             const titleText = typeof srv === 'string' ? srv : (srv.title || srv.name);
@@ -148,7 +132,7 @@ export default function ServicesPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                   <div>
                     <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                      IT Category 0{idx + 1}
+                      Service 0{idx + 1}
                     </span>
                     <h2 className="text-2xl font-display font-bold text-slate-900 mt-2">
                       {titleText}
@@ -170,7 +154,7 @@ export default function ServicesPage() {
                 {deliverables.length > 0 && (
                   <div className="mt-6">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                      {lang === "hi" ? "शामिल टेक्निकल क्षमताएं:" : "Included Technical Deliverables:"}
+                      {lang === "hi" ? "इसमें क्या शामिल है:" : "What You Get:"}
                     </h3>
                     <div className="grid sm:grid-cols-2 gap-2.5">
                       {deliverables.map((del, dIdx) => (
@@ -185,13 +169,13 @@ export default function ServicesPage() {
 
                 <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                   <span className="text-xs text-slate-500 font-medium">
-                    {lang === "hi" ? "केवल IT सर्विसेज • स्केलेबल व मेंटेनेबल कोड" : "IT Services Only • Clean Source Code & Technical Handover"}
+                    {lang === "hi" ? "आसान सेटअप • पूरा सपोर्ट" : "Simple Setup • Full Support & Ownership"}
                   </span>
                   <a
                     href="#contact"
                     className="btn btn-primary btn-sm rounded-xl font-semibold"
                   >
-                    <span>{lang === "hi" ? "टेक्निकल प्रपोजल लें" : "Request Technical Scope"}</span>
+                    <span>{lang === "hi" ? "इस बारे में पूछें" : "Ask About This Service"}</span>
                     <ArrowRight size={14} className="ml-1" />
                   </a>
                 </div>

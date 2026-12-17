@@ -9,28 +9,28 @@ export default function TestimonialsPage() {
   const extraStandards = [
     {
       quote: lang === "hi"
-        ? "हर वेब एप्लिकेशन और बैकएंड सर्विस में डेटाबेस स्कीमा, माइग्रेशन और API वैलिडेशन को साफ और डॉक्यूमेंटेड रखा जाता है।"
-        : "Database schemas, migrations, and API request validation are structured cleanly so systems stay predictable and easy to extend.",
-      author: lang === "hi" ? "क्लीन डेटा व API डिजाइन" : "Clean Data & API Design",
-      designation: lang === "hi" ? "Prisma / SQL व REST मानक" : "Prisma / SQL & REST Standards",
-      city: lang === "hi" ? "बैकएंड मानक" : "Backend Reliability",
-      verified: lang === "hi" ? "वैलिडेटेड" : "Validated"
+        ? "हर वेबसाइट और सॉफ्टवेयर में डेटा और बैकएंड को साफ व व्यवस्थित रखा जाता है, ताकि सिस्टम तेज़ चले और आगे बढ़ाना आसान हो।"
+        : "Your website and software data is organized cleanly so everything runs smoothly and stays easy to update later.",
+      author: lang === "hi" ? "साफ कोड और व्यवस्थित डेटा" : "Organized Code & Data",
+      designation: lang === "hi" ? "डेटाबेस व बैकएंड क्वालिटी" : "Clean Database & Backend Setup",
+      city: lang === "hi" ? "भरोसेमंद सिस्टम" : "Reliable Systems",
+      verified: lang === "hi" ? "जांचा हुआ" : "Verified"
     },
     {
       quote: lang === "hi"
-        ? "प्रमुख वेब डेवलपमेंट के साथ हम क्लाउड डिप्लॉयमेंट, वर्जन कंट्रोल, बग ट्रैकिंग और अन्य IT श्रेणियों के लिए भी निरंतर तकनीकी सहायता प्रदान करते हैं।"
-        : "Beyond web development, we support cloud deployments, version control, bug tracking, QA verification, and other IT categories.",
-      author: lang === "hi" ? "अन्य IT सर्विसेज कवरेज" : "Extended IT Services Coverage",
-      designation: lang === "hi" ? "क्लाउड, QA व टेक्निकल सपोर्ट" : "Cloud, QA & Technical Support",
-      city: lang === "hi" ? "संपूर्ण IT" : "Full IT Scope",
-      verified: lang === "hi" ? "मल्टी-कैटेगरी" : "Multi-Category"
+        ? "वेबसाइट और सॉफ्टवेयर बनाने के साथ-साथ हम क्लाउड होस्टिंग, बग फिक्स, जांच और हर दिन के तकनीकी सपोर्ट में भी साथ देते हैं।"
+        : "Along with building your website or software, we handle hosting setup, bug fixes, testing, and ongoing technical support.",
+      author: lang === "hi" ? "होस्टिंग, फिक्स और सपोर्ट" : "Hosting, Fixes & Care",
+      designation: lang === "hi" ? "क्लाउड, टेस्टिंग और सपोर्ट" : "Hosting, Testing & Tech Support",
+      city: lang === "hi" ? "पूरी IT मदद" : "Complete IT Help",
+      verified: lang === "hi" ? "ऑल-इन-वन" : "All-In-One"
     }
   ]
 
   const allStandards = [...test.items, ...extraStandards]
 
   return (
-    <div className="pt-32 md:pt-36 pb-20">
+    <div className="pt-32 md:pt-36 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{test.tag}</span>

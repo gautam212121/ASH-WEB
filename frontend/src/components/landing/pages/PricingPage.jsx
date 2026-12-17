@@ -9,51 +9,51 @@ export default function PricingPage() {
 
   const comparisonFeatures = [
     {
-      name: lang === "hi" ? "मुख्य तकनीकी दायरा" : "Primary Technical Scope",
-      col1: "Responsive Web & Portals",
-      col2: "Full-Stack Software / CRM / ERP",
-      col3: "Cloud, QA, Upgrades & Support"
+      name: lang === "hi" ? "क्या बनता है" : "What We Build",
+      col1: "Business Website / Portal",
+      col2: "Custom CRM, ERP / Software",
+      col3: "Hosting, Fixes & Updates"
     },
     {
-      name: lang === "hi" ? "फ्रंटएंड व UI आर्किटेक्चर" : "Frontend & UI Architecture",
-      col1: "Next.js / React",
-      col2: "Multi-Role Dashboards",
-      col3: "UI Audits & Modernization"
+      name: lang === "hi" ? "डिजाइन और स्क्रीन" : "Design & Screens",
+      col1: "Mobile-Friendly Pages",
+      col2: "Team & Admin Dashboards",
+      col3: "Design Refresh & Cleanup"
     },
     {
-      name: lang === "hi" ? "बैकएंड API व डेटाबेस" : "Backend APIs & Database",
-      col1: "Optional Form / CMS API",
-      col2: "Full REST API + SQL / Prisma",
-      col3: "Query Tuning & Optimization"
+      name: lang === "hi" ? "डेटा और बैकएंड" : "Data & Backend",
+      col1: "Contact Form & CMS",
+      col2: "Full Database & Login",
+      col3: "Speed & Data Cleanup"
     },
     {
-      name: lang === "hi" ? "रोल-बेस्ड एक्सेस (RBAC)" : "Role-Based Access Control",
-      col1: "Basic Admin Auth",
-      col2: "Granular Department RBAC",
-      col3: "Security & Permission Audits"
+      name: lang === "hi" ? "यूज़र लॉगिन और रोल" : "User Logins & Roles",
+      col1: "Simple Admin Login",
+      col2: "Staff & Department Roles",
+      col3: "Security & Access Checks"
     },
     {
-      name: lang === "hi" ? "इंटीग्रेशन व वेबहुक" : "Third-Party Integrations",
+      name: lang === "hi" ? "अन्य ऐप्स से जुड़ाव" : "Outside Connections",
       col1: "Forms & WhatsApp Links",
-      col2: "APIs, Webhooks & Gateways",
-      col3: "Connector Maintenance"
+      col2: "Payments, Email & APIs",
+      col3: "Keep Links Working"
     },
     {
-      name: lang === "hi" ? "डिलीवरी मॉडल" : "Delivery Structure",
-      col1: "Project Milestone",
-      col2: "Iterative Sprint Milestones",
-      col3: "Ongoing Retainer / Ticketed"
+      name: lang === "hi" ? "काम करने का तरीका" : "How We Work",
+      col1: "Clear Fixed Steps",
+      col2: "Step-by-Step Releases",
+      col3: "Monthly Help / As Needed"
     },
     {
-      name: lang === "hi" ? "सोर्स कोड ओनरशिप" : "Source Code & Repo Access",
-      col1: "Full Handover",
-      col2: "Full Handover",
-      col3: "Client-Owned Repository"
+      name: lang === "hi" ? "कोड का अधिकार" : "Code Ownership",
+      col1: "100% Yours",
+      col2: "100% Yours",
+      col3: "Your Own Account"
     }
   ]
 
   return (
-    <div className="pt-32 md:pt-36 pb-20">
+    <div className="pt-32 md:pt-36 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{pack.tag}</span>
@@ -137,7 +137,7 @@ export default function PricingPage() {
                 </a>
 
                 <p className={`text-center text-[11px] mt-2.5 ${item.popular ? "text-slate-400" : "text-slate-500"}`}>
-                  {lang === "hi" ? "स्पष्ट स्कोप • केवल IT सर्विसेज" : "Clear Technical Scope • IT Services Only"}
+                  {lang === "hi" ? "साफ काम • केवल IT सर्विसेज" : "Clear Plan • Dedicated IT Services"}
                 </p>
               </div>
             </div>
@@ -148,10 +148,10 @@ export default function PricingPage() {
       <section className="container-custom mb-20 max-w-5xl mx-auto">
         <div className="text-center mb-10">
           <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900">
-            {lang === "hi" ? "IT सर्विस मॉडल्स की तुलना" : "Side-by-Side IT Scope Comparison"}
+            {lang === "hi" ? "प्लान की आसान तुलना" : "Simple Plan Comparison"}
           </h2>
           <p className="text-slate-600 text-sm mt-2">
-            {lang === "hi" ? "अपनी टेक्निकल आवश्यकता के अनुसार सही डिलीवरी मॉडल चुनें" : "Compare technical deliverables across our IT service engagement models"}
+            {lang === "hi" ? "अपनी जरूरत के हिसाब से सही प्लान चुनें" : "Compare what is included in each IT service plan"}
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function PricingPage() {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-display font-bold text-xs uppercase tracking-wider">
-                <th className="py-4 px-6">{lang === "hi" ? "टेक्निकल क्षमता" : "Technical Capability"}</th>
+                <th className="py-4 px-6">{lang === "hi" ? "क्या मिलेगा" : "Included Feature"}</th>
                 <th className="py-4 px-6 text-center">{pack.items[0]?.name}</th>
                 <th className="py-4 px-6 text-center text-blue-600 bg-blue-50/50">{pack.items[1]?.name}</th>
                 <th className="py-4 px-6 text-center">{pack.items[2]?.name}</th>

@@ -9,73 +9,73 @@ export default function ProcessPage() {
   const detailedSteps = [
     {
       num: "01",
-      title: lang === "hi" ? "1. टेक्निकल रिक्वायरमेंट डिस्कवरी" : "1. Technical Requirement Discovery",
-      time: lang === "hi" ? "चरण 1" : "Phase 1",
+      title: lang === "hi" ? "1. अपना आइडिया बताएं" : "1. Share Your Idea",
+      time: lang === "hi" ? "स्टेप 1" : "Step 1",
       desc: lang === "hi"
-        ? "हम आपकी IT आवश्यकताओं, यूजर रोल्स, सिस्टम इंटीग्रेशन और टेक्निकल श्रेणी का विश्लेषण करते हैं।"
-        : "We review your technical objectives, user roles, data workflows, integrations, and IT service category scope.",
+        ? "हम आपकी जरूरत को सुनते हैं और समझते हैं कि आपको कैसी वेबसाइट, ऐप या सॉफ्टवेयर चाहिए।"
+        : "We listen to your goals and understand what kind of website, app, or software will help your work most.",
       deliverables: [
-        lang === "hi" ? "टेक्निकल स्कोप व रिक्वायरमेंट रिव्यू" : "Technical Scope & Requirement Review",
-        lang === "hi" ? "आर्किटेक्चर व टेक स्टैक सुझाव" : "Architecture & Stack Recommendation",
-        lang === "hi" ? "स्पष्ट प्रोजेक्ट रोडमैप" : "Transparent Project Roadmap"
+        lang === "hi" ? "जरूरत की साफ समझ" : "Clear understanding of your needs",
+        lang === "hi" ? "बेस्ट टूल व विकल्प सुझाव" : "Best & simplest options suggested",
+        lang === "hi" ? "आसान प्रोजेक्ट रोडमैप" : "Simple step-by-step plan"
       ]
     },
     {
       num: "02",
-      title: lang === "hi" ? "2. सिस्टम आर्किटेक्चर व डेटाबेस स्कोप" : "2. System Architecture & Database Scope",
-      time: lang === "hi" ? "चरण 2" : "Phase 2",
+      title: lang === "hi" ? "2. साफ प्लान व कीमत" : "2. Clear Plan & Quote",
+      time: lang === "hi" ? "स्टेप 2" : "Step 2",
       desc: lang === "hi"
-        ? "डेटाबेस स्कीमा, API कॉन्ट्रैक्ट्स, मॉड्यूल बाउंड्री और डिलीवरी माइलस्टोन्स को स्पष्ट रूप से तय किया जाता है।"
-        : "Database schemas, API endpoints, role permissions, and milestone deliverables are documented clearly before development.",
+        ? "काम शुरू करने से पहले हम फीचर्स, डिलीवरी टाइम और साफ कीमत पहले ही तय कर देते हैं।"
+        : "Before starting work, we share a clear list of features, expected timeline, and transparent cost.",
       deliverables: [
-        lang === "hi" ? "डेटाबेस व API स्पेसिफिकेशन" : "Database & API Specification",
-        lang === "hi" ? "मॉड्यूल व परमिशन मैपिंग" : "Module & Role Permission Mapping",
-        lang === "hi" ? "माइलस्टोन डिलीवरी शेड्यूल" : "Milestone Delivery Schedule"
+        lang === "hi" ? "फीचर्स की पक्की लिस्ट" : "Clear list of features",
+        lang === "hi" ? "तय समय और माइलस्टोन" : "Agreed timeline & milestones",
+        lang === "hi" ? "बिना छिपे चार्ज के कीमत" : "Simple, honest pricing"
       ]
     },
     {
       num: "03",
-      title: lang === "hi" ? "3. UI/UX व मॉड्यूलर इंटरफेस डिजाइन" : "3. UI/UX & Modular Interface Design",
-      time: lang === "hi" ? "चरण 3" : "Phase 3",
+      title: lang === "hi" ? "3. साफ डिजाइन" : "3. Clean Design",
+      time: lang === "hi" ? "स्टेप 3" : "Step 3",
       desc: lang === "hi"
-        ? "डेस्कटॉप, टैबलेट और मोबाइल के लिए क्लीन, रिस्पॉन्सिव और सुलभ यूजर इंटरफेस तैयार किए जाते हैं।"
-        : "Responsive, component-driven interfaces are structured for web portals, admin dashboards, and mobile views.",
+        ? "हम साफ-सुथरे स्क्रीन डिजाइन करते हैं जो मोबाइल और कंप्यूटर दोनों पर आसानी से चलें।"
+        : "We design clean, modern screens that are easy to read and work well on both phones and laptops.",
       deliverables: [
-        lang === "hi" ? "रिस्पॉन्सिव स्क्रीन प्रिव्यू" : "Responsive Screen & Flow Preview",
-        lang === "hi" ? "क्लीन कंपोनेंट सिस्टम" : "Clean Component System",
-        lang === "hi" ? "इंटरफेस रिव्यू व अप्रूवल" : "Interface Review & Sign-Off"
+        lang === "hi" ? "मोबाइल व डेस्कटॉप प्रिव्यू" : "Phone & desktop preview",
+        lang === "hi" ? "आसान नेविगेशन" : "Easy-to-use layout",
+        lang === "hi" ? "आपकी मंजूरी के बाद आगे" : "Your review and approval"
       ]
     },
     {
       num: "04",
-      title: lang === "hi" ? "4. फुल-स्टैक इंजीनियरिंग व QA टेस्टिंग" : "4. Full-Stack Engineering & QA Testing",
-      time: lang === "hi" ? "चरण 4" : "Phase 4",
+      title: lang === "hi" ? "4. निर्माण व टेस्टिंग" : "4. Build & Test",
+      time: lang === "hi" ? "स्टेप 4" : "Step 4",
       desc: lang === "hi"
-        ? "क्लीन कोड, इनपुट वैलिडेशन, RBAC सुरक्षा और फंक्शनल QA टेस्टिंग के साथ सिस्टम तैयार किया जाता है।"
-        : "Developers implement frontend, backend APIs, validation, RBAC checks, and thorough QA verification.",
+        ? "हमारी टीम प्रोजेक्ट बनाती है और हर पेज, बटन, फॉर्म और लॉगिन को ध्यान से चेक करती है।"
+        : "Our team builds your website or software and carefully tests every page, button, and form.",
       deliverables: [
-        lang === "hi" ? "फ्रंटएंड व बैकएंड इंटीग्रेशन" : "Frontend & Backend Integration",
-        lang === "hi" ? "सुरक्षा व परमिशन वैलिडेशन" : "Auth, Validation & RBAC Checks",
-        lang === "hi" ? "फंक्शनल QA व बग रेजोल्यूशन" : "Functional QA & Bug Resolution"
+        lang === "hi" ? "साफ और तेज कोडिंग" : "Fast, clean build",
+        lang === "hi" ? "सुरक्षित लॉगिन व डेटा जांच" : "Safe login & form checks",
+        lang === "hi" ? "पूरा टेस्ट व बग फिक्स" : "Full testing before launch"
       ]
     },
     {
       num: "05",
-      title: lang === "hi" ? "5. डिप्लॉयमेंट, हैंडओवर व IT सपोर्ट" : "5. Deployment, Handover & IT Support",
-      time: lang === "hi" ? "चरण 5" : "Phase 5",
+      title: lang === "hi" ? "5. लॉन्च व सपोर्ट" : "5. Go Live & Support",
+      time: lang === "hi" ? "स्टेप 5" : "Step 5",
       desc: lang === "hi"
-        ? "प्रोडक्शन डिप्लॉयमेंट, रिपॉजिटरी हैंडओवर और पोस्ट-लॉन्च टेक्निकल मेंटेनेंस प्रदान किया जाता है।"
-        : "Your platform is deployed to production with SSL, repository access, technical documentation, and ongoing support.",
+        ? "हम आपका प्रोजेक्ट लाइव करते हैं, पूरा एक्सेस देते हैं और आगे के अपडेट्स में मदद करते हैं।"
+        : "We launch your project online, hand over full access, and stay available for help and updates.",
       deliverables: [
-        lang === "hi" ? "प्रोडक्शन व SSL डिप्लॉयमेंट" : "Production & SSL Deployment",
-        lang === "hi" ? "पूर्ण सोर्स कोड रिपॉजिटरी" : "Source Code Repository Handover",
-        lang === "hi" ? "निरंतर IT मेंटेनेंस व सपोर्ट" : "Ongoing IT Maintenance & Support"
+        lang === "hi" ? "लाइव वेबसाइट व SSL सेटअप" : "Live launch with SSL security",
+        lang === "hi" ? "पूरा कोड व एडमिन एक्सेस" : "Full code & admin access",
+        lang === "hi" ? "लॉन्च के बाद भी सपोर्ट" : "Ongoing help & updates"
       ]
     }
   ]
 
   return (
-    <div className="pt-32 md:pt-36 pb-20">
+    <div className="pt-28 md:pt-32 pb-8">
       <section className="container-custom text-center max-w-4xl mx-auto mb-16">
         <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
           <span>{proc.tag}</span>
@@ -119,7 +119,7 @@ export default function ProcessPage() {
 
               <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 sm:p-5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                  {lang === "hi" ? "इस चरण के प्रमुख आउटपुट:" : "Key Deliverables in This Phase:"}
+                  {lang === "hi" ? "इस स्टेप में क्या होता है:" : "What Happens Here:"}
                 </h4>
                 <div className="grid sm:grid-cols-3 gap-3">
                   {step.deliverables.map((del, dIdx) => (

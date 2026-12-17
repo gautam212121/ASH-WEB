@@ -11,19 +11,19 @@ export default function Footer() {
   const year = 2026
 
   const serviceLinks = [
-    { label: lang === "hi" ? "कस्टम वेब एप्लिकेशन" : "Custom Web Applications", to: "/services" },
-    { label: lang === "hi" ? "CRM व ERP सॉफ्टवेयर" : "CRM & ERP Software Systems", to: "/services" },
-    { label: lang === "hi" ? "बैकएंड API व डेटाबेस" : "Backend APIs & Databases", to: "/services" },
-    { label: lang === "hi" ? "क्लाउड, DevOps व QA" : "Cloud, DevOps & QA Testing", to: "/services" },
-    { label: lang === "hi" ? "IT सपोर्ट व मेंटेनेंस" : "IT Maintenance & Support", to: "/services" }
+    { label: lang === "hi" ? "बिजनेस वेबसाइट" : "Business Websites", to: "/services" },
+    { label: lang === "hi" ? "CRM व ERP सॉफ्टवेयर" : "CRM & ERP Software", to: "/services" },
+    { label: lang === "hi" ? "मोबाइल ऐप्स" : "Mobile Apps", to: "/services" },
+    { label: lang === "hi" ? "ऑनलाइन स्टोर व पेमेंट" : "Online Stores & Payments", to: "/services" },
+    { label: lang === "hi" ? "टेक सपोर्ट व अपडेट" : "Tech Support & Updates", to: "/services" }
   ]
 
   const portfolioLinks = [
-    { label: lang === "hi" ? "एंटरप्राइज सॉफ्टवेयर" : "Enterprise Software", to: "/portfolio" },
-    { label: lang === "hi" ? "IT ऑपरेशंस मॉड्यूल्स" : "IT Operations Modules", to: "/portfolio" },
-    { label: lang === "hi" ? "वेब व CMS प्लेटफॉर्म्स" : "Web & CMS Platforms", to: "/portfolio" },
-    { label: lang === "hi" ? "API व ऑटोमेशन" : "APIs & Automation", to: "/portfolio" },
-    { label: lang === "hi" ? "अन्य IT सर्विसेज" : "Other IT Categories", to: "/portfolio" }
+    { label: lang === "hi" ? "हमारे प्रोजेक्ट्स" : "Our Projects", to: "/portfolio" },
+    { label: lang === "hi" ? "प्लान्स" : "Simple Plans", to: "/packages" },
+    { label: lang === "hi" ? "काम करने का तरीका" : "How We Work", to: "/process" },
+    { label: lang === "hi" ? "सवाल-जवाब" : "Common Questions", to: "/faq" },
+    { label: lang === "hi" ? "संपर्क करें" : "Contact Us", to: "/contact" }
   ]
 
   const legalLinks = [
@@ -44,7 +44,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-slate-900">
-      <div className="container-custom py-14 md:py-20">
+      <div className="container-custom py-8">
         <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-2.5 w-fit">
@@ -76,7 +76,7 @@ export default function Footer() {
             )}
 
             <div className="mt-6 inline-block bg-slate-900/80 border border-slate-800/80 px-3 py-1.5 rounded-lg text-[11px] text-slate-300">
-              {lang === "hi" ? "केवल IT सर्विसेज के लिए प्रदान किया गया प्रोजेक्ट" : "Provided for IT Services Only"}
+              {lang === "hi" ? "IT व सॉफ्टवेयर सेवाएं" : "Dedicated IT & Software Services"}
             </div>
           </div>
 
@@ -185,7 +185,7 @@ export default function Footer() {
         <div className="container-custom py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <p>© {year} {siteHeader.brandName}. {foot.copyright}</p>
           <p className="text-slate-500">
-            {lang === "hi" ? "यह प्रोजेक्ट केवल IT सर्विसेज के लिए है" : "This project is provided for IT services only"}
+            {lang === "hi" ? "आसान व भरोसेमंद IT सेवाएं" : "Simple, reliable IT & software services"}
           </p>
         </div>
       </div>

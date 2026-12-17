@@ -7,11 +7,11 @@ import { CONTACT } from '../lib/data';
 const SiteContentContext = createContext({ _loaded: false });
 
 const DEFAULT_HEADER_NAV = [
-  { to: '/services', labelEn: 'IT Services', labelHi: 'IT सर्विसेज', enabled: true },
-  { to: '/portfolio', labelEn: 'IT Solutions', labelHi: 'IT सॉल्यूशंस', enabled: true },
-  { to: '/packages', labelEn: 'Engagement', labelHi: 'एंगेजमेंट', enabled: true },
-  { to: '/reviews', labelEn: 'Standards', labelHi: 'मानक', enabled: true },
-  { to: '/process', labelEn: 'How It Works', labelHi: 'प्रोसेस', enabled: true },
+  { to: '/services', labelEn: 'Services', labelHi: 'सर्विसेज', enabled: true },
+  { to: '/portfolio', labelEn: 'Projects', labelHi: 'प्रोजेक्ट्स', enabled: true },
+  { to: '/packages', labelEn: 'Plans', labelHi: 'प्लान्स', enabled: true },
+  { to: '/reviews', labelEn: 'Why Us', labelHi: 'क्यों चुनें', enabled: true },
+  { to: '/process', labelEn: 'How It Works', labelHi: 'कैसे काम करें', enabled: true },
   { to: '/faq', labelEn: 'FAQ', labelHi: 'सवाल-जवाब', enabled: true }
 ];
 

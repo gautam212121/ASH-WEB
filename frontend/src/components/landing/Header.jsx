@@ -10,13 +10,11 @@ import { usePathname } from "next/navigation";
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { lang, toggleLang, t } = useLanguage()
+  const { lang, t } = useLanguage()
   const siteHeader = useSiteHeaderConfig()
   const pathname = usePathname() || "/"
   const currentPath = pathname
 
-  const showPhoneInHeader = siteHeader.showPhoneInHeader && Boolean(String(siteHeader.phone).trim())
-  const telHref = `tel:${String(siteHeader.phone).replace(/[^\d+]/g, '')}`
   const whatsappText = siteHeader.whatsappLabel || t.nav.whatsapp
   const ctaText = siteHeader.ctaLabel || t.nav.consultation
 
@@ -94,25 +92,6 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={toggleLang}
-            className="whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-700 hover:bg-blue-50/50 transition-all cursor-pointer"
-            title="Toggle Language / भाषा बदलें"
-            aria-label="Toggle language"
-          >
-            {t.nav.langSwitch}
-          </button>
-
-          {showPhoneInHeader && (
-            <a
-              href={telHref}
-              className="hidden xl:flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-blue-400 hover:bg-blue-50 text-slate-800 text-xs font-bold transition-all whitespace-nowrap"
-              title={lang === "hi" ? "सीधे कॉल करें" : "Call Us"}
-            >
-              <span>{siteHeader.phone}</span>
-            </a>
-          )}
-
           <a
             href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
             target="_blank"
@@ -170,14 +149,6 @@ export default function Header() {
               )
             ))}
             <div className="flex flex-col gap-2 pt-3 border-t border-slate-100">
-              {showPhoneInHeader && (
-                <a
-                  href={telHref}
-                  className="border border-slate-200 bg-slate-50 text-slate-800 py-2.5 rounded-xl font-bold text-center text-sm"
-                >
-                  {siteHeader.phone}
-                </a>
-              )}
               <a
                 href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
                 target="_blank"
