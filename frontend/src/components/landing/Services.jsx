@@ -17,7 +17,7 @@ export default function Services() {
   const subtitle = cms.subtitle || s.subtitle
 
   return (
-    <section id="services" className="section bg-white border-t border-slate-200">
+    <section id="services" className="section bg-white/40 border-t border-slate-200">
       <div className="container-custom">
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-14">

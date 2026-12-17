@@ -12,7 +12,7 @@ export default function FAQ() {
   const toggle = (i) => setOpenIndex(openIndex === i ? -1 : i)
 
   return (
-    <section id="faq" className="section bg-white border-t border-slate-200">
+    <section id="faq" className="section bg-white/40 border-t border-slate-200">
       <div className="container-custom">
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-14">

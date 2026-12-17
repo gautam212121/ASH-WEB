@@ -20,7 +20,7 @@ export default function RegisterPage() {
 
   if (!allowPublicRegister) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-4 text-slate-800">
+      <div className="relative z-10 min-h-screen flex items-center justify-center bg-transparent p-4 text-slate-800">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200">
             <Icon name="roles" className="w-6 h-6" />
@@ -59,7 +59,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-4 text-slate-800 select-none">
+    <div className="relative z-10 min-h-screen flex items-center justify-center bg-transparent p-4 text-slate-800 select-none">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-5">
         <div className="text-center space-y-1">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 mb-1">

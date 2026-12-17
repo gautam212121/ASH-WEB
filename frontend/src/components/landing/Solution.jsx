@@ -6,7 +6,7 @@ export default function Solution() {
   const sol = t.solution
 
   return (
-    <section className="section bg-white">
+    <section className="section bg-white/40">
       <div className="container-custom">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="section-tag">

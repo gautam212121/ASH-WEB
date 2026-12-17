@@ -7,7 +7,7 @@ export default function Packages() {
   const p = t.packages
 
   return (
-    <section id="packages" className="section bg-white border-t border-slate-200">
+    <section id="packages" className="section bg-white/40 border-t border-slate-200">
       <div className="container-custom">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="section-tag">

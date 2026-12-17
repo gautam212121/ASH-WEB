@@ -17,7 +17,7 @@ export default function Portfolio() {
   const subtitle = cms.subtitle || port.subtitle
 
   return (
-    <section id="portfolio" className="section bg-white border-t border-slate-200">
+    <section id="portfolio" className="section bg-white/40 border-t border-slate-200">
       <div className="container-custom">
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-14">

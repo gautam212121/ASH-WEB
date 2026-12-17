@@ -43,7 +43,7 @@ export default function Footer() {
   ].filter(item => Boolean(item.href))
 
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-900">
+    <footer className="relative z-10 bg-slate-950 text-slate-300 border-t border-slate-900">
       <div className="container-custom py-8">
         <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">

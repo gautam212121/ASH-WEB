@@ -389,13 +389,97 @@
   100% { background-position: 0% 50%; }
 }
 
+@keyframes ambient-float-1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(-3vw, 7vh, 0) scale(0.96); }
+}
+
+@keyframes ambient-float-2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-6vw, -4vh, 0) scale(1.06); }
+  100% { transform: translate3d(4vw, -6vh, 0) scale(0.98); }
+}
+
+@keyframes ambient-float-3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, -5vh, 0) scale(1.07); }
+  100% { transform: translate3d(-4vw, 3vh, 0) scale(0.97); }
+}
+
+@keyframes ambient-dots-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 32px 32px; }
+}
+
+@keyframes ambient-sheen-glide {
+  0% { transform: translateX(-35%) rotate(-12deg); }
+  100% { transform: translateX(135%) rotate(-12deg); }
+}
+
+.ambient-dots {
+  background-image: radial-gradient(rgba(100, 116, 139, 0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 35%, transparent 100%);
+  animation: ambient-dots-drift 24s linear infinite;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.ambient-orb-1 {
+  top: -8%;
+  left: -6%;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 70%);
+  animation: ambient-float-1 22s ease-in-out infinite alternate;
+}
+
+.ambient-orb-2 {
+  top: 28%;
+  right: -8%;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, rgba(99, 102, 241, 0) 70%);
+  animation: ambient-float-2 28s ease-in-out infinite alternate;
+}
+
+.ambient-orb-3 {
+  bottom: -6%;
+  left: 18%;
+  width: 30rem;
+  height: 30rem;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.11) 0%, rgba(20, 184, 166, 0) 70%);
+  animation: ambient-float-3 25s ease-in-out infinite alternate;
+}
+
+.ambient-sheen {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.045) 50%, transparent 100%);
+  animation: ambient-sheen-glide 16s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal,
   .reveal-section,
   .btn::before,
   .btn-corner::before,
   .corner-card::before,
-  .corner-card::after {
+  .corner-card::after,
+  .ambient-dots,
+  .ambient-orb,
+  .ambient-sheen {
     animation: none !important;
     transition: none;
   }
