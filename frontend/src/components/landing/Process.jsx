@@ -1,5 +1,6 @@
 'use client';
 import { useLanguage } from "@/context/LanguageContext"
+import Reveal from "./Reveal"
 
 export default function Process() {
   const { t } = useLanguage()
@@ -8,7 +9,8 @@ export default function Process() {
   return (
     <section id="process" className="section bg-slate-50/70 border-t border-slate-200">
       <div className="container-custom">
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <Reveal>
+          <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="section-tag">
             {proc.tag}
           </span>
@@ -22,6 +24,7 @@ export default function Process() {
             {proc.subtitle}
           </p>
         </div>
+        </Reveal>
 
         <div className="hidden md:block relative">
           <div className="absolute top-[36px] left-[8%] right-[8%] h-0.5 bg-gradient-to-r from-blue-200 via-sky-400 to-emerald-400 -z-0" />

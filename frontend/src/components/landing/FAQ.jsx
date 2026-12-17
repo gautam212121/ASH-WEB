@@ -2,6 +2,7 @@
 import { useState } from "react"
 import { ChevronDown } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
+import Reveal from "./Reveal"
 
 export default function FAQ() {
   const { t } = useLanguage()
@@ -13,7 +14,8 @@ export default function FAQ() {
   return (
     <section id="faq" className="section bg-white border-t border-slate-200">
       <div className="container-custom">
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <Reveal>
+          <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="section-tag">
             {faqData.tag}
           </span>
@@ -27,6 +29,7 @@ export default function FAQ() {
             {faqData.subtitle}
           </p>
         </div>
+        </Reveal>
 
         <div className="max-w-3xl mx-auto space-y-3.5">
           {faqData.items.map((item, i) => {

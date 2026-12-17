@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import { useSiteHeaderConfig } from "@/context/SiteContentContext"
 import { buildWhatsAppUrl } from "@/lib/data"
+import Reveal from "./Reveal"
 
 export default function FinalCTA() {
   const { lang, t } = useLanguage()
@@ -14,7 +15,8 @@ export default function FinalCTA() {
       <div className="absolute top-0 left-10 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-10 w-[30rem] h-[30rem] bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="container-custom relative text-center">
+      <Reveal>
+        <div className="container-custom relative text-center">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold leading-tight max-w-3xl mx-auto">
           {cta.title}{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400">
@@ -42,6 +44,7 @@ export default function FinalCTA() {
           </a>
         </div>
       </div>
+      </Reveal>
     </section>
   )
 }

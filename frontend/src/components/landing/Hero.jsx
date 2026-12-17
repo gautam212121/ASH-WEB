@@ -49,57 +49,46 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-[90vh] flex flex-col justify-between overflow-hidden bg-[#07070c] text-white pt-32 sm:pt-36 pb-8"
+      className="relative mt-[72px] min-h-[78vh] flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0e4a7b] via-[#1b5ea3] to-[#0b2545] text-white"
     >
-      {/* Full-Bleed Background Media or Dark Ambient Backdrop */}
-      {backdropUrl ? (
+      {/* Uploaded CMS Background Image */}
+      {backdropUrl && (
         <img
           src={backdropUrl}
           alt={currentSlide?.title || titleHighlight || 'ASHWeb IT Services'}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55 transition-opacity duration-700"
-        />
-      ) : (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 75% 35%, rgba(124, 58, 237, 0.35), transparent 55%), linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)',
-            backgroundSize: '100% 100%, 48px 48px, 48px 48px'
-          }}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45 transition-opacity duration-700"
         />
       )}
 
-      {/* Left-to-Right & Top/Bottom Dark Scrims for High Text Contrast */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07070c] via-[#07070c]/88 to-[#07070c]/35" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-[#07070c]/75" />
+      {/* Blue Tint + Crisp Engineering Grid Overlay (matching reference Hero) */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a2f52]/90 via-[#12487d]/70 to-[#0d3b66]/45" />
+      <div className="hero-tech-grid pointer-events-none absolute inset-0 opacity-50" />
 
-      {/* Main Content */}
-      <div className="container-custom relative z-10 flex-1 flex items-center py-8 sm:py-12">
+      {/* Main Hero Content */}
+      <div className="container-custom relative z-10 flex-1 flex items-center py-16 sm:py-20 lg:py-24">
         <div className="w-full grid items-end gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8 max-w-2xl">
+          <div className="lg:col-span-8 max-w-3xl">
             {tag && (
-              <div className="inline-flex items-center rounded-full border border-violet-500/35 bg-violet-500/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-violet-200 mb-5">
+              <div className="hero-reveal inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-blue-100 backdrop-blur-xs mb-6">
                 <span>{tag}</span>
               </div>
             )}
 
-            <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[4rem]">
+            <h1 className="hero-reveal hero-reveal-delay-1 font-display text-3xl sm:text-5xl lg:text-[3.75rem] font-extrabold leading-[1.08] tracking-tight text-white drop-shadow-sm">
               <span className="block">{titleLine1}</span>
-              <span className="block bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                {titleHighlight}
-              </span>
-              <span className="block text-slate-100">{titleLine2}</span>
+              <span className="block text-sky-200">{titleHighlight}</span>
+              <span className="block text-white">{titleLine2}</span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+            <p className="hero-reveal hero-reveal-delay-2 mt-6 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-blue-50/95">
               {subtitle}
             </p>
 
-            {/* Pill CTA Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            {/* Clean Action Row */}
+            <div className="hero-reveal hero-reveal-delay-3 mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center rounded-full bg-violet-700 hover:bg-violet-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition-all group"
+                className="inline-flex items-center justify-center rounded-full bg-white text-blue-900 hover:bg-blue-50 px-7 py-3.5 text-sm font-bold shadow-lg transition-all group"
               >
                 <span>{primaryCta}</span>
                 <ArrowRight size={16} className="ml-2 transition-transform group-hover:translate-x-1" />
@@ -107,7 +96,7 @@ export default function Hero() {
 
               <a
                 href="#services"
-                className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/5 hover:bg-white/15 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-all"
+                className="inline-flex items-center justify-center rounded-full border border-white/50 bg-white/10 hover:bg-white/20 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-all"
               >
                 <span>{secondaryCta}</span>
               </a>
@@ -116,20 +105,20 @@ export default function Hero() {
                 href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-6 py-3.5 text-sm font-semibold text-emerald-200 transition-all"
+                className="inline-flex items-center justify-center rounded-full border border-emerald-300/60 bg-emerald-500/20 hover:bg-emerald-500/35 px-6 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs transition-all"
               >
                 <span>{whatsappCta}</span>
               </a>
             </div>
           </div>
 
-          {/* Minimal Slide Caption & Controls (Only when CMS slides exist) */}
+          {/* Minimal Dynamic Slide Info Card when CMS slides exist */}
           {currentSlide && (
             <div className="lg:col-span-4 lg:justify-self-end w-full max-w-sm">
-              <div className="rounded-2xl border border-white/15 bg-black/55 p-4 backdrop-blur-md">
+              <div className="rounded-2xl border border-white/20 bg-slate-950/65 p-5 backdrop-blur-md shadow-2xl">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                    {currentSlide.badge || 'Featured Showcase'}
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                    {currentSlide.badge || 'Featured Project'}
                   </span>
                   {currentSlide.projectType && (
                     <span className="text-[10px] font-medium text-slate-300">
@@ -138,31 +127,31 @@ export default function Hero() {
                   )}
                 </div>
 
-                <div className="mt-1.5 text-sm font-bold text-white">
+                <div className="mt-1.5 text-base font-bold text-white">
                   {currentSlide.title}
                 </div>
                 {currentSlide.description && (
-                  <p className="mt-1 text-xs text-slate-300 line-clamp-2">
+                  <p className="mt-1.5 text-xs text-slate-200 line-clamp-2 leading-relaxed">
                     {currentSlide.description}
                   </p>
                 )}
 
-                <div className="mt-3 flex items-center justify-between pt-2.5 border-t border-white/10">
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/15">
                   {currentSlide.demoUrl ? (
                     <a
                       href={currentSlide.demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-violet-300 hover:text-white transition-colors"
+                      className="text-xs font-semibold text-sky-300 hover:text-white transition-colors"
                     >
                       {currentSlide.ctaLabel || 'View Demo'} →
                     </a>
                   ) : (
                     <a
                       href="#contact"
-                      className="text-xs font-semibold text-violet-300 hover:text-white transition-colors"
+                      className="text-xs font-semibold text-sky-300 hover:text-white transition-colors"
                     >
-                      {currentSlide.ctaLabel || 'Request Solution'} →
+                      {currentSlide.ctaLabel || 'Request Similar Solution'} →
                     </a>
                   )}
 
@@ -171,7 +160,7 @@ export default function Hero() {
                       <button
                         type="button"
                         onClick={() => setSlideIdx((safeIdx - 1 + activeSlides.length) % activeSlides.length)}
-                        className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white/10 cursor-pointer"
+                        className="w-7 h-7 rounded-full border border-white/25 flex items-center justify-center text-white hover:bg-white/15 cursor-pointer"
                         aria-label="Previous slide"
                       >
                         <ChevronLeft size={14} />
@@ -179,7 +168,7 @@ export default function Hero() {
                       <button
                         type="button"
                         onClick={() => setSlideIdx((safeIdx + 1) % activeSlides.length)}
-                        className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white/10 cursor-pointer"
+                        className="w-7 h-7 rounded-full border border-white/25 flex items-center justify-center text-white hover:bg-white/15 cursor-pointer"
                         aria-label="Next slide"
                       >
                         <ChevronRight size={14} />
@@ -193,30 +182,26 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Bottom Highlights & Scroll Indicator */}
-      <div className="container-custom relative z-10 pt-6 border-t border-white/10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div className="grid grid-cols-3 gap-6 sm:gap-10">
+      {/* Bottom Bar */}
+      <div className="relative z-10 border-t border-white/15 bg-slate-950/35 backdrop-blur-xs">
+        <div className="container-custom py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-6 sm:gap-10">
             {fallback.bottomHighlights.map((item) => (
-              <div key={item.value}>
-                <div className="text-lg sm:text-2xl font-display font-extrabold text-violet-400 tracking-tight">
+              <div key={item.value} className="flex items-baseline gap-2">
+                <span className="text-sm sm:text-base font-display font-extrabold text-sky-200">
                   {item.value}
-                </div>
-                <div className="mt-0.5 text-[11px] font-medium text-slate-400">
+                </span>
+                <span className="text-xs text-blue-100/80">
                   {item.label}
-                </div>
+                </span>
               </div>
             ))}
           </div>
-
           <a
             href="#services"
-            className="hidden md:inline-flex flex-col items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 hover:text-white transition-colors"
+            className="text-xs font-semibold uppercase tracking-widest text-blue-100/90 hover:text-white transition-colors"
           >
-            <span className="w-5 h-8 rounded-full border border-slate-400/60 flex items-start justify-center p-1">
-              <span className="w-1 h-1.5 rounded-full bg-slate-300" />
-            </span>
-            <span>Scroll to explore</span>
+            {lang === 'hi' ? 'नीचे स्क्रॉल करें ↓' : 'Explore Services ↓'}
           </a>
         </div>
       </div>
