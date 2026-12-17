@@ -49,20 +49,19 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative mt-[72px] min-h-[78vh] flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0e4a7b] via-[#1b5ea3] to-[#0b2545] text-white"
+      className="relative mt-[72px] min-h-[78vh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white"
     >
-      {/* Uploaded CMS Background Image */}
+      {/* Clean Full-Bleed CMS Background Image */}
       {backdropUrl && (
         <img
           src={backdropUrl}
           alt={currentSlide?.title || titleHighlight || 'ASHWeb IT Services'}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45 transition-opacity duration-700"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700"
         />
       )}
 
-      {/* Blue Tint + Crisp Engineering Grid Overlay (matching reference Hero) */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a2f52]/90 via-[#12487d]/70 to-[#0d3b66]/45" />
-      <div className="hero-tech-grid pointer-events-none absolute inset-0 opacity-50" />
+      {/* Subtle Left-Side Scrim Only for Text Readability */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/35 to-transparent" />
 
       {/* Main Hero Content */}
       <div className="container-custom relative z-10 flex-1 flex items-center py-16 sm:py-20 lg:py-24">

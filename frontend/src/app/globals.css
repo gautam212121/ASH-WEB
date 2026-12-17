@@ -180,13 +180,6 @@ h1, h2, h3, h4, h5, h6,
   color: transparent;
 }
 
-.hero-tech-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
 .reveal-section {
   opacity: 0;
   transform: translateY(18px);
