@@ -96,14 +96,14 @@ export default function Header() {
             href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex whitespace-nowrap border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-lg items-center transition-all"
+            className="btn-corner btn-corner-emerald hidden sm:flex whitespace-nowrap border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-lg items-center transition-all"
           >
             <span>{whatsappText}</span>
           </a>
 
           <Link
             href="/contact"
-            className="hidden sm:inline-flex whitespace-nowrap bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all"
+            className="btn-corner btn-corner-blue hidden sm:inline-flex whitespace-nowrap bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all"
           >
             {ctaText}
           </Link>

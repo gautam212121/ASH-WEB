@@ -40,7 +40,7 @@ export default function FAQPage() {
             return (
               <div
                 key={idx}
-                className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
+                className={`corner-card bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
                   isOpen ? "border-blue-500 shadow-md ring-1 ring-blue-500/20" : "border-slate-200 shadow-2xs hover:border-slate-300"
                 }`}
               >
@@ -87,7 +87,7 @@ export default function FAQPage() {
             href={buildWhatsAppUrl(lang, "[General Question from FAQ page]", siteHeader.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-md transition-all"
+            className="btn btn-whatsapp px-5 py-2.5 rounded-xl text-sm shadow-md"
           >
             <span>{lang === "hi" ? "WhatsApp पर सीधे पूछें" : "Chat Directly on WhatsApp"}</span>
           </a>

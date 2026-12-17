@@ -28,10 +28,10 @@ export default function Packages() {
           {p.items.map((pkg, i) => (
             <div
               key={i}
-              className={`relative bg-white rounded-3xl border p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
+              className={`corner-card relative bg-white rounded-3xl border p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
                 pkg.popular
                   ? "border-blue-600 shadow-2xl shadow-blue-700/15 ring-2 ring-blue-600/20"
-                  : "border-slate-200 shadow-xs hover:shadow-lg hover:border-slate-300"
+                  : "border-slate-200 shadow-xs hover:shadow-lg hover:border-blue-300"
               }`}
             >
               {pkg.popular && (
@@ -80,7 +80,7 @@ export default function Packages() {
 
               <a
                 href="#contact"
-                className={`btn btn-lg w-full group rounded-xl ${
+                className={`btn btn-corner-blue btn-lg w-full group rounded-xl ${
                   pkg.popular
                     ? "bg-blue-700 text-white hover:bg-blue-800 shadow-md shadow-blue-700/25"
                     : "bg-slate-100 text-slate-800 hover:bg-blue-700 hover:text-white"

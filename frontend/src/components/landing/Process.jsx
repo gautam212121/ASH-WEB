@@ -1,6 +1,9 @@
 'use client';
+import { Search, Pencil, Code2, Bug, Rocket } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import Reveal from "./Reveal"
+
+const STEP_ICONS = [Search, Pencil, Code2, Bug, Rocket]
 
 export default function Process() {
   const { t } = useLanguage()
@@ -27,46 +30,50 @@ export default function Process() {
         </Reveal>
 
         <div className="hidden md:block relative">
-          <div className="absolute top-[36px] left-[8%] right-[8%] h-0.5 bg-gradient-to-r from-blue-200 via-sky-400 to-emerald-400 -z-0" />
+          <div className="absolute top-10 left-[10%] right-[10%] h-px bg-slate-200 z-0" />
 
           <div className="grid grid-cols-5 gap-4 relative z-10">
-            {proc.steps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center text-center px-2">
-                <div className="w-18 h-18 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center shadow-lg shadow-blue-700/20 ring-4 ring-white mb-5">
-                  <span className="text-lg font-display font-extrabold text-white">
-                    0{i + 1}
-                  </span>
+            {proc.steps.map((step, i) => {
+              const StepIcon = STEP_ICONS[i] || Rocket
+              return (
+                <div key={i} className="group flex flex-col items-center text-center px-2">
+                  <div className="btn-corner btn-corner-blue w-20 h-20 rounded-full border-2 border-blue-700 bg-white text-blue-700 group-hover:bg-blue-700 group-hover:text-white group-hover:border-blue-700 group-hover:shadow-lg group-hover:shadow-blue-700/25 group-hover:-translate-y-0.5 flex items-center justify-center transition-all duration-300 mb-5">
+                    <StepIcon size={26} strokeWidth={2} />
+                  </div>
+                  <h3 className="text-base font-display font-bold text-slate-900 leading-snug">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                    {step.desc}
+                  </p>
                 </div>
-                <h3 className="text-base font-display font-bold text-slate-900 leading-snug">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
 
         <div className="md:hidden relative pl-8">
-          <div className="absolute top-0 bottom-0 left-[19px] w-0.5 bg-gradient-to-b from-blue-300 via-blue-600 to-emerald-400" />
+          <div className="absolute top-0 bottom-0 left-[19px] w-0.5 bg-slate-200" />
 
           <div className="space-y-8">
-            {proc.steps.map((step, i) => (
-              <div key={i} className="relative flex items-start gap-4">
-                <div className="absolute -left-8 top-0 z-10 w-10 h-10 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center shadow-md shadow-blue-700/25 ring-4 ring-white text-xs font-bold text-white">
-                  0{i + 1}
+            {proc.steps.map((step, i) => {
+              const StepIcon = STEP_ICONS[i] || Rocket
+              return (
+                <div key={i} className="relative flex items-start gap-4">
+                  <div className="absolute -left-8 top-0 z-10 w-10 h-10 rounded-full border-2 border-blue-700 bg-white text-blue-700 flex items-center justify-center shadow-sm">
+                    <StepIcon size={17} strokeWidth={2} />
+                  </div>
+                  <div className="corner-card bg-white border border-slate-200 rounded-2xl p-5 flex-1 shadow-2xs hover:border-blue-300 transition-all duration-300">
+                    <h3 className="text-base font-display font-bold text-slate-900">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
                 </div>
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 flex-1 shadow-2xs">
-                  <h3 className="text-base font-display font-bold text-slate-900">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </div>

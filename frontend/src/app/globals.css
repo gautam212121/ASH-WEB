@@ -79,6 +79,9 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,6 +92,24 @@ h1, h2, h3, h4, h5, h6,
   touch-action: manipulation;
   user-select: none;
 }
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(45deg, rgba(29, 78, 216, 0.34) 0%, rgba(8, 145, 178, 0.28) 55%, rgba(67, 56, 202, 0.22) 100%);
+  background-size: 200% 200%;
+  clip-path: circle(0% at 0% 100%);
+  opacity: 0;
+  transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.btn:hover:not(:disabled)::before,
+.btn:focus-visible:not(:disabled)::before {
+  clip-path: circle(160% at 0% 100%);
+  opacity: 1;
+  animation: corner-flow 2.8s ease infinite;
+}
 .btn:active {
   transform: scale(0.98);
 }
@@ -97,6 +118,10 @@ h1, h2, h3, h4, h5, h6,
   background-color: #1d4ed8;
   color: #ffffff;
   box-shadow: 0 10px 15px -3px rgba(29, 78, 216, 0.25);
+}
+.btn-primary::before {
+  background: linear-gradient(45deg, #1e3a8a 0%, #1d4ed8 48%, #0284c7 100%);
+  background-size: 200% 200%;
 }
 .btn-primary:hover {
   background-color: #1e40af;
@@ -109,6 +134,10 @@ h1, h2, h3, h4, h5, h6,
   color: #ffffff;
   box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.25);
 }
+.btn-whatsapp::before {
+  background: linear-gradient(45deg, #065f46 0%, #059669 50%, #10b981 100%);
+  background-size: 200% 200%;
+}
 .btn-whatsapp:hover {
   background-color: #20ba5a;
   transform: translateY(-2px);
@@ -120,9 +149,126 @@ h1, h2, h3, h4, h5, h6,
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
+.btn-secondary::before {
+  background: linear-gradient(45deg, rgba(29, 78, 216, 0.26) 0%, rgba(8, 145, 178, 0.2) 55%, rgba(67, 56, 202, 0.14) 100%);
+  background-size: 200% 200%;
+}
 .btn-secondary:hover {
   background-color: #f8fafc;
-  border-color: #cbd5e1;
+  border-color: #93c5fd;
+}
+
+.btn-corner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(45deg, rgba(29, 78, 216, 0.28) 0%, rgba(8, 145, 178, 0.22) 55%, rgba(67, 56, 202, 0.15) 100%);
+  background-size: 200% 200%;
+  clip-path: circle(0% at 0% 100%);
+  opacity: 0;
+  transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.btn-corner:hover::before,
+.btn-corner:focus-visible::before {
+  clip-path: circle(160% at 0% 100%);
+  opacity: 1;
+  animation: corner-flow 2.8s ease infinite;
+}
+.btn-corner-blue::before {
+  background: linear-gradient(45deg, #1e3a8a 0%, #1d4ed8 48%, #0284c7 100%);
+  background-size: 200% 200%;
+}
+.btn-corner-emerald::before {
+  background: linear-gradient(45deg, rgba(5, 150, 105, 0.32) 0%, rgba(13, 148, 136, 0.24) 100%);
+  background-size: 200% 200%;
+}
+.btn-corner-hero-glass::before {
+  background: linear-gradient(45deg, rgba(30, 64, 175, 0.68) 0%, rgba(29, 78, 216, 0.62) 55%, rgba(14, 116, 144, 0.55) 100%);
+  background-size: 200% 200%;
+}
+.btn-corner-hero-emerald::before {
+  background: linear-gradient(45deg, rgba(5, 150, 105, 0.68) 0%, rgba(16, 185, 129, 0.58) 100%);
+  background-size: 200% 200%;
+}
+
+.corner-card {
+  position: relative;
+  isolation: isolate;
+}
+.corner-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    45deg,
+    rgba(29, 78, 216, 0.28) 0%,
+    rgba(8, 145, 178, 0.2) 38%,
+    rgba(67, 56, 202, 0.12) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 200%;
+  clip-path: circle(0% at 0% 100%);
+  opacity: 0;
+  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+.corner-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 0% 100%, rgba(29, 78, 216, 0.36) 0%, rgba(30, 64, 175, 0.2) 34%, transparent 64%);
+  clip-path: circle(0% at 0% 100%);
+  opacity: 0;
+  transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+.corner-card:hover::before,
+.corner-card:focus-within::before {
+  clip-path: circle(155% at 0% 100%);
+  opacity: 1;
+  animation: corner-flow 3.2s ease infinite;
+}
+.corner-card:hover::after,
+.corner-card:focus-within::after {
+  clip-path: circle(120% at 0% 100%);
+  opacity: 1;
+}
+.corner-card-red::before {
+  background: linear-gradient(
+    45deg,
+    rgba(220, 38, 38, 0.28) 0%,
+    rgba(225, 29, 72, 0.18) 40%,
+    rgba(234, 88, 12, 0.1) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 200%;
+}
+.corner-card-red::after {
+  background: radial-gradient(circle at 0% 100%, rgba(220, 38, 38, 0.36) 0%, rgba(225, 29, 72, 0.18) 34%, transparent 64%);
+}
+.corner-card-emerald::before {
+  background: linear-gradient(
+    45deg,
+    rgba(5, 150, 105, 0.3) 0%,
+    rgba(13, 148, 136, 0.2) 40%,
+    rgba(8, 145, 178, 0.11) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 200%;
+}
+.corner-card-emerald::after {
+  background: radial-gradient(circle at 0% 100%, rgba(5, 150, 105, 0.38) 0%, rgba(13, 148, 136, 0.2) 34%, transparent 64%);
 }
 
 .btn-lg {
@@ -204,11 +350,24 @@ h1, h2, h3, h4, h5, h6,
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes corner-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal,
-  .reveal-section {
-    animation: none;
+  .reveal-section,
+  .btn::before,
+  .btn-corner::before,
+  .corner-card::before,
+  .corner-card::after {
+    animation: none !important;
     transition: none;
+  }
+  .hero-reveal,
+  .reveal-section {
     opacity: 1;
     transform: none;
   }

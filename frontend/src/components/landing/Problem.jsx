@@ -27,7 +27,7 @@ export default function Problem() {
           {p.items.map((item, i) => (
             <div
               key={i}
-              className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs hover:shadow-lg hover:border-red-200 transition-all duration-300"
+              className="corner-card corner-card-red bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs hover:shadow-lg hover:border-red-300 hover:-translate-y-0.5 transition-all duration-300"
             >
               <div className="text-xs font-bold text-red-600 uppercase tracking-wider mb-3">
                 0{i + 1}

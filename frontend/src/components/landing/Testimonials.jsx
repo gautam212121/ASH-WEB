@@ -33,7 +33,7 @@ export default function Testimonials() {
           {test.items.map((item, i) => (
             <div
               key={i}
-              className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:border-blue-200 transition-all duration-300"
+              className="corner-card bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-300"
             >
               <div>
                 <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-3">

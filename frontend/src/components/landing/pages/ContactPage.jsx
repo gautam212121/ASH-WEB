@@ -74,7 +74,7 @@ export default function ContactPage() {
               href={card.href}
               target={card.isExternal ? "_blank" : undefined}
               rel={card.isExternal ? "noopener noreferrer" : undefined}
-              className={`p-6 rounded-2xl border transition-all duration-300 block shadow-sm hover:shadow-md ${card.color}`}
+              className={`corner-card p-6 rounded-2xl border transition-all duration-300 block shadow-sm hover:shadow-md hover:border-blue-300 ${card.color}`}
             >
               <h3 className="font-display font-bold text-slate-900 text-base mb-1">
                 {card.title}

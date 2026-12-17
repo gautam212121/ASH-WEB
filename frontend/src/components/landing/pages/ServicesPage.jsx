@@ -127,7 +127,7 @@ export default function ServicesPage() {
               <div
                 key={srv?.id || idx}
                 id={srv?.id || undefined}
-                className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs hover:shadow-lg transition-all duration-300"
+                className="corner-card bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs hover:shadow-lg hover:border-blue-300 transition-all duration-300"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                   <div>

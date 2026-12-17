@@ -45,7 +45,7 @@ export default function Services() {
               return (
                 <div
                   key={service?.id || i}
-                  className="bg-slate-50/70 rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:bg-white hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between"
+                  className="corner-card bg-slate-50/70 rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:bg-white hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start gap-3">

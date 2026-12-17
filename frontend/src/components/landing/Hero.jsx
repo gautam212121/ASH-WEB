@@ -87,7 +87,7 @@ export default function Hero() {
             <div className="hero-reveal hero-reveal-delay-3 mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center rounded-full bg-white text-blue-900 hover:bg-blue-50 px-7 py-3.5 text-sm font-bold shadow-lg transition-all group"
+                className="btn-corner inline-flex items-center justify-center rounded-full bg-white text-blue-900 hover:bg-blue-50 px-7 py-3.5 text-sm font-bold shadow-lg transition-all group"
               >
                 <span>{primaryCta}</span>
                 <ArrowRight size={16} className="ml-2 transition-transform group-hover:translate-x-1" />
@@ -95,7 +95,7 @@ export default function Hero() {
 
               <a
                 href="#services"
-                className="inline-flex items-center justify-center rounded-full border border-white/50 bg-white/10 hover:bg-white/20 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-all"
+                className="btn-corner btn-corner-hero-glass inline-flex items-center justify-center rounded-full border border-white/50 bg-white/10 hover:bg-white/20 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-all"
               >
                 <span>{secondaryCta}</span>
               </a>
@@ -104,7 +104,7 @@ export default function Hero() {
                 href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-emerald-300/60 bg-emerald-500/20 hover:bg-emerald-500/35 px-6 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs transition-all"
+                className="btn-corner btn-corner-hero-emerald inline-flex items-center justify-center rounded-full border border-emerald-300/60 bg-emerald-500/20 hover:bg-emerald-500/35 px-6 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs transition-all"
               >
                 <span>{whatsappCta}</span>
               </a>
@@ -114,7 +114,7 @@ export default function Hero() {
           {/* Minimal Dynamic Slide Info Card when CMS slides exist */}
           {currentSlide && (
             <div className="lg:col-span-4 lg:justify-self-end w-full max-w-sm">
-              <div className="rounded-2xl border border-white/20 bg-slate-950/65 p-5 backdrop-blur-md shadow-2xl">
+              <div className="corner-card rounded-2xl border border-white/20 bg-slate-950/65 p-5 backdrop-blur-md shadow-2xl">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
                     {currentSlide.badge || 'Featured Project'}

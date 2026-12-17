@@ -1,6 +1,9 @@
 'use client';
+import { Search, Pencil, Code2, Bug, Rocket } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
+
+const STEP_ICONS = [Search, Pencil, Code2, Bug, Rocket]
 
 export default function ProcessPage() {
   const { lang, t } = useLanguage()
@@ -95,14 +98,16 @@ export default function ProcessPage() {
         <div className="space-y-8 relative">
           <div className="hidden md:block absolute left-8 top-10 bottom-10 w-0.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-blue-300 -z-0" />
 
-          {detailedSteps.map((step, idx) => (
-            <div
-              key={idx}
-              className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-lg transition-all duration-300 md:ml-16 hover:border-blue-400"
-            >
-              <div className="md:absolute md:-left-16 md:top-8 mb-4 md:mb-0 w-12 h-12 rounded-2xl bg-blue-600 text-white font-display font-black text-lg flex items-center justify-center shadow-lg shadow-blue-600/30 ring-4 ring-white z-10">
-                {step.num}
-              </div>
+          {detailedSteps.map((step, idx) => {
+            const StepIcon = STEP_ICONS[idx] || Rocket
+            return (
+              <div
+                key={idx}
+                className="group corner-card relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-lg transition-all duration-300 md:ml-16 hover:border-blue-400"
+              >
+                <div className="md:absolute md:-left-16 md:top-8 mb-4 md:mb-0 w-12 h-12 rounded-full border-2 border-blue-700 bg-white text-blue-700 group-hover:bg-blue-700 group-hover:text-white flex items-center justify-center shadow-md ring-4 ring-white z-10 transition-all duration-300">
+                  <StepIcon size={20} strokeWidth={2} />
+                </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
@@ -130,8 +135,9 @@ export default function ProcessPage() {
                   ))}
                 </div>
               </div>
-            </div>
-          ))}
+              </div>
+            )
+          })}
         </div>
       </section>
 

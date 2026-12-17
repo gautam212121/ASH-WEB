@@ -37,10 +37,10 @@ export default function FAQ() {
             return (
               <div
                 key={i}
-                className={`border rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
+                className={`corner-card border rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
                   isOpen
                     ? "border-blue-400 bg-blue-50/25 shadow-md shadow-blue-700/5"
-                    : "border-slate-200 bg-white hover:border-slate-300"
+                    : "border-slate-200 bg-white hover:border-blue-300"
                 }`}
               >
                 <button

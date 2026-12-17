@@ -48,9 +48,9 @@ export default function PortfolioPage() {
               <button
                 key={f.id}
                 onClick={() => setSelectedFilter(f.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                className={`btn-corner px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   selectedFilter === f.id
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                    ? "btn-corner-blue bg-blue-600 text-white shadow-md shadow-blue-500/20"
                     : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                 }`}
               >
@@ -86,7 +86,7 @@ export default function PortfolioPage() {
             {filteredItems.map((item, idx) => (
               <div
                 key={item.id || idx}
-                className="group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden"
+                className="corner-card group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden"
               >
                 <div className={`h-44 bg-gradient-to-br ${item.gradient || 'from-blue-600 to-cyan-500'} p-6 flex flex-col justify-between text-white relative overflow-hidden`}>
                   {item.imageUrl ? (
@@ -147,7 +147,7 @@ export default function PortfolioPage() {
                     href={buildWhatsAppUrl(lang, `[IT Solution Inquiry: ${item.client || item.title}]`, siteHeader.whatsapp)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 border border-blue-200 hover:border-blue-600 bg-blue-50/60 hover:bg-blue-600 text-blue-700 hover:text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all group/btn"
+                    className="btn-corner btn-corner-blue w-full inline-flex items-center justify-center gap-2 border border-blue-200 hover:border-blue-600 bg-blue-50/60 hover:bg-blue-600 text-blue-700 hover:text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all group/btn"
                   >
                     <span>{port.ctaLabel}</span>
                     <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />

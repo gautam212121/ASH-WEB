@@ -74,10 +74,10 @@ export default function PricingPage() {
           {pack.items.map((item, idx) => (
             <div
               key={idx}
-              className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all duration-300 ${
+              className={`corner-card relative rounded-3xl p-7 flex flex-col justify-between transition-all duration-300 ${
                 item.popular
                   ? "bg-slate-900 text-white shadow-2xl shadow-blue-900/30 ring-2 ring-blue-500"
-                  : "bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-lg"
+                  : "bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-lg hover:border-blue-300"
               }`}
             >
               {item.popular && (
@@ -126,7 +126,7 @@ export default function PricingPage() {
               <div className="mt-8 pt-6 border-t border-slate-200/20">
                 <a
                   href="#contact"
-                  className={`w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                  className={`btn-corner btn-corner-blue w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
                     item.popular
                       ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
                       : "bg-slate-900 hover:bg-slate-800 text-white"
