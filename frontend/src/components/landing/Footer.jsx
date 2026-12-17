@@ -48,10 +48,10 @@ export default function Footer() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-2.5 w-fit">
-              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-display font-black text-sm shadow-sm">
+              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-logo font-extrabold text-sm shadow-sm">
                 {siteHeader.brandShort}
               </div>
-              <span className="text-xl font-display font-extrabold text-white tracking-tight">
+              <span className="text-xl font-logo font-extrabold text-white tracking-tight">
                 {siteHeader.brandName}
               </span>
             </Link>

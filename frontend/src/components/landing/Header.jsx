@@ -50,11 +50,11 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-700 flex items-center justify-center text-white font-display font-black text-base shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-700 flex items-center justify-center text-white font-logo font-extrabold text-base shadow-sm">
             {siteHeader.brandShort}
           </div>
           <div className="leading-none">
-            <span className="font-display font-extrabold text-lg text-slate-900 tracking-tight block">
+            <span className="font-logo font-extrabold text-lg text-slate-900 tracking-tight block">
               {siteHeader.brandName}
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-700 block mt-0.5">
@@ -71,7 +71,7 @@ export default function Header() {
                 href={l.to}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="whitespace-nowrap text-[13px] font-semibold tracking-wide text-slate-600 hover:text-blue-700 transition-colors"
+                className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-slate-600 hover:text-blue-700 transition-colors"
               >
                 {l.label}
               </a>
@@ -79,7 +79,7 @@ export default function Header() {
               <Link
                 key={l.to + l.label}
                 href={l.to}
-                className={`whitespace-nowrap text-[13px] font-semibold tracking-wide transition-colors ${
+                className={`whitespace-nowrap text-xs font-semibold uppercase tracking-wider transition-colors ${
                   isActive(l.to)
                     ? "text-blue-700"
                     : "text-slate-600 hover:text-blue-700"
@@ -129,7 +129,7 @@ export default function Header() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  className="py-2 px-3 rounded-lg font-medium transition-colors text-sm text-slate-700 hover:bg-slate-50"
+                  className="py-2 px-3 rounded-lg font-semibold uppercase tracking-wider transition-colors text-xs text-slate-700 hover:bg-slate-50"
                 >
                   {l.label}
                 </a>
@@ -138,7 +138,7 @@ export default function Header() {
                   key={l.to + l.label}
                   href={l.to}
                   onClick={() => setOpen(false)}
-                  className={`py-2 px-3 rounded-lg font-medium transition-colors text-sm ${
+                  className={`py-2 px-3 rounded-lg font-semibold uppercase tracking-wider transition-colors text-xs ${
                     isActive(l.to)
                       ? "bg-blue-50 text-blue-700 font-bold"
                       : "text-slate-700 hover:bg-slate-50"

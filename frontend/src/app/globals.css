@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -6,16 +6,45 @@
   --foreground: #0f172a;
 }
 
-body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
+@layer base {
+  html,
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.18;
+  }
+
+  p {
+    line-height: 1.65;
+    letter-spacing: -0.004em;
+  }
+
+  button,
+  [role="button"] {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 600;
+  }
 }
 
-h1, h2, h3, h4, h5, h6,
 .font-display {
-  font-family: 'Sora', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.028em;
+}
+
+.font-logo {
+  font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 /* Custom Sleek Scrollbar */
@@ -85,7 +114,9 @@ h1, h2, h3, h4, h5, h6,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 600;
+  letter-spacing: -0.01em;
   border-radius: 0.75rem;
   transition: all 0.3s;
   cursor: pointer;
@@ -98,7 +129,7 @@ h1, h2, h3, h4, h5, h6,
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(45deg, rgba(29, 78, 216, 0.34) 0%, rgba(8, 145, 178, 0.28) 55%, rgba(67, 56, 202, 0.22) 100%);
+  background: linear-gradient(45deg, rgba(59, 130, 246, 0.24) 0%, rgba(14, 165, 233, 0.2) 55%, rgba(99, 102, 241, 0.14) 100%);
   background-size: 200% 200%;
   clip-path: circle(0% at 0% 100%);
   opacity: 0;
@@ -117,10 +148,11 @@ h1, h2, h3, h4, h5, h6,
 .btn-primary {
   background-color: #1d4ed8;
   color: #ffffff;
+  font-weight: 700;
   box-shadow: 0 10px 15px -3px rgba(29, 78, 216, 0.25);
 }
 .btn-primary::before {
-  background: linear-gradient(45deg, #1e3a8a 0%, #1d4ed8 48%, #0284c7 100%);
+  background: linear-gradient(45deg, #2563eb 0%, #0ea5e9 52%, #38bdf8 100%);
   background-size: 200% 200%;
 }
 .btn-primary:hover {
@@ -132,10 +164,11 @@ h1, h2, h3, h4, h5, h6,
 .btn-whatsapp {
   background-color: #25D366;
   color: #ffffff;
+  font-weight: 700;
   box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.25);
 }
 .btn-whatsapp::before {
-  background: linear-gradient(45deg, #065f46 0%, #059669 50%, #10b981 100%);
+  background: linear-gradient(45deg, #10b981 0%, #34d399 52%, #6ee7b7 100%);
   background-size: 200% 200%;
 }
 .btn-whatsapp:hover {
@@ -182,7 +215,7 @@ h1, h2, h3, h4, h5, h6,
   animation: corner-flow 2.8s ease infinite;
 }
 .btn-corner-blue::before {
-  background: linear-gradient(45deg, #1e3a8a 0%, #1d4ed8 48%, #0284c7 100%);
+  background: linear-gradient(45deg, #2563eb 0%, #0ea5e9 52%, #38bdf8 100%);
   background-size: 200% 200%;
 }
 .btn-corner-emerald::before {
@@ -211,9 +244,9 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: none;
   background: linear-gradient(
     45deg,
-    rgba(29, 78, 216, 0.28) 0%,
-    rgba(8, 145, 178, 0.2) 38%,
-    rgba(67, 56, 202, 0.12) 70%,
+    rgba(59, 130, 246, 0.2) 0%,
+    rgba(14, 165, 233, 0.14) 38%,
+    rgba(99, 102, 241, 0.08) 70%,
     rgba(255, 255, 255, 0) 100%
   );
   background-size: 200% 200%;
@@ -228,7 +261,7 @@ h1, h2, h3, h4, h5, h6,
   border-radius: inherit;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle at 0% 100%, rgba(29, 78, 216, 0.36) 0%, rgba(30, 64, 175, 0.2) 34%, transparent 64%);
+  background: radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.26) 0%, rgba(14, 165, 233, 0.14) 34%, transparent 64%);
   clip-path: circle(0% at 0% 100%);
   opacity: 0;
   transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
@@ -405,8 +438,8 @@ h1, h2, h3, h4, h5, h6,
   font-size: 1.5rem;
   font-weight: 800;
   color: #0f172a;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 @media (min-width: 640px) {
   .section-title {
@@ -429,7 +462,7 @@ h1, h2, h3, h4, h5, h6,
   font-size: 0.875rem;
   color: #475569;
   max-width: 42rem;
-  line-height: 1.625;
+  line-height: 1.68;
 }
 @media (min-width: 640px) {
   .section-subtitle {

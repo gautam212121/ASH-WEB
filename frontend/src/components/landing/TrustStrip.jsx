@@ -6,10 +6,10 @@ export default function TrustStrip() {
   const trust = t.trustStrip
 
   return (
-    <section className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 py-7 shadow-inner">
+    <section className="bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border-y border-blue-200/70 py-7">
       <div className="container-custom">
-        <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-3 text-center backdrop-blur-xs">
-          <p className="text-xs sm:text-sm font-semibold text-white">
+        <div className="corner-card rounded-2xl border border-blue-200/80 bg-white/90 px-5 py-3 text-center shadow-2xs">
+          <p className="text-xs sm:text-sm font-semibold text-slate-800">
             {trust.notice}
           </p>
         </div>
@@ -18,10 +18,10 @@ export default function TrustStrip() {
           {trust.logos.map((c, i) => (
             <div
               key={i}
-              className="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl px-3 py-2 text-center hover:bg-white/15 transition-all"
+              className="corner-card bg-white/95 border border-blue-200/80 rounded-xl px-3 py-2.5 text-center shadow-2xs hover:border-blue-400 hover:shadow-sm transition-all duration-300"
             >
-              <div className="text-xs font-bold text-white truncate">{c.name}</div>
-              <div className="text-[10px] text-blue-200 truncate">{c.type}</div>
+              <div className="text-xs font-bold text-slate-900 truncate">{c.name}</div>
+              <div className="text-[10px] font-medium text-blue-700 truncate">{c.type}</div>
             </div>
           ))}
         </div>

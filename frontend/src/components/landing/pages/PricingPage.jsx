@@ -2,6 +2,7 @@
 import { ArrowRight } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
+import PageBanner from "@/components/landing/PageBanner"
 
 export default function PricingPage() {
   const { lang, t } = useLanguage()
@@ -53,21 +54,14 @@ export default function PricingPage() {
   ]
 
   return (
-    <div className="pt-32 md:pt-36 pb-8">
-      <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <span>{pack.tag}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-          {pack.title}{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600">
-            {pack.titleHighlight}
-          </span>
-        </h1>
-        <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          {pack.subtitle}
-        </p>
-      </section>
+    <div className="pt-[72px] pb-8">
+      <PageBanner
+        image="/images/bg-design.webp"
+        tag={pack.tag}
+        title={pack.title}
+        titleHighlight={pack.titleHighlight}
+        subtitle={pack.subtitle}
+      />
 
       <section className="container-custom mb-20">
         <div className="grid md:grid-cols-3 gap-8 items-stretch">

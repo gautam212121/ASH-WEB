@@ -6,6 +6,7 @@ import { buildWhatsAppUrl } from "@/lib/data"
 import { resolveMediaUrl } from "@/lib/api"
 import { useSiteContent, useSiteHeaderConfig } from "@/context/SiteContentContext"
 import LeadForm from "@/components/landing/LeadForm"
+import PageBanner from "@/components/landing/PageBanner"
 
 export default function PortfolioPage() {
   const { lang, t } = useLanguage()
@@ -27,21 +28,14 @@ export default function PortfolioPage() {
     : items.filter(item => item.category === selectedFilter)
 
   return (
-    <div className="pt-32 md:pt-36 pb-8">
-      <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <span>{cms.tag || port.tag}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-          {cms.title || port.title}{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600">
-            {cms.titleHighlight || port.titleHighlight}
-          </span>
-        </h1>
-        <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          {cms.subtitle || port.subtitle}
-        </p>
-
+    <div className="pt-[72px] pb-8">
+      <PageBanner
+        image="/images/bg-office.jpg"
+        tag={cms.tag || port.tag}
+        title={cms.title || port.title}
+        titleHighlight={cms.titleHighlight || port.titleHighlight}
+        subtitle={cms.subtitle || port.subtitle}
+      >
         {categories.length > 0 && (
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
             {filters.map(f => (
@@ -51,7 +45,7 @@ export default function PortfolioPage() {
                 className={`btn-corner px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   selectedFilter === f.id
                     ? "btn-corner-blue bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    : "bg-white/90 hover:bg-white text-slate-700 border border-slate-200"
                 }`}
               >
                 {f.label}
@@ -59,7 +53,7 @@ export default function PortfolioPage() {
             ))}
           </div>
         )}
-      </section>
+      </PageBanner>
 
       <section className="container-custom mb-20">
         {!siteContent._loaded ? (

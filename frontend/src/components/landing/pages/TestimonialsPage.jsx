@@ -1,6 +1,7 @@
 'use client';
 import { useLanguage } from "@/context/LanguageContext"
 import LeadForm from "@/components/landing/LeadForm"
+import PageBanner from "@/components/landing/PageBanner"
 
 export default function TestimonialsPage() {
   const { lang, t } = useLanguage()
@@ -30,27 +31,20 @@ export default function TestimonialsPage() {
   const allStandards = [...test.items, ...extraStandards]
 
   return (
-    <div className="pt-32 md:pt-36 pb-8">
-      <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <span>{test.tag}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-          {test.title}{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600">
-            {test.titleHighlight}
-          </span>
-        </h1>
-        <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          {test.subtitle}
-        </p>
-
-        <div className="mt-8 inline-flex items-center bg-slate-50 border border-slate-200 px-6 py-3 rounded-2xl shadow-sm">
+    <div className="pt-[72px] pb-8">
+      <PageBanner
+        image="/images/bg-tech.webp"
+        tag={test.tag}
+        title={test.title}
+        titleHighlight={test.titleHighlight}
+        subtitle={test.subtitle}
+      >
+        <div className="mt-8 inline-flex items-center bg-white/90 border border-slate-200 px-6 py-3 rounded-2xl shadow-sm">
           <span className="text-sm font-bold text-slate-800">
             {test.ratingText}
           </span>
         </div>
-      </section>
+      </PageBanner>
 
       <section className="container-custom mb-20">
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

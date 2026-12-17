@@ -4,6 +4,7 @@ import { useLanguage } from "@/context/LanguageContext"
 import { useSiteContent, useSiteHeaderConfig } from "@/context/SiteContentContext"
 import { buildWhatsAppUrl } from "@/lib/data"
 import LeadForm from "@/components/landing/LeadForm"
+import PageBanner from "@/components/landing/PageBanner"
 
 export default function ServicesPage() {
   const { lang, t } = useLanguage()
@@ -82,38 +83,29 @@ export default function ServicesPage() {
   const itemsToRender = cmsItems.length > 0 ? cmsItems : defaultDetailedServices
 
   return (
-    <div className="pt-28 pb-8">
-      <section className="bg-gradient-to-b from-slate-50 via-white to-white py-8 border-b border-slate-200">
-        <div className="container-custom text-center max-w-3xl mx-auto">
-          <span className="section-tag">
-            {cms.tag || t.services.tag}
-          </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-            {cms.title || t.services.title}{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-cyan-500">
-              {cms.titleHighlight || t.services.titleHighlight}
-            </span>
-          </h1>
-          <p className="section-subtitle mx-auto mt-4">
-            {cms.subtitle || t.services.subtitle}
-          </p>
-
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="#contact" className="btn btn-primary btn-md rounded-xl">
-              <span>{lang === "hi" ? "प्रोजेक्ट शुरू करें" : "Start Your Project"}</span>
-              <ArrowRight size={16} className="ml-1" />
-            </a>
-            <a
-              href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp btn-md rounded-xl"
-            >
-              <span>{lang === "hi" ? "WhatsApp पर बात करें" : "Chat on WhatsApp"}</span>
-            </a>
-          </div>
+    <div className="pt-[72px] pb-8">
+      <PageBanner
+        image="/images/bg-code.jpg"
+        tag={cms.tag || t.services.tag}
+        title={cms.title || t.services.title}
+        titleHighlight={cms.titleHighlight || t.services.titleHighlight}
+        subtitle={cms.subtitle || t.services.subtitle}
+      >
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="#contact" className="btn btn-primary btn-md rounded-xl">
+            <span>{lang === "hi" ? "प्रोजेक्ट शुरू करें" : "Start Your Project"}</span>
+            <ArrowRight size={16} className="ml-1" />
+          </a>
+          <a
+            href={buildWhatsAppUrl(lang, '', siteHeader.whatsapp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp btn-md rounded-xl"
+          >
+            <span>{lang === "hi" ? "WhatsApp पर बात करें" : "Chat on WhatsApp"}</span>
+          </a>
         </div>
-      </section>
+      </PageBanner>
 
       <section className="py-8">
         <div className="container-custom space-y-10 max-w-5xl">

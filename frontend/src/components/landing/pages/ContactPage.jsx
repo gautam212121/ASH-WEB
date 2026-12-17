@@ -3,6 +3,7 @@ import { useLanguage } from "@/context/LanguageContext"
 import { useSiteHeaderConfig } from "@/context/SiteContentContext"
 import { buildWhatsAppUrl } from "@/lib/data"
 import LeadForm from "@/components/landing/LeadForm"
+import PageBanner from "@/components/landing/PageBanner"
 
 export default function ContactPage() {
   const { lang } = useLanguage()
@@ -48,23 +49,17 @@ export default function ContactPage() {
   ].filter(item => Boolean(item.href))
 
   return (
-    <div className="pt-28 md:pt-36 pb-8">
-      <section className="container-custom text-center max-w-4xl mx-auto mb-16">
-        <div className="inline-flex items-center bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full text-blue-700 text-xs sm:text-sm font-semibold mb-4 shadow-2xs">
-          <span>{lang === "hi" ? "IT व सॉफ्टवेयर सर्विसेज" : "IT & Software Services"}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-slate-900 tracking-tight leading-tight">
-          {lang === "hi" ? "अपने प्रोजेक्ट के बारे में" : "Talk to Us About"}{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600">
-            {lang === "hi" ? "हमारी टीम से बात करें" : "Your Website or Software"}
-          </span>
-        </h1>
-        <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          {lang === "hi"
-            ? "वेबसाइट, मोबाइल ऐप, CRM/ERP या टेक सपोर्ट के लिए अपनी जरूरत हमें बताएं।"
-            : "Reach out anytime for business websites, mobile apps, CRM/ERP software, or ongoing tech support."}
-        </p>
-      </section>
+    <div className="pt-[72px] pb-8">
+      <PageBanner
+        image="/images/bg-office.jpg"
+        imagePosition="object-top"
+        tag={lang === "hi" ? "IT व सॉफ्टवेयर सर्विसेज" : "IT & Software Services"}
+        title={lang === "hi" ? "अपने प्रोजेक्ट के बारे में" : "Talk to Us About"}
+        titleHighlight={lang === "hi" ? "हमारी टीम से बात करें" : "Your Website or Software"}
+        subtitle={lang === "hi"
+          ? "वेबसाइट, मोबाइल ऐप, CRM/ERP या टेक सपोर्ट के लिए अपनी जरूरत हमें बताएं।"
+          : "Reach out anytime for business websites, mobile apps, CRM/ERP software, or ongoing tech support."}
+      />
 
       <section className="container-custom max-w-5xl mx-auto mb-12">
         <div className="grid md:grid-cols-3 gap-6">
